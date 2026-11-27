@@ -16,11 +16,11 @@
       document.documentElement.setAttribute('data-liquid-design-theme', dark ? 'dark' : 'light');
     })();
   </script>
-  <link rel="stylesheet" href="../src/site.css?v=20261026-no-labs-nav">
-  <link rel="stylesheet" href="liquid-design.css?v=20261024-clear-visible">
+  <link rel="stylesheet" href="../src/site.css?v=20261126-shared-refraction">
+  <link rel="stylesheet" href="liquid-design.css?v=20261126-shared-refraction">
   <script src="../src/glass-navigation.js"></script>
   <link rel="expect" href="#site-navigation-ready" blocking="render">
-  <script defer src="liquid-design.js?v=20261024-adapt-fast"></script>
+  <script defer src="liquid-design.js?v=20261126-shared-refraction"></script>
   <script defer src="../src/liquid-design-site.js?v=20261007-api-audit"></script>
 </head>
 <body data-page="liquid-docs">
@@ -325,7 +325,8 @@ document.documentElement.dataset.liquidDesignTheme = isDark ? 'dark' : 'light';<
       <h2>Playground</h2>
       <p>Adjust the variables and copy the CSS. Every value is a plain custom property, so you can set it on one control, a section or <code>:root</code>.</p>
       <div class="ld-play">
-        <div class="ex-stage ld-play-stage" data-bg="astra" id="ld-play-stage">
+        <div class="ex-stage ld-play-stage" data-bg="astra" id="ld-play-stage" data-liquid-design-scene>
+          <img class="ld-backdrop-source" data-liquid-design-backdrop-source src="../images/pillars/astra.svg" alt="" aria-hidden="true">
           <button class="demo-btn ld-play-btn" type="button" id="ld-play-btn" data-liquid-design>Liquid glass</button>
         </div>
         <form class="ld-play-controls" id="ld-play-form">
@@ -335,7 +336,13 @@ document.documentElement.dataset.liquidDesignTheme = isDark ? 'dark' : 'light';<
               <option value="labs21">Green</option><option value="now">Pink</option><option value="stripes">Stripes</option><option value="plain">Plain</option>
             </select>
           </label>
-          <label>Blur <output name="blurOut">12px</output>
+          <label>Rendering quality
+            <select name="quality"><option value="auto">Automatic</option><option value="low">Low</option><option value="balanced">Balanced</option><option value="high">High</option></select>
+          </label>
+          <label>Refraction <output name="refractionOut">1</output>
+            <input type="range" name="refraction" min="0" max="2" step=".1" value="1">
+          </label>
+          <label>Fallback blur <output name="blurOut">12px</output>
             <input type="range" name="blur" min="0" max="40" value="12">
           </label>
           <label>Tint
@@ -398,19 +405,28 @@ document.documentElement.dataset.liquidDesignTheme = isDark ? 'dark' : 'light';<
     <!-- ───────────────────────── Refraction ───────────────────────── -->
     <section id="refraction">
       <h2>Refraction</h2>
-      <p>In Chromium browsers the glass bends what is behind it. The middle stays flat; the edge rolls off like a thick slab of glass, so stripes and text curve as they reach the rim. The bend comes from a displacement map generated per shape and cached, so it costs nothing while you are not changing size.</p>
+      <p>The shared renderer bends a supplied image, canvas or video using the same lens math in Chromium, Firefox and WebKit. Its centre stays flat and the rim refracts. Lens fields are cached, and visible lenses render in small batches instead of blocking startup with every map at once.</p>
       <div class="ex" data-bg="stripes">
-        <div class="ex-stage ex-stage--hero">
+        <div class="ex-stage ex-stage--hero" data-liquid-design-scene>
+          <img class="ld-backdrop-source" data-liquid-design-backdrop-source src="images/stripes.svg" alt="" aria-hidden="true">
 <button class="demo-btn demo-big" type="button" data-liquid-design>Look at the edges</button>
         </div>
       </div>
       <ul>
         <li>Turn it off for one subtree with <code>data-liquid-design-refraction="off"</code>, or for the page by setting it on <code>&lt;html&gt;</code>.</li>
-        <li>Scale it with <code>--liquid-design-refraction</code>.</li>
-        <li>Debug it with <code>&lt;html data-liquid-design-refraction-debug&gt;</code>: each lens shows its map (red is sideways pull, green is vertical, grey is no bend).</li>
+        <li>Scale it with <code>--liquid-design-refraction</code>. Lower quality changes resolution, not lens strength.</li>
+        <li>Debug legacy native SVG lenses with <code>&lt;html data-liquid-design-refraction-debug&gt;</code>: red is sideways pull, green is vertical, grey is no bend. Shared lenses expose their real pixels in <code>canvas.lgr-backdrop</code>.</li>
       </ul>
       <p><button class="ld-inline-btn" type="button" id="ld-debug">Show displacement maps</button></p>
-      <aside class="ld-note"><strong>Safari and iOS</strong> WebKit cannot feed an SVG filter into <code>backdrop-filter</code>, so there the glass keeps blur and its edge light without the bend. Nothing breaks.</aside>
+      <div class="ld-code" data-lang="html" data-file="scene.html"><pre>&lt;div data-liquid-design-scene&gt;
+  &lt;img data-liquid-design-backdrop-source src="backdrop.webp" alt=""&gt;
+  &lt;button data-liquid-design&gt;Real refraction&lt;/button&gt;
+&lt;/div&gt;</pre></div>
+      <p>Position the source behind your controls. Or call <code>LiquidDesign.setBackdrop(scene, source)</code>. After drawing to a canvas, call <code>LiquidDesign.invalidateBackdrop(source)</code>; playing video updates at the selected quality's cadence. Images need same-origin access or CORS permission.</p>
+      <p>On busy shared backgrounds, neutral labels gain a light or dark support veil when sampled contrast is too low. Refraction stays underneath it; explicit colour tints remain yours to make readable.</p>
+      <aside class="ld-note"><strong>Scope matters.</strong> This is not a screenshot of the page: ordinary HTML text, overlays and CSS background layers are not captured. Without a supplied source, all browsers use normal blur glass. Legacy Chromium-only arbitrary-page refraction is opt-in with <code>data-liquid-design-renderer="native"</code>. Shared rendering is the default.</aside>
+      <h3>Lower-end devices</h3>
+      <p><code>data-liquid-design-quality="auto|low|balanced|high"</code> on <code>&lt;html&gt;</code> selects the rendering budget. Auto uses Low for Save-Data, reported memory at or below 4 GB, or at most four logical processors; absent hints keep Balanced. Low, Balanced and High cap a lens's longest raster dimension at 128, 192 and 320 pixels. Offscreen lenses are skipped, hidden tabs pause, and unchanged lenses do not redraw. These are conservative hints, not a GPU benchmark.</p>
     </section>
 
     <!-- ───────────────────────── Adaptation ───────────────────────── -->
@@ -441,6 +457,9 @@ document.documentElement.dataset.liquidDesignTheme = isDark ? 'dark' : 'light';<
           <tr><td><code>LiquidDesign.refresh(scope?)</code></td><td>Enhances new controls in <code>scope</code> and re-measures existing ones.</td></tr>
           <tr><td><code>LiquidDesign.destroy(scope?)</code></td><td>Removes the glass, listeners and springs, and restores the original styles and attributes.</td></tr>
           <tr><td><code>LiquidDesign.repaint(scope?)</code></td><td>Repaints shapes without re-enhancing. Use during your own CSS transitions.</td></tr>
+          <tr><td><code>LiquidDesign.setBackdrop(scene, source)</code></td><td>Registers an image, canvas or video inside a scene.</td></tr>
+          <tr><td><code>LiquidDesign.invalidateBackdrop(source?)</code></td><td>Redraws lenses after a supplied canvas changes.</td></tr>
+          <tr><td><code>LiquidDesign.getRenderingInfo()</code></td><td>Reports quality, active rendered lenses, field cache and queue size.</td></tr>
         </tbody>
       </table></div>
       <div class="ld-code" data-lang="js" data-file="app.js"><pre>const card = document.createElement('div');
@@ -481,6 +500,10 @@ LiquidDesign.destroy(view);</pre></div>
           <tr><td><code>data-liquid-design-theme</code></td><td>any ancestor</td><td><code>"light"</code> or <code>"dark"</code>.</td></tr>
           <tr><td><code>data-liquid-color-source</code></td><td>any element</td><td>Colour that nearby glass reflects.</td></tr>
           <tr><td><code>data-liquid-design-refraction</code></td><td>html, subtree</td><td><code>"off"</code>; on <code>&lt;html&gt;</code>, <code>"on"</code> forces it in automation.</td></tr>
+          <tr><td><code>data-liquid-design-scene</code></td><td>container</td><td>Contains a supplied backdrop and its glass controls.</td></tr>
+          <tr><td><code>data-liquid-design-backdrop-source</code></td><td>img, canvas, video</td><td>The rendered background sampled by the shared lens.</td></tr>
+          <tr><td><code>data-liquid-design-quality</code></td><td>html</td><td><code>auto|low|balanced|high</code>, watched live.</td></tr>
+          <tr><td><code>data-liquid-design-renderer</code></td><td>ancestor</td><td><code>shared</code> (default), or legacy <code>native</code> Chromium enhancement.</td></tr>
           <tr><td><code>data-liquid-design-refraction-debug</code></td><td>html</td><td>Shows displacement maps.</td></tr>
           <tr><td><code>data-liquid-design-adapt</code></td><td>html, subtree</td><td><code>"off"</code> stops backdrop sampling.</td></tr>
           <tr><td><code>data-liquid-design-adapt-group</code></td><td>control</td><td>Controls with the same name share one ink.</td></tr>
@@ -511,7 +534,8 @@ LiquidDesign.destroy(view);</pre></div>
         <thead><tr><th scope="col">Feature</th><th scope="col">Chromium</th><th scope="col">Safari / iOS</th><th scope="col">Firefox</th></tr></thead>
         <tbody>
           <tr><td>Glass, blur, stretch, components</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-          <tr><td>Refraction</td><td>Yes</td><td>Falls back to blur</td><td>Falls back to blur</td></tr>
+           <tr><td>Shared scene refraction</td><td>Yes</td><td>Canvas2D path; user-confirmed on iPad Safari</td><td>Yes</td></tr>
+           <tr><td>Legacy native arbitrary-page refraction</td><td>Opt-in</td><td>No</td><td>No</td></tr>
           <tr><td>Backdrop adaptation</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
         </tbody>
       </table></div>
@@ -701,21 +725,27 @@ LiquidDesign.destroy(view);</pre></div>
   function play() {
     var f = form.elements, alpha = +f.tintAlpha.value, radius = +f.radius.value;
     playStage.dataset.bg = f.bg.value;
+    html.setAttribute('data-liquid-design-quality', f.quality.value);
+    var source = playStage.querySelector('[data-liquid-design-backdrop-source]');
+    var src = f.bg.value === 'stripes' ? 'images/stripes.svg' : f.bg.value === 'plain' ? 'images/plain.svg' : '../images/pillars/' + f.bg.value + '.svg';
+    if (source.getAttribute('src') !== src) source.setAttribute('src', src);
     var vars = [
       ['--liquid-design-blur', f.blur.value + 'px'],
       ['--liquid-design-refraction-blur', Math.min(+f.blur.value, 2) + 'px'],
       ['--liquid-design-edge-width', f.edge.value + 'px'],
       ['--liquid-design-optics', f.optics.value]
     ];
+    vars.push(['--liquid-design-refraction', f.refraction.value]);
     if (alpha) vars.push(['--liquid-design-tint', hexAlpha(f.tint.value, alpha)], ['--liquid-design-color', '#fff']);
     // Clear only the properties the playground owns; the engine keeps its own
     // inline styles on the control, and wiping them detaches the material.
     ['--liquid-design-blur', '--liquid-design-refraction-blur', '--liquid-design-edge-width', '--liquid-design-optics',
-     '--liquid-design-tint', '--liquid-design-color'].forEach(function (p) { btn.style.removeProperty(p); });
+     '--liquid-design-tint', '--liquid-design-color', '--liquid-design-refraction'].forEach(function (p) { btn.style.removeProperty(p); });
     vars.forEach(function (v) { btn.style.setProperty(v[0], v[1]); });
     btn.style.setProperty('border-radius', radius >= 40 ? '999px' : radius + 'px');
     f.blurOut.value = f.blur.value + 'px'; f.edgeOut.value = f.edge.value + 'px';
     f.opticsOut.value = f.optics.value; f.radiusOut.value = radius >= 40 ? '999px' : radius + 'px';
+    f.refractionOut.value = f.refraction.value;
     var css = '.my-glass {\n  border-radius: ' + (radius >= 40 ? '999px' : radius + 'px') + ';\n' +
       vars.map(function (v) { return '  ' + v[0] + ': ' + v[1] + ';'; }).join('\n') + '\n}';
     out.querySelector('pre').textContent = css; decorate(out);

@@ -8456,6 +8456,10 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 /* Playground */
 [data-page="liquid-docs"] .ld-play { display: grid; grid-template-columns: minmax(0, 1fr) 240px; border: 1px solid var(--ld-line); border-radius: 14px; overflow: hidden; }
 [data-page="liquid-docs"] .ld-play-stage { min-height: 320px; }
+[data-page="liquid-docs"] .ld-backdrop-source {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; z-index: -1;
+}
 [data-page="liquid-docs"] .ld-play-btn { min-height: 64px; padding: 18px 40px; font-size: 18px; }
 [data-page="liquid-docs"] .ld-play-controls { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-left: 1px solid var(--ld-line); }
 [data-page="liquid-docs"] .ld-play-controls label { display: flex; flex-direction: column; gap: 6px; color: var(--text-primary); font-size: 13px; font-weight: 600; }

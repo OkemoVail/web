@@ -3,8 +3,8 @@
   // Lens refraction for glass material. A displacement map, generated once per
   // resting shape in a small canvas and cached, bends the backdrop behind the
   // glass: flat in the middle, strongest at the rim, like a convex edge.
-  // Only Chromium can feed an SVG filter into backdrop-filter; everything else
-  // (all of iOS) keeps the existing blur + lens-highlight material.
+  // Shared scenes use the same SDF/profile through the Canvas2D renderer.
+  // Only the explicit native mode needs Chromium's SVG backdrop support.
   var NS = 'http://www.w3.org/2000/svg';
   var maps = new Map(), MAP_LIMIT = 48, MAP_MAX = 512, MOVING_MAP_MAX = 160, serial = 0, host = null;
   var plain = root.matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)');
@@ -19,7 +19,8 @@
   function enabled(el) {
     var force = document.documentElement.getAttribute('data-liquid-design-refraction');
     if (force === 'off' || (el && el.closest('[data-liquid-design-refraction="off"]'))) return false;
-    if (!capable || plain.matches) return false;
+    var renderer = el && el.closest('[data-liquid-design-renderer]');
+    if (!renderer || renderer.getAttribute('data-liquid-design-renderer') !== 'native' || !capable || plain.matches) return false;
     // Keep automated snapshots deterministic unless a test opts in.
     return force === 'on' || !navigator.webdriver;
   }
@@ -42,7 +43,9 @@
   // surface bends by Snell's law (n = 1.5), so the shift is large right at the
   // rim and eases out to nothing well before the middle, which stays
   // untouched, unlike a dome that bends the whole face.
-  var PROFILE_STEPS = 256, PROFILE = (function () {
+  var PROFILE_STEPS = 256, PROFILE = null;
+  function profile() {
+    if (PROFILE) return PROFILE;
     var out = new Float32Array(PROFILE_STEPS), n = 1.5, peak = 0, i;
     function height(x) { return Math.pow(1 - Math.pow(1 - x, 4), .25); }
     for (i = 0; i < PROFILE_STEPS; i++) {
@@ -55,8 +58,8 @@
       out[i] = shift; if (shift > peak) peak = shift;
     }
     for (i = 0; i < PROFILE_STEPS; i++) out[i] /= peak || 1;
-    return out;
-  })();
+    PROFILE = out; return out;
+  }
 
   // Signed distance to one rounded rectangle (negative inside).
   function boxDistance(px, py, b) {
@@ -81,6 +84,7 @@
   // (its gradient), so single pills, button rows and blended menus share one
   // path.
   function field(w, h, boxes, blend, bezel, limit) {
+    profile();
     limit = limit || MAP_MAX;
     var key = w + 'x' + h + 'b' + bezel + 'm' + blend + 'q' + limit + ':' + boxes.map(function (b) { return [b.x, b.y, b.w, b.h, b.r].join(','); }).join(';');
     if (maps.has(key)) { var hit = maps.get(key); maps.delete(key); maps.set(key, hit); return hit; }
@@ -115,7 +119,7 @@
   }
   function map(w, h, r, bezel) { return field(w, h, [{ x: 0, y: 0, w: w, h: h, r: r }], 0, bezel); }
 
-  function attach(material) {
+  function attachNative(material) {
     var id = 'lgr-' + (++serial), filter = null, image = null, displacer = null, key = '', active = false;
     var strength = 1, size = '', scale = '';
     // One displacement pass. The per-channel RGB fringe tripled the filter
@@ -222,5 +226,37 @@
   function debug(on) {
     document.documentElement.toggleAttribute('data-liquid-design-refraction-debug', on !== false);
   }
-  root.LiquidDesignRefraction = { attach: attach, debug: debug, supported: function () { return capable; } };
+  // Shared renderer uses the identical SDF and Snell rim profile as native SVG.
+  // Coordinates are in resting local CSS pixels; no DOM capture is involved.
+  function fieldData(w, h, boxes, blend, bezel, cw, ch) {
+    var table = profile(), sx = cw / w, sy = ch / h, sdf = new Float32Array(cw * ch);
+    var dx = new Float32Array(cw * ch), dy = new Float32Array(cw * ch), alpha = new Uint8ClampedArray(cw * ch), i, j;
+    for (j = 0; j < ch; j++) for (i = 0; i < cw; i++) sdf[j * cw + i] = distance((i + .5) / sx, (j + .5) / sy, boxes, blend);
+    for (j = 0; j < ch; j++) for (i = 0; i < cw; i++) {
+      var index = j * cw + i, depth = -sdf[index];
+      alpha[index] = Math.max(0, Math.min(1, depth * Math.min(sx, sy) + .5)) * 255;
+      if (depth > 0 && depth < bezel) {
+        var gx = (sdf[j * cw + Math.min(cw - 1, i + 1)] - sdf[j * cw + Math.max(0, i - 1)]) * sx;
+        var gy = (sdf[Math.min(ch - 1, j + 1) * cw + i] - sdf[Math.max(0, j - 1) * cw + i]) * sy;
+        var len = Math.sqrt(gx * gx + gy * gy) || 1;
+        var m = table[Math.min(PROFILE_STEPS - 1, Math.floor(depth / bezel * PROFILE_STEPS))];
+        dx[index] = -gx / len * m; dy[index] = -gy / len * m;
+      }
+    }
+    return { dx: dx, dy: dy, alpha: alpha };
+  }
+  function attach(material) {
+    var native = attachNative(material), shared = root.LiquidDesignRenderer && root.LiquidDesignRenderer.attach(material);
+    function renderer() {
+      var owner = material.closest('[data-liquid-design-renderer]');
+      return owner && owner.getAttribute('data-liquid-design-renderer') === 'native' ? native : shared;
+    }
+    return {
+      update: function () { var r = renderer(), other = r === native ? shared : native; if (other) other.disable(); if (r) r.update.apply(r, arguments); },
+      updateShape: function () { var r = renderer(), other = r === native ? shared : native; if (other) other.disable(); if (r) r.updateShape.apply(r, arguments); },
+      disable: function () { native.disable(); if (shared) shared.disable(); },
+      destroy: function () { native.destroy(); if (shared) shared.destroy(); }
+    };
+  }
+  root.LiquidDesignRefraction = { attach: attach, debug: debug, fieldData: fieldData, supported: function () { return capable; } };
 })(typeof window !== 'undefined' ? window : globalThis);

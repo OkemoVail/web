@@ -1,5 +1,87 @@
 # CLAUDE.md
 
+Liquid Design shared refraction (2026-11-26, user asked for lower-end efficiency
+and consistent real refraction across browsers): `source/liquid-design-renderer.js`
+uses Canvas2D with the existing Snell/SDF rim profile, queued visible-lens batches,
+a bounded 24-field cache, and 128/192/320px Low/Balanced/High raster caps. Configure
+`data-liquid-design-quality="auto|low|balanced|high"` on html; Auto uses Low for
+Save-Data, reported memory <=4GB, or <=4 logical cores. It does not benchmark GPUs.
+Shared rendering is the default; a page supplies img/canvas/video inside
+`data-liquid-design-scene`, marked `data-liquid-design-backdrop-source`, or calls
+`LiquidDesign.setBackdrop(scene, source)`. Canvas writes need
+`LiquidDesign.invalidateBackdrop(source)`; video updates at tier-limited cadence.
+This does NOT capture arbitrary HTML, CSS backgrounds or overlays; without a
+readable supplied source all browsers use blur. Native arbitrary-DOM SVG
+refraction is now an explicit Chromium-only `data-liquid-design-renderer="native"`
+opt-in. Docs playground + stripe example are integrated; other pages need their
+own scene integration, not claims of universal site-wide refraction. Plugin
+motion repaints dirty groups instead of every group; backdrop sampling shares
+per-pass geometry/style reads and uses five points on Low. Build with
+`node liquid-design/build.mjs`; contracts: `node tests/test-liquid-design-renderer.mjs`
+(`LIQUID_BROWSERS`, `CHROMIUM_PATH` select local runtimes). Linux WebKit runtime
+dependencies were installed privately on 2026-11-27; physical Safari/iOS
+verification remains pending.
+
+Shared renderer verification (2026-11-26): lens pixels in Chromium/Firefox
+match within 4/255 channel rounding for the stripe fixture. Lifecycle tests
+cover invalidation, source replacement/CORS failure recovery, compound bridge,
+rotation, offscreen return, low-memory Auto and contrast/forced-color fallback.
+Shared control rotation samples in the local frame; media sources should be
+unrotated, borderless and normally object-fit positioned. After changing
+renderer mode at runtime, call `LiquidDesign.refresh(scene)`. Shared pixels
+get a bounded central-label contrast check and, when needed, a 56% neutral
+support veil (`--lgr-legibility-fill`); semantic tints remain author-owned.
+This is not a universal label accessibility guarantee. Last controlled
+Chromium fixture (24 lenses, 6x CPU throttle, 3 measured runs after warmup)
+cut interaction script medians ~60-65% and geometry reads ~93-94% against
+forced all-group repaint with the same renderer. Startup did not improve in
+that comparison; not a whole-old-version or physical-device benchmark.
+Tools native/shell, rotated chat rail, composer and native chat Options pass.
+Broader site typography (`Arial` vs expected Satoshi) and shell chat Options
+boot timeout also reproduce with HEAD's original CSS/JS, left untouched.
+
+Local WebKit dependencies (2026-11-27, user requested installation): Arch's
+system libraries do not match Playwright's Ubuntu ABI; sudo required a password.
+Installed signed-index/SHA-256-verified Ubuntu Noble libicu74, libxml2 and
+libflite1 libraries under
+`~/.cache/ms-playwright/webkit-2287/runtime-deps/lib`, symlinked into both
+minibrowser-wpe and minibrowser-gtk `sys/lib` directories. No system libraries
+or browser launch scripts were replaced. Package versions/checksums are in
+`runtime-deps/manifest.json`; this install is specific to WebKit revision 2287.
+Normal Playwright launch now succeeds (WebKit 26.4), and the WebKit-only shared
+renderer suite plus native/shell Tools interaction suite pass. Playground renders
+shared lenses without horizontal overflow at 1280/390px. Combined engine suite
+still fails its unchanged <=4/255 pixel tolerance: WebKit differs by up to 14/255
+from Chromium in the stripe fixture (Firefox remains <=4/255). Do not claim
+pixel-identical cross-browser output. The WebKit rail-lighting assertion also
+fails against HEAD's original bundle, left untouched; physical Safari/iOS remain
+unverified.
+
+iPad Tailscale preview (2026-11-27): user reports an iPad on the same tailnet
+and offered physical Safari testing; no device results received yet. Temporary
+read-only preview proxy `/tmp/opencode/liquid-tailscale-preview.mjs` listens only
+on this host's Tailscale IPv4 `100.83.78.112:8081`, forwarding an exact allowlist
+of docs/example assets to the existing `127.0.0.1:8080` live preview. Repo-private
+paths, backend routes and writes are not exposed. Open
+`http://100.83.78.112:8081/liquid-design/index.html?__glass_native=1#playground`
+in iPad Safari; native mode isolates the renderer from persistent-shell routing.
+Local WebKit verified shared stripes and all page assets through that address;
+remote iPad reachability and physical behavior remain user-verification pending.
+User subsequently confirmed "good safari works" using the short
+`http://100.83.78.112:8081` link. Physical iPad Safari preview access is confirmed
+by user report; specific refraction, touch/rebound, quality and performance
+results and device/iPadOS details have not yet been reported.
+User then answered "yeah" to checking edge bending over Stripes and smooth
+hold/pull/release stretching and rebound. Those behaviors are now confirmed by
+user report on physical iPad Safari, not an instrumented/device-wide benchmark.
+Device model/iPadOS, quality comparisons and broader performance remain unknown.
+
+Liquid Design publishing (2026-11-27): user accepted the preview and requested
+git push. Publish only this task's renderer/quality sources, generated runtime,
+CSS, docs/demo assets and matching cache tags; preserve unrelated local edits
+and line-ending changes. Push the current `chore/repo-cleanup` branch without
+force; keep the documented WebKit 14/255 pixel-tolerance limitation.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Build

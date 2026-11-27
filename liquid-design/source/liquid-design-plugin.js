@@ -1,6 +1,7 @@
 (function (root) {
   'use strict';
   var controls = new Map(), groups = new Map(), serial = 0, paintFrame = 0, observer = null;
+  var dirtyGroups = new Set(), fullPaint = false;
   var NS = 'http://www.w3.org/2000/svg';
   var colorMedia = root.matchMedia('(prefers-color-scheme: dark)');
   var layers = new Map();
@@ -78,14 +79,21 @@
     if (explicit === 'dark' || explicit === 'light') return explicit;
     return el.closest('.dark') || colorMedia.matches ? 'dark' : 'light';
   }
-  function schedule() {
+  function schedule(group) {
+    if (group && groups.get(group.el) === group) dirtyGroups.add(group);
+    else fullPaint = true;
     if (!paintFrame) paintFrame = root.requestAnimationFrame(function () {
       paintFrame = 0;
+      var all = fullPaint; fullPaint = false;
+      var dirty = Array.from(dirtyGroups); dirtyGroups.clear();
       Array.from(controls.values()).forEach(function (record) { if (!record.el.isConnected) removeControl(record); });
-      groups.forEach(paint);
-      document.querySelectorAll('[data-lgp-component]').forEach(function (el) { setAttr(el, 'data-lgp-theme', theme(el)); });
-      root.LiquidDesignPluginComponents.prune();
-      Array.from(layers.keys()).forEach(function (el) { if (!el.isConnected) { layers.get(el)(); layers.delete(el); } });
+      if (all) groups.forEach(paint);
+      else dirty.forEach(function (group) { if (groups.get(group.el) === group) paint(group); });
+      if (all) {
+        document.querySelectorAll('[data-lgp-component]').forEach(function (el) { setAttr(el, 'data-lgp-theme', theme(el)); });
+        root.LiquidDesignPluginComponents.prune();
+        Array.from(layers.keys()).forEach(function (el) { if (!el.isConnected) { layers.get(el)(); layers.delete(el); } });
+      }
       detach();
     });
   }
@@ -146,6 +154,7 @@
   }
   function paint(group) {
     var anchor = group.el.getBoundingClientRect(), boxes = [], lights = [], foreground = [];
+    if (!anchor.width || !anchor.height || anchor.bottom < 0 || anchor.top > innerHeight || anchor.right < 0 || anchor.left > innerWidth) return;
     // Nested controls inherit their editable parent's transform. Convert screen
     // measurements back to this group's local CSS space before painting, or the
     // child's material gets parent-scaled twice while its label scales once.
@@ -375,7 +384,7 @@
       staticActionSurface: el.hasAttribute('data-liquid-design-static-actions'),
       staticMotion: !!navigator.webdriver || (document.documentElement.hasAttribute('data-glass-child') && !el.closest('.ov-nav,.ov-social-nav,.hero-search,[data-page="home"] .hero-profile,#hero-bar,#results-bar,#hero-search,#results-search,#ai-mode-toggle,[data-page="ai-home"],[data-page="liquid-docs"],[data-page="chat"],[data-page="word"]')),
       deformationScale: surface ? .33 : undefined, centerCoupling: surface ? .025 : undefined, centerLimit: surface ? 5 : undefined,
-      render: function (state) { record.state = state; schedule(); },
+      render: function (state) { record.state = state; schedule(group); },
     });
     if (el.matches('button[type="submit"],button:not([type])') && el.parentElement.closest('[data-lgp-control="surface"]')) {
       saveAttribute(el, 'data-lgp-pinned', 'true', owned);
@@ -424,9 +433,12 @@
     if (observer) observer.disconnect(); observer = null;
     root.removeEventListener('scroll', schedule, true); root.removeEventListener('resize', schedule);
     colorMedia.removeEventListener('change', schedule);
-    root.cancelAnimationFrame(paintFrame); paintFrame = 0;
+    root.cancelAnimationFrame(paintFrame); paintFrame = 0; dirtyGroups.clear(); fullPaint = false;
   }
   root.LiquidDesign = {
+    setBackdrop: root.LiquidDesignRenderer.setBackdrop,
+    invalidateBackdrop: root.LiquidDesignRenderer.invalidate,
+    getRenderingInfo: root.LiquidDesignRenderer.info,
     menuFrame: root.LiquidDesignMenuMotion.frame,
     setGlyphBlur: function (content, amount) { root.LiquidDesignGlyphBlur(content, amount, 'morph'); },
     refresh: function (scope) {

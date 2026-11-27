@@ -84,7 +84,7 @@
   -webkit-backdrop-filter: blur(var(--liquid-design-blur, 12px)) saturate(var(--liquid-design-saturate, var(--lgp-saturate))) brightness(var(--lgp-brightness));
   backdrop-filter: blur(var(--liquid-design-blur, 12px)) saturate(var(--liquid-design-saturate, var(--lgp-saturate))) brightness(var(--lgp-brightness));
 }
-/* Refracting glass (Chromium): nearly clear, like Apple's. The bent backdrop
+/* Refracting glass: nearly clear, like Apple's. The bent backdrop
    and the edge ring carry the shape, so only a faint veil remains. */
 :is(.lgp-material, .lgc-material)[data-lgp-refracting] {
   background: color-mix(in srgb, var(--liquid-design-fill, var(--lgp-material-fill)) var(--liquid-design-refraction-veil, 14%), transparent) !important;
@@ -347,4 +347,58 @@
 /* Refraction debug view: the displacement map drawn on the glass itself. */
 [data-liquid-design-refraction-debug] :is(.lgp-material, .lgc-material)[data-lgp-refracting] {
   background: var(--lgp-refraction-map) center / 100% 100% no-repeat !important;
+}
+
+/* Shared scene refraction is real sampled backdrop content, not a CSS shine.
+   The material still owns its tint/rim above this canvas; no second blur. */
+.lgr-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lgr-veil { position: absolute; inset: 0; z-index: 1; background: inherit; background-color: var(--lgr-legibility-fill, inherit); pointer-events: none; }
+:is(.lgp-material, .lgc-material)[data-lgp-refracting="shared"]::before { z-index: 3; }
+:is(.lgp-material, .lgc-material)[data-lgp-refracting="shared"]::after { z-index: 2; }
+:is(.lgp-material, .lgc-material)[data-lgp-refracting="shared"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.lgr-backdrop ~ .lg-color-spills { display: none; }
+[data-lgp-quality="low"] :is(.lgp-material, .lgc-material):not([data-lgp-refracting]) {
+  -webkit-backdrop-filter: blur(var(--liquid-design-blur, 6px));
+  backdrop-filter: blur(var(--liquid-design-blur, 6px));
+}
+[data-lgp-quality="low"] :is(.lgp-glow, .lgc-glow, .lg-color-spill) { filter: none; }
+
+/* Last in the cascade: clear-button overrides must not erase the solid
+   fallback on older browsers or when accessibility disables transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :is([data-lgp-control], [data-lgp-group], [data-lgp-component]) {
+    --lgp-fallback-fill: #eceef1;
+  }
+  [data-lgp-theme="dark"] { --lgp-fallback-fill: #282d33; }
+  :is(.lgp-material, .lgc-material):not([data-lgp-refracting="shared"]),
+  [data-lgp-control="button"] > .lgp-material:not([data-lgp-refracting="shared"]),
+  [data-lgp-group]:not([data-lgp-control="surface"]) > .lgp-material:not([data-lgp-refracting="shared"]),
+  [data-lgp-component] .lgc-material:not([data-lgp-refracting="shared"]),
+  :is([data-lgp-control], [data-lgp-group], [data-lgp-component])[data-lgp-theme] > :is(.lgp-material, .lgc-material):not([data-lgp-refracting="shared"]) { background: var(--lgp-fallback-fill) !important; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :is(.lgp-material, .lgc-material),
+  [data-lgp-control="button"] > .lgp-material,
+  [data-lgp-group]:not([data-lgp-control="surface"]) > .lgp-material,
+  [data-lgp-component="tools"] .lgc-material,
+  [data-lgp-component="options"] .lgc-material,
+  :is([data-lgp-control], [data-lgp-group], [data-lgp-component])[data-lgp-theme] > :is(.lgp-material, .lgc-material) {
+    background: #eceef1 !important;
+    transition: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  :is([data-lgp-control], [data-lgp-group], [data-lgp-component])[data-lgp-theme="dark"] > :is(.lgp-material, .lgc-material) { background: #282d33 !important; }
+  .lgr-backdrop { display: none; }
+}
+@media (forced-colors: active) {
+  :is(.lgp-material, .lgc-material),
+  [data-lgp-control="button"] > .lgp-material,
+  [data-lgp-group]:not([data-lgp-control="surface"]) > .lgp-material,
+  [data-lgp-component="tools"] .lgc-material,
+  [data-lgp-component="options"] .lgc-material,
+   :is([data-lgp-control], [data-lgp-group], [data-lgp-component])[data-lgp-theme] > :is(.lgp-material, .lgc-material) { background: Canvas !important; transition: none !important; border: 1px solid CanvasText; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  :is(.lgr-backdrop, .lgp-glow, .lgc-glow, .lg-color-spills) { display: none; }
 }

@@ -9,7 +9,18 @@
   //   data-lgp-backdrop="dark|light"  what is behind the glass
   //   data-lgp-ink="light|dark"       set only when the theme's ink would clash
   var watched = new Map(), images = new Map(), timer = 0, frame = 0, wait = 0, last = 0;
-  var IMAGE_MAX = 160, CLUSTER_GAP = 48, MIN_GAP = 120;
+  var CLUSTER_GAP = 48;
+  var styles = null, rects = null;
+  function styleOf(node) {
+    if (!styles) return node.ownerDocument.defaultView.getComputedStyle(node);
+    if (!styles.has(node)) styles.set(node, node.ownerDocument.defaultView.getComputedStyle(node));
+    return styles.get(node);
+  }
+  function rectOf(node) {
+    if (!rects) return node.getBoundingClientRect();
+    if (!rects.has(node)) rects.set(node, node.getBoundingClientRect());
+    return rects.get(node);
+  }
 
   function enabled(el) {
     var force = document.documentElement.getAttribute('data-liquid-design-adapt');
@@ -29,10 +40,11 @@
     var entry = images.get(url);
     if (entry) return entry.data ? entry : null;
     entry = { data: null }; images.set(url, entry);
+    if (images.size > 48) images.delete(images.keys().next().value);
     var img = new Image();
     img.onload = function () {
       try {
-        var iw = img.naturalWidth || 300, ih = img.naturalHeight || 150, k = Math.min(1, IMAGE_MAX / Math.max(iw, ih));
+        var iw = img.naturalWidth || 300, ih = img.naturalHeight || 150, k = Math.min(1, root.LiquidDesignQuality.get().imageMax / Math.max(iw, ih));
         var canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(iw * k)); canvas.height = Math.max(1, Math.round(ih * k));
         var ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -80,12 +92,12 @@
       if (layer(node)) continue;
       if (node.tagName === 'IFRAME') {
         try {
-          var inner = node.contentDocument, box = node.getBoundingClientRect();
+          var inner = node.contentDocument, box = rectOf(node);
           if (inner && inner.documentElement) { var c = colorAt(inner, x - box.left, y - box.top, null); if (c) return c; }
         } catch (e) { /* cross-origin frame */ }
         continue;
       }
-      var view = doc.defaultView, cs = view.getComputedStyle(node), rect = node.getBoundingClientRect();
+      var cs = styleOf(node), rect = rectOf(node);
       if (node.tagName === 'IMG' && node.complete && node.currentSrc && sameOrigin(node.currentSrc)) {
         var picture = pixels(node.currentSrc);
         var hit = picture && imageAt(picture, rect, x, y, cs.objectFit === 'fill' ? 'fill' : cs.objectFit, cs.objectPosition);
@@ -101,9 +113,9 @@
       var color = parseColor(cs.backgroundColor);
       if (color && color.a >= .5) return color;
     }
-    var canvas = parseColor(doc.defaultView.getComputedStyle(doc.body || doc.documentElement).backgroundColor);
+    var canvas = parseColor(styleOf(doc.body || doc.documentElement).backgroundColor);
     if (canvas && canvas.a >= .5) return canvas;
-    canvas = parseColor(doc.defaultView.getComputedStyle(doc.documentElement).backgroundColor);
+    canvas = parseColor(styleOf(doc.documentElement).backgroundColor);
     return canvas && canvas.a >= .5 ? canvas : { r: 255, g: 255, b: 255, a: 1 };
   }
   // Scrims: fixed or sticky tint layers that ignore the pointer (the home
@@ -120,7 +132,7 @@
       if (n.closest('[data-lgp-control], [data-lgp-group], [data-lgp-component]')) return;
       var flag = n.getAttribute('data-liquid-design-scrim');
       if (flag === 'off') return;
-      var cs = getComputedStyle(n);
+      var cs = styleOf(n);
       if (flag === null && (cs.pointerEvents !== 'none' || (cs.position !== 'fixed' && cs.position !== 'sticky'))) return;
       var c = parseColor(cs.backgroundColor);
       if (c && c.a > 0) scrims.push(n);
@@ -151,7 +163,7 @@
   }
   function opacity(n) {
     var o = 1;
-    for (; n && n !== document.documentElement; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity);
+    for (; n && n !== document.documentElement; n = n.parentElement) o *= parseFloat(styleOf(n).opacity);
     return o;
   }
   // Returns the colour with any scrim at (x, y) laid over it, plus how dark
@@ -159,9 +171,10 @@
   function overlay(base, x, y) {
     var c = { r: base.r, g: base.g, b: base.b, a: 1 }, dim = 0;
     findScrims().forEach(function (n) {
-      var rect = n.getBoundingClientRect();
+      var rect = rectOf(n);
       if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
-      var cs = getComputedStyle(n), tint = parseColor(cs.backgroundColor);
+      var cs = styleOf(n), tint = parseColor(cs.backgroundColor);
+      if (!tint) return;
       var a = tint.a * maskAlpha(cs, rect, y) * opacity(n);
       if (a <= .01) return;
       c.r += (tint.r - c.r) * a; c.g += (tint.g - c.g) * a; c.b += (tint.b - c.b) * a;
@@ -171,7 +184,7 @@
     return c;
   }
   function tinted(el) {
-    var tint = getComputedStyle(el).getPropertyValue('--liquid-design-tint').trim();
+    var tint = styleOf(el).getPropertyValue('--liquid-design-tint').trim();
     return !!tint && !/^(transparent|none|initial)$/.test(tint) && !/rgba?\([^)]*[,/]\s*0\)$/.test(tint);
   }
   // WCAG relative luminance and contrast, for choosing the ink.
@@ -183,14 +196,14 @@
   // Reads a 3x3 grid under the glass. Returns null when it cannot be read.
   function measure(el) {
     if (!el.isConnected || !enabled(el)) return null;
-    var rect = el.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2 || rect.bottom < 0 || rect.top > innerHeight) return null;
+    var rect = rectOf(el);
+    if (rect.width < 2 || rect.height < 2 || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) return null;
     var colors = [];
-    [.2, .5, .8].forEach(function (fy) {
-      [.2, .5, .8].forEach(function (fx) {
-        var x = rect.left + rect.width * fx, y = rect.top + rect.height * fy;
-        colors.push(overlay(colorAt(document, x, y, el), x, y));
-      });
+    var points = root.LiquidDesignQuality.get().samples === 5 ? [[.2,.2],[.8,.2],[.5,.5],[.2,.8],[.8,.8]] :
+      [[.2,.2],[.5,.2],[.8,.2],[.2,.5],[.5,.5],[.8,.5],[.2,.8],[.5,.8],[.8,.8]];
+    points.forEach(function (p) {
+      var x = rect.left + rect.width * p[0], y = rect.top + rect.height * p[1];
+      colors.push(overlay(colorAt(document, x, y, el), x, y));
     });
     return { rect: rect, colors: colors };
   }
@@ -201,7 +214,7 @@
   // explicitly with data-liquid-design-adapt-group.
   function pinned(el) {
     for (var n = el; n && n !== document.documentElement; n = n.parentElement) {
-      var position = getComputedStyle(n).position;
+      var position = styleOf(n).position;
       if (position === 'fixed' || position === 'sticky') return true;
     }
     return false;
@@ -284,13 +297,16 @@
   }
   function run() {
     frame = 0; last = performance.now();
+    if (document.hidden) return;
+    styles = new WeakMap(); rects = new WeakMap();
     var list = [];
     watched.forEach(function (state, el) {
       if (!el.isConnected || !enabled(el)) { clear(el, state); return; }
       var m = measure(el);
       if (m) list.push({ el: el, state: state, m: m });
     });
-    rows(list).forEach(function (group) {
+    var grouped = rows(list); styles = null; rects = null;
+    grouped.forEach(function (group) {
       var pooled = [], previous = '';
       group.items.forEach(function (item) { pooled = pooled.concat(item.m.colors); previous = previous || item.state.ink; });
       var ink = decide(pooled, previous);
@@ -298,18 +314,18 @@
     });
   }
   // Sampling reads layout (elementsFromPoint, computed styles), so it runs at
-  // most every MIN_GAP ms: a scroll settles within a beat instead of
+  // most every tier's sampleGap ms: a scroll settles within a beat instead of
   // sampling on every frame.
   function schedule() {
-    if (frame || wait) return;
-    var delay = MIN_GAP - (performance.now() - last);
+    if (document.hidden || frame || wait) return;
+    var delay = root.LiquidDesignQuality.get().sampleGap - (performance.now() - last);
     if (delay <= 0) frame = root.requestAnimationFrame(run);
     else wait = setTimeout(function () { wait = 0; frame = root.requestAnimationFrame(run); }, delay);
   }
   // A discrete change (theme toggle, page class swap) skips the throttle and
   // samples on the next frame, so the glass reacts at once.
   function now() {
-    if (frame) return;
+    if (document.hidden || frame) return;
     if (wait) { clearTimeout(wait); wait = 0; }
     frame = root.requestAnimationFrame(run);
   }
@@ -345,6 +361,7 @@
     root.removeEventListener('transitionend', onTransition, true);
     if (observer) { observer.disconnect(); observer = null; }
     clearInterval(timer); timer = 0; clearTimeout(wait); wait = 0;
+    root.cancelAnimationFrame(frame); frame = 0; images.clear(); scrims = []; scrimsAt = -Infinity;
   }
   function watch(el) {
     if (!watched.size) start();
