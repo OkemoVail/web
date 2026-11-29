@@ -1,0 +1,58 @@
+{
+  "COPYRIGHT.musl": {
+    "bytes": 6196,
+    "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+  },
+  "LICENSE": {
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "LICENSE.cloudlibc": {
+    "bytes": 1292,
+    "sha256": "c8b789cf5a746611e6300a0cc7750dbf92b61912a709d04e639245f7290656d0"
+  },
+  "LICENSE.llvm": {
+    "bytes": 15140,
+    "sha256": "ebcd9bbf783a73d05c53ba4d586b8d5813dcdf3bbec50265860ccc885e606f47"
+  },
+  "LICENSE.wasi-MIT": {
+    "bytes": 1023,
+    "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+  },
+  "LICENSE.wasi-libc": {
+    "bytes": 910,
+    "sha256": "2711a8b5a5cdfef0e639f96c1aca12ae23d7d64a02d0507f1bdf14d2b27bbc3a"
+  },
+  "NOTICE.md": {
+    "bytes": 2211,
+    "sha256": "ef6d31272a26704ba0d8564d52184ef036feacab2e7542ae3f27625642463e08"
+  },
+  "bounded-wasm.js": {
+    "bytes": 1776,
+    "sha256": "18df6c1746c0d39e1e21b03c754cdda6b1e6e10c2b1e7487216fa0ac5284094d"
+  },
+  "clang.0.bin": {
+    "bytes": 16777216,
+    "sha256": "b2e8f8264e16adcfa7a66317c6b8bae385153ad225df1f6a95e22ec1d0ae4dfc"
+  },
+  "clang.1.bin": {
+    "bytes": 14437256,
+    "sha256": "8f00f6a2b75fa553358bcdd18aa309f163634f4f1e4b88cd15eec81a4efac617"
+  },
+  "lld.wasm": {
+    "bytes": 19490094,
+    "sha256": "36419ed202011765222098d7701218378b67f634d50f0a4625059ae2c9860f48"
+  },
+  "memfs.wasm": {
+    "bytes": 345442,
+    "sha256": "2c72ee42bd9430029dda8c6bafc9f37143f6fe88d5f1ea950a70259ab748bcfe"
+  },
+  "shared.js": {
+    "bytes": 24359,
+    "sha256": "0a8269a6a85d522108378cab0c9c8c6c915fa726ad48bd139addbc3982800145"
+  },
+  "sysroot.tar": {
+    "bytes": 1607680,
+    "sha256": "84205500ca9c5efbcd7137affff4ff0704e0bad0d776fa1782b5e813b606c15c"
+  }
+}

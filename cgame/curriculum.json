@@ -1,0 +1,2716 @@
+{
+  "chapters": [
+    {
+      "id": "signal",
+      "title": "First contact",
+      "system": "Signal",
+      "description": "Wake the console with C programs, precise output, values, and arithmetic."
+    },
+    {
+      "id": "power",
+      "title": "Restore the grid",
+      "system": "Power",
+      "description": "Read trustworthy input and make decisions that protect the power supply."
+    },
+    {
+      "id": "navigation",
+      "title": "Plot a route",
+      "system": "Navigation",
+      "description": "Use counted, sentinel, and nested loops to survey the way home."
+    },
+    {
+      "id": "tools",
+      "title": "Build the toolkit",
+      "system": "Tools",
+      "description": "Build reusable functions with clear parameters and return values."
+    },
+    {
+      "id": "cargo",
+      "title": "Inventory the hold",
+      "system": "Cargo",
+      "description": "Handle arrays, bounded strings, and explicit lengths safely."
+    },
+    {
+      "id": "memory",
+      "title": "Follow the addresses",
+      "system": "Memory",
+      "description": "Understand pointers, pointees, and array boundaries without undefined behavior."
+    },
+    {
+      "id": "crew",
+      "title": "Assemble the crew",
+      "system": "Crew",
+      "description": "Model records with structs and manage checked dynamic allocations."
+    },
+    {
+      "id": "flight",
+      "title": "Ready for departure",
+      "system": "Flight",
+      "description": "Create local checkpoint files and combine your skills in a telemetry report."
+    }
+  ],
+  "missions": [
+    {
+      "id": "signal-01",
+      "chapterId": "signal",
+      "title": "Wake the console",
+      "type": "code",
+      "objective": "Print exactly two lines: Kestrel online. and Signal ready. End each line with a newline. No input is read.",
+      "story": "Kestrel is stranded beyond the mapped relay network. A small console still has power; your first program can tell the crew it is alive.",
+      "lesson": [
+        {
+          "title": "A real C program",
+          "text": "C source is compiled into a program before it runs. Include stdio.h to declare standard input/output functions. main is the entry point; braces hold its statements. int main(void) says it returns an integer and takes no arguments. A successful program returns 0.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    puts(\"Console awake.\");\n    return 0;\n}"
+        },
+        {
+          "title": "Text and line endings",
+          "text": "A string literal is text inside double quotes. puts writes that text and adds a newline. printf does not add one automatically: its string needs the escape sequence \\n. Statements end in semicolons. Copy the requested spelling, spaces, and punctuation; do not add an input prompt.",
+          "code": "puts(\"One line.\");\nprintf(\"Another line.\\n\");"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    // TODO: announce Kestrel and the Signal system on separate lines.\n    puts(\"Console waiting.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Boot announcement",
+          "stdin": "",
+          "expected": "Kestrel online.\nSignal ready.\n"
+        },
+        {
+          "name": "No input needed",
+          "stdin": "unused\n",
+          "expected": "Kestrel online.\nSignal ready.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Use one output call per requested line.",
+        "puts already supplies the newline; put only the requested text inside its quotes.",
+        "Replace the waiting message with puts(\"Kestrel online.\"); and add puts(\"Signal ready.\");."
+      ],
+      "debrief": "The console answers. You have built a complete C program, not a simulation: headers declare functions, main starts execution, and output reaches the crew.",
+      "xp": 50,
+      "concepts": [
+        "main",
+        "headers",
+        "puts",
+        "printf",
+        "newlines"
+      ]
+    },
+    {
+      "id": "signal-02",
+      "chapterId": "signal",
+      "title": "Name the readings",
+      "type": "code",
+      "objective": "Create variables for 7 relays (int), frequency 142.5 (double), and channel K (char). Print Relays: 7, Frequency: 142.5 MHz, and Channel: K on separate lines. Use the variables in printf; do not hard-code the complete output strings.",
+      "story": "The antenna panel has unlabeled readings. Give its values types so Kestrel's operators can read the display reliably.",
+      "lesson": [
+        {
+          "title": "Values have types",
+          "text": "int stores whole numbers; double stores floating-point values; char stores a character. A declaration chooses a type and a name, and an initializer gives a starting value. Read only initialized variables. Character literals use single quotes, unlike strings.",
+          "code": "int beacons = 3;\ndouble voltage = 12.5;\nchar bay = 'A';"
+        },
+        {
+          "title": "Match the format",
+          "text": "printf substitutes arguments into its format string: %d expects an int, %c prints a character, and %.1f prints a double with one digit after the decimal point. The arguments must match the specifiers in order. Wrong types are not merely a cosmetic error; they can cause undefined behavior.",
+          "code": "printf(\"Beacons: %d\\n\", beacons);\nprintf(\"Voltage: %.1f V\\n\", voltage);\nprintf(\"Bay: %c\\n\", bay);"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int relays = 0;\n    double frequency = 0.0;\n    char channel = '?';\n    // TODO: initialize the requested values and print all three labels.\n    printf(\"Relays: %d\\n\", relays);\n    (void)frequency;\n    (void)channel;\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Labeled readings",
+          "stdin": "",
+          "expected": "Relays: 7\nFrequency: 142.5 MHz\nChannel: K\n"
+        },
+        {
+          "name": "Stable boot values",
+          "stdin": "0 0 X\n",
+          "expected": "Relays: 7\nFrequency: 142.5 MHz\nChannel: K\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Each variable needs the value described in the objective.",
+        "Use %d for relays, %.1f for frequency, and %c for channel.",
+        "Set channel to 'K', then print Frequency: %.1f MHz\\n and Channel: %c\\n with their matching variables."
+      ],
+      "debrief": "The display is readable. Choosing the right type and format makes a value's meaning visible instead of relying on mysterious raw numbers.",
+      "xp": 60,
+      "concepts": [
+        "types",
+        "variables",
+        "initialization",
+        "format-specifiers",
+        "char",
+        "double"
+      ]
+    },
+    {
+      "id": "signal-03",
+      "chapterId": "signal",
+      "title": "Pack the transmission",
+      "type": "code",
+      "objective": "There are 53 data packets and each full frame holds 8 packets. Calculate and print Full frames: 6 and Leftover packets: 5 on separate lines. Derive both values with / and % from named int variables.",
+      "story": "The damaged transmitter can send only fixed-size frames. Separate complete frames from the packets waiting for the next burst.",
+      "lesson": [
+        {
+          "title": "Quotient and remainder",
+          "text": "With integer operands, / computes an integer quotient, discarding the fractional part toward zero. % gives the remainder. For nonnegative counts, quotient counts full groups and remainder counts what is left. Dividing by zero is undefined behavior, so this mission uses a known nonzero capacity.",
+          "code": "int items = 17;\nint capacity = 5;\nint groups = items / capacity; // 3\nint leftover = items % capacity; // 2"
+        },
+        {
+          "title": "Expressions become values",
+          "text": "A calculation can initialize a variable. Multiplication, division, and remainder bind more tightly than addition and subtraction; parentheses make intended grouping explicit. Integer division will not become fractional just because you later put it in a double.",
+          "code": "int cost = 2 + 3 * 4; // 14\nint grouped = (2 + 3) * 4; // 20\ndouble ratio = 17.0 / 5; // 3.4"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int packets = 53;\n    int capacity = 8;\n    int full = 0;\n    int leftover = 0;\n    // TODO: compute full and leftover using packets and capacity.\n    printf(\"Full frames: %d\\nLeftover packets: %d\\n\", full, leftover);\n    (void)packets;\n    (void)capacity;\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Frame accounting",
+          "stdin": "",
+          "expected": "Full frames: 6\nLeftover packets: 5\n"
+        },
+        {
+          "name": "Independent of input",
+          "stdin": "53 8\n",
+          "expected": "Full frames: 6\nLeftover packets: 5\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "How many complete groups of 8 fit into 53? Which operator keeps the remainder?",
+        "Integer division gives full frames; remainder gives packets not in those frames.",
+        "Initialize full with packets / capacity and leftover with packets % capacity."
+      ],
+      "debrief": "Packet accounting is exact. Integer arithmetic is useful when quantities are discrete; its truncation is a tool when you choose it deliberately.",
+      "xp": 65,
+      "concepts": [
+        "operators",
+        "integer-division",
+        "remainder",
+        "precedence"
+      ]
+    },
+    {
+      "id": "signal-04",
+      "chapterId": "signal",
+      "title": "A fraction of the sky",
+      "type": "quiz",
+      "objective": "Predict a defined C program's output and identify why a cast must happen before integer division.",
+      "story": "A relay calibration report claims the antenna sees none of the sky. Inspect its arithmetic before the crew realigns the dish.",
+      "lesson": [
+        {
+          "title": "The operands decide",
+          "text": "If both operands of / are integers, C does integer division first. Assigning that result to double does not recover the discarded fraction. A cast such as (double)seen converts an operand before division; the other operand is then converted too. The following values and printf specifiers are matched, so this program has defined output.",
+          "code": "int seen = 3;\nint total = 4;\ndouble a = seen / total;\ndouble b = (double)seen / total;\nprintf(\"%.2f %.2f\\n\", a, b);"
+        }
+      ],
+      "question": "What does the shown printf print?",
+      "options": [
+        "0.75 0.75",
+        "0.00 0.75",
+        "0.00 0.00",
+        "3.00 4.00"
+      ],
+      "answer": 1,
+      "explanation": "seen / total is the integer quotient 0, which becomes 0.0 when assigned to a. For b, casting seen before division makes the calculation floating-point: 3.0 / 4.0 is 0.75. %.2f prints two decimal places.",
+      "hints": [
+        "Inspect the types on each side of /, not just the destination variable.",
+        "In a, both operands are int. In b, the left operand has already become double.",
+        "The first quotient is zero. The second is three quarters, displayed to two decimal places."
+      ],
+      "debrief": "The dish was fine; the report was wrong. Converting before a calculation changes the calculation, while converting afterward only changes how its result is stored.",
+      "xp": 40,
+      "concepts": [
+        "casts",
+        "integer-division",
+        "double",
+        "format-specifiers"
+      ]
+    },
+    {
+      "id": "signal-05",
+      "chapterId": "signal",
+      "title": "Publish the link budget",
+      "type": "code",
+      "objective": "From sent = 18 and capacity = 24, compute utilization as a floating-point percentage. Print Utilization: 75.0% and Free slots: 6 on separate lines. Use variables and arithmetic.",
+      "story": "Signal can now transmit. Finish its status page with a percentage and a count so the crew knows whether another survey burst will fit.",
+      "lesson": [
+        {
+          "title": "A deliberate percentage",
+          "text": "Convert one operand to double before division, then multiply the ratio by 100.0. Keep discrete slot counts as int. Here sent and capacity are small and capacity is positive, so all arithmetic is within range.",
+          "code": "int used = 2;\nint slots = 5;\ndouble percent = (double)used / slots * 100.0;"
+        },
+        {
+          "title": "A literal percent sign",
+          "text": "In printf a percent sign begins a conversion. To display an actual percent sign, write %% in the format string. %.1f prints one fractional digit. The substitution uses one argument; %% consumes none.",
+          "code": "printf(\"Load: %.1f%%\\n\", percent);"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int sent = 18;\n    int capacity = 24;\n    double utilization = 0.0;\n    int free_slots = 0;\n    // TODO: calculate both values and add the exact two-line display.\n    printf(\"Utilization: %.1f%%\\n\", utilization);\n    (void)sent;\n    (void)capacity;\n    (void)free_slots;\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Link budget",
+          "stdin": "",
+          "expected": "Utilization: 75.0%\nFree slots: 6\n"
+        },
+        {
+          "name": "Literal percent",
+          "stdin": "ignored\n",
+          "expected": "Utilization: 75.0%\nFree slots: 6\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The percentage needs fractional division; free slots need subtraction.",
+        "Cast sent to double before dividing by capacity. Use %% to print the percent symbol.",
+        "Calculate (double)sent / capacity * 100.0 and capacity - sent; print with %.1f%% and %d respectively."
+      ],
+      "debrief": "Signal is repaired. Your programs now distinguish whole counts from fractions, format both precisely, and tell the crew something useful.",
+      "xp": 80,
+      "concepts": [
+        "casts",
+        "operators",
+        "double",
+        "format-specifiers"
+      ]
+    },
+    {
+      "id": "power-01",
+      "chapterId": "power",
+      "title": "Read the battery",
+      "type": "code",
+      "objective": "Read one integer charge in the range 0..100. Print Charge: N% for valid input. If conversion fails, input ends early, or the value is out of range, print Invalid input. and return normally. Shared input contract for this and later missions: numeric tokens fit the specified C type; numeric overflow is not tested. Ignore trailing input. Do not print a prompt.",
+      "story": "Power's battery gauge is silent. Read the technician's measurement, but do not report a failed read as a real battery level.",
+      "lesson": [
+        {
+          "title": "Input writes into a variable",
+          "text": "scanf reads formatted input. %d needs the address of an int, written &charge, so it can store the value there. Its return value counts successful assignments. Compare with 1 before using a single requested value; text or end-of-input is not a successful reading.",
+          "code": "int charge;\nif (scanf(\"%d\", &charge) != 1) {\n    puts(\"Invalid input.\");\n    return 0;\n}"
+        },
+        {
+          "title": "Validate after conversion",
+          "text": "A converted integer can still be outside your application's range. if runs its block when the condition is true. || means either condition is true; < and > compare values. Check conversion first, then check range. Throughout these missions, numeric tokens are guaranteed to fit their specified C type, even when they violate a mission's narrower range. scanf cannot safely diagnose arbitrary oversized numeric tokens: production parsers should use fgets plus strtol, checking errors, the end pointer, and destination limits. That stricter parser is beyond this bounded learning contract.",
+          "code": "if (charge < 0 || charge > 100) {\n    puts(\"Invalid input.\");\n    return 0;\n}\nprintf(\"Charge: %d%%\\n\", charge);"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int charge = 0;\n    // TODO: check scanf's return value, then validate 0..100.\n    scanf(\"%d\", &charge);\n    printf(\"Charge: %d%%\\n\", charge);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Working battery",
+          "stdin": "73\n",
+          "expected": "Charge: 73%\n"
+        },
+        {
+          "name": "Bad measurement",
+          "stdin": "offline\n",
+          "expected": "Invalid input.\n"
+        },
+        {
+          "name": "Empty battery",
+          "stdin": "0\n",
+          "expected": "Charge: 0%\n",
+          "hidden": true
+        },
+        {
+          "name": "Full battery",
+          "stdin": "100\n",
+          "expected": "Charge: 100%\n",
+          "hidden": true
+        },
+        {
+          "name": "Above range",
+          "stdin": "101\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Negative reading",
+          "stdin": "-1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "No measurement",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "There are two checks: did a number arrive, and is that number in range?",
+        "Use scanf(\"%d\", &charge) != 1 for the first check and charge < 0 || charge > 100 for the second.",
+        "In either invalid branch, puts(\"Invalid input.\"); then return 0; before printing the valid charge."
+      ],
+      "debrief": "The battery gauge is honest. A checked read prevents stale or uninitialized values from masquerading as sensor data.",
+      "xp": 85,
+      "concepts": [
+        "scanf",
+        "scanf-return",
+        "input-validation",
+        "branches",
+        "logical-operators"
+      ]
+    },
+    {
+      "id": "power-02",
+      "chapterId": "power",
+      "title": "Choose a power mode",
+      "type": "code",
+      "objective": "Read an integer charge 0..100. Below 20 print CRITICAL; from 20 through 59 print CONSERVE; from 60 through 100 print NORMAL. Failed conversion or an out-of-range charge prints Invalid input. Every result is one line. Ignore trailing input.",
+      "story": "A single threshold is not enough for the damaged grid. Put the ship into the correct operating mode without issuing contradictory orders.",
+      "lesson": [
+        {
+          "title": "An exclusive decision chain",
+          "text": "if / else if / else chooses exactly one branch. Conditions are tried from top to bottom. Once charge < 20 fails, charge is at least 20; the next branch only needs charge < 60. Test at each boundary, not only in the middle. == compares equality; = assigns and is not the comparison you want.",
+          "code": "if (temperature < 0) {\n    puts(\"COLD\");\n} else if (temperature < 30) {\n    puts(\"MILD\");\n} else {\n    puts(\"HOT\");\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int charge;\n    if (scanf(\"%d\", &charge) != 1 || charge < 0 || charge > 100) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: replace this default with three exclusive mode branches.\n    puts(\"NORMAL\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Low charge",
+          "stdin": "12\n",
+          "expected": "CRITICAL\n"
+        },
+        {
+          "name": "Middle charge",
+          "stdin": "40\n",
+          "expected": "CONSERVE\n"
+        },
+        {
+          "name": "First conserve",
+          "stdin": "20\n",
+          "expected": "CONSERVE\n",
+          "hidden": true
+        },
+        {
+          "name": "Last critical",
+          "stdin": "19\n",
+          "expected": "CRITICAL\n",
+          "hidden": true
+        },
+        {
+          "name": "Last conserve",
+          "stdin": "59\n",
+          "expected": "CONSERVE\n",
+          "hidden": true
+        },
+        {
+          "name": "First normal",
+          "stdin": "60\n",
+          "expected": "NORMAL\n",
+          "hidden": true
+        },
+        {
+          "name": "Maximum",
+          "stdin": "100\n",
+          "expected": "NORMAL\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid range",
+          "stdin": "-2\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Missing value",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Validate first; choose exactly one output after validation.",
+        "Try charge < 20, then charge < 60, then the remaining case.",
+        "Use if (...) puts(\"CRITICAL\"); else if (...) puts(\"CONSERVE\"); else puts(\"NORMAL\"); with braces around each branch."
+      ],
+      "debrief": "Power modes no longer overlap. Ordering conditions lets each branch rely on what earlier checks have already ruled out.",
+      "xp": 85,
+      "concepts": [
+        "branches",
+        "comparison",
+        "boundaries",
+        "scanf-return"
+      ]
+    },
+    {
+      "id": "power-03",
+      "chapterId": "power",
+      "title": "Keep division safe",
+      "type": "quiz",
+      "objective": "Select a condition that checks a denominator before evaluating integer division.",
+      "story": "The controller tests whether reserve power can sustain a load. Some proposed conditions would try to divide before confirming that a load exists.",
+      "lesson": [
+        {
+          "title": "Short-circuit evaluation",
+          "text": "&& evaluates its right operand only when its left operand is true. || evaluates its right operand only when its left operand is false. This allows a guard on the left to make the right side safe. Bitwise & is different: it does not provide this short-circuit protection. Division by zero has undefined behavior; there is no portable output to predict.",
+          "code": "if (divisor != 0 && amount / divisor >= 2) {\n    puts(\"Enough reserve\");\n}"
+        }
+      ],
+      "question": "For initialized int values reserve = 20 and load = 0, which condition safely checks whether a nonzero load fits at least twice?",
+      "options": [
+        "reserve / load >= 2 && load != 0",
+        "load != 0 && reserve / load >= 2",
+        "load != 0 & reserve / load >= 2",
+        "load == 0 && reserve / load >= 2"
+      ],
+      "answer": 1,
+      "explanation": "load != 0 is false, so && skips the division entirely. The reversed condition divides first. Bitwise & does not short-circuit. Testing load == 0 makes the dangerous division run precisely when load is zero. Undefined behavior is a bug, not a predictable special result.",
+      "hints": [
+        "The safety check must happen before the risky expression.",
+        "Only logical && both requires a true left condition and can skip the right condition.",
+        "Put load != 0 on the left of && and the division on the right."
+      ],
+      "debrief": "A safe interlock is about evaluation order as well as truth. Short-circuit guards will also protect failed input reads and null pointers later.",
+      "xp": 45,
+      "concepts": [
+        "short-circuit",
+        "logical-operators",
+        "undefined-behavior",
+        "integer-division"
+      ]
+    },
+    {
+      "id": "power-04",
+      "chapterId": "power",
+      "title": "Authorize the relay",
+      "type": "code",
+      "objective": "Read two integers: charge 0..100 and override 0 or 1. Print ENABLED if charge is at least 40 or override is 1; otherwise print DISABLED. Print Invalid input. if either conversion or range check fails. Ignore trailing input.",
+      "story": "The emergency relay may use ordinary reserve power or a crew override. Neither permission should require the other.",
+      "lesson": [
+        {
+          "title": "Combine permissions, then act",
+          "text": "A two-conversion scanf must return 2 before either value is used. Logical || expresses alternative permissions, while && would require both. Parentheses can group range checks clearly. || short-circuits, so placing the conversion failure first in a validation condition avoids reading variables that were not assigned.",
+          "code": "int level, manual;\nif (scanf(\"%d %d\", &level, &manual) != 2) {\n    puts(\"Invalid input.\");\n    return 0;\n}\nif (level >= 50 || manual == 1) {\n    puts(\"ALLOWED\");\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int charge, override;\n    if (scanf(\"%d %d\", &charge, &override) != 2) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: reject invalid ranges, then implement either-permission logic.\n    puts(\"DISABLED\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Crew override",
+          "stdin": "10 1\n",
+          "expected": "ENABLED\n"
+        },
+        {
+          "name": "No permission",
+          "stdin": "39 0\n",
+          "expected": "DISABLED\n"
+        },
+        {
+          "name": "Threshold",
+          "stdin": "40 0\n",
+          "expected": "ENABLED\n",
+          "hidden": true
+        },
+        {
+          "name": "Both permissions",
+          "stdin": "90 1\n",
+          "expected": "ENABLED\n",
+          "hidden": true
+        },
+        {
+          "name": "Zero reserve",
+          "stdin": "0 0\n",
+          "expected": "DISABLED\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid override",
+          "stdin": "80 2\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid charge",
+          "stdin": "101 1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Partial input",
+          "stdin": "80\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad second token",
+          "stdin": "80 yes\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Check both the charge range and the override's two legal values.",
+        "The relay condition is charge >= 40 || override == 1, not &&.",
+        "After validation, print ENABLED in the true branch of that condition and DISABLED in its else branch."
+      ],
+      "debrief": "The relay obeys either legitimate permission. You have separated input validity from the policy that decides what valid input means.",
+      "xp": 90,
+      "concepts": [
+        "scanf-return",
+        "logical-operators",
+        "comparison",
+        "input-validation"
+      ]
+    },
+    {
+      "id": "power-05",
+      "chapterId": "power",
+      "title": "Route the repair order",
+      "type": "code",
+      "objective": "Read an integer command. Command 1 prints Solar, 2 prints Battery, and 3 prints Reactor. Any other integer prints Unknown command. Failed conversion prints Invalid input. Ignore trailing input.",
+      "story": "Power's repair menu has three destinations. Route a technician's numeric selection without accidentally executing the next command too.",
+      "lesson": [
+        {
+          "title": "A switch for discrete choices",
+          "text": "switch evaluates an integer expression and jumps to a matching case. break exits the switch. Without break, execution continues into the next case, called fallthrough; here that would issue extra output. default handles unmatched integers. Cases use constant values, not arbitrary range conditions.",
+          "code": "switch (command) {\n    case 7:\n        puts(\"Inspect\");\n        break;\n    case 8:\n        puts(\"Repair\");\n        break;\n    default:\n        puts(\"Unknown command.\");\n        break;\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int command;\n    if (scanf(\"%d\", &command) != 1) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    switch (command) {\n        // TODO: add cases 1, 2, and 3, each with break.\n        default:\n            puts(\"Unknown command.\");\n            break;\n    }\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Solar route",
+          "stdin": "1\n",
+          "expected": "Solar\n"
+        },
+        {
+          "name": "Unknown route",
+          "stdin": "4\n",
+          "expected": "Unknown command.\n"
+        },
+        {
+          "name": "Battery route",
+          "stdin": "2\n",
+          "expected": "Battery\n",
+          "hidden": true
+        },
+        {
+          "name": "Reactor route",
+          "stdin": "3\n",
+          "expected": "Reactor\n",
+          "hidden": true
+        },
+        {
+          "name": "Negative command",
+          "stdin": "-1\n",
+          "expected": "Unknown command.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad command",
+          "stdin": "reactor\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "No command",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "A separate case matches each of the three command numbers.",
+        "Each matching case prints one label and then breaks; keep default for all other numbers.",
+        "Add case 1: puts(\"Solar\"); break; and equivalent cases for Battery and Reactor."
+      ],
+      "debrief": "Power is repaired. Checked input, exclusive branches, logical guards, and command routing let the controller act on trustworthy information.",
+      "xp": 95,
+      "concepts": [
+        "switch",
+        "break",
+        "branches",
+        "scanf-return"
+      ]
+    },
+    {
+      "id": "navigation-01",
+      "chapterId": "navigation",
+      "title": "Count down to a scan",
+      "type": "code",
+      "objective": "Read an integer start 0..10. Print each integer from start down through 1 on its own line, then Scan! on its own line. For 0 print only Scan!. Failed conversion or an out-of-range start prints Invalid input.",
+      "story": "Navigation needs a visible countdown before its first deep-space scan. Automate the repeated lines instead of writing ten separate branches.",
+      "lesson": [
+        {
+          "title": "A counted for loop",
+          "text": "for has an initializer, a condition tested before each iteration, and an update after the body. Start a counter at the input, keep going while it is positive, and decrement it. The body may run zero times, which naturally handles start == 0. Place the final announcement after the loop so it happens once.",
+          "code": "for (int remaining = 3; remaining > 0; --remaining) {\n    printf(\"%d\\n\", remaining);\n}\nputs(\"Go!\");"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int start;\n    if (scanf(\"%d\", &start) != 1 || start < 0 || start > 10) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: count from start down to 1 before the announcement.\n    puts(\"Scan!\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Short countdown",
+          "stdin": "3\n",
+          "expected": "3\n2\n1\nScan!\n"
+        },
+        {
+          "name": "Immediate scan",
+          "stdin": "0\n",
+          "expected": "Scan!\n"
+        },
+        {
+          "name": "One tick",
+          "stdin": "1\n",
+          "expected": "1\nScan!\n",
+          "hidden": true
+        },
+        {
+          "name": "Maximum countdown",
+          "stdin": "10\n",
+          "expected": "10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nScan!\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid countdown",
+          "stdin": "11\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Negative countdown",
+          "stdin": "-1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Missing countdown",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The loop should run once per positive remaining tick.",
+        "Initialize remaining to start, test remaining > 0, and update with --remaining.",
+        "Print remaining with %d\\n inside that loop; leave puts(\"Scan!\") after it."
+      ],
+      "debrief": "The scanner counts down correctly even when no wait is needed. A good loop handles its zero-iteration case without a patch.",
+      "xp": 95,
+      "concepts": [
+        "for",
+        "loops",
+        "decrement",
+        "zero-iterations"
+      ]
+    },
+    {
+      "id": "navigation-02",
+      "chapterId": "navigation",
+      "title": "Add the route segments",
+      "type": "code",
+      "objective": "Read a count 0..8, then exactly that many integer distances 0..1000. Print Distance: S where S is their sum. If count or any distance is missing, nonnumeric, or out of range, print only Invalid input. Ignore trailing tokens after the requested distances.",
+      "story": "Navigation has a route made of short segments. Accumulate its total while checking every reading before trusting it.",
+      "lesson": [
+        {
+          "title": "An accumulator",
+          "text": "Initialize a running total to zero before the loop. On each iteration read one value, validate it, then add it with total += value. The index from 0 through count - 1 gives exactly count iterations. Do not print partial results: wait until all requested readings pass. The largest possible sum here is 8000, safely within even the minimum C int range.",
+          "code": "int total = 0;\nfor (int i = 0; i < count; ++i) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    total += value;\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int count;\n    if (scanf(\"%d\", &count) != 1 || count < 0 || count > 8) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    int total = 0;\n    // TODO: read and validate count distances, accumulating their sum.\n    printf(\"Distance: %d\\n\", total);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Three segments",
+          "stdin": "3\n120 80 25\n",
+          "expected": "Distance: 225\n"
+        },
+        {
+          "name": "Empty route",
+          "stdin": "0\n",
+          "expected": "Distance: 0\n"
+        },
+        {
+          "name": "Maximum route",
+          "stdin": "8\n1000 1000 1000 1000 1000 1000 1000 1000\n",
+          "expected": "Distance: 8000\n",
+          "hidden": true
+        },
+        {
+          "name": "Zero segment",
+          "stdin": "2\n0 7\n",
+          "expected": "Distance: 7\n",
+          "hidden": true
+        },
+        {
+          "name": "Truncated route",
+          "stdin": "3\n10 20\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad segment",
+          "stdin": "2\n10 broken\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Negative segment",
+          "stdin": "1 -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Segment too long",
+          "stdin": "1 1001\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Too many segments",
+          "stdin": "9\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The total starts at zero, and the loop runs count times.",
+        "Inside each iteration, check scanf and distance's 0..1000 range before adding it.",
+        "Use for (int i = 0; i < count; ++i), read distance, then total += distance; print only after the loop."
+      ],
+      "debrief": "The route total includes every segment once. Accumulators are small pieces of state with a clear initial value and a single update rule.",
+      "xp": 100,
+      "concepts": [
+        "for",
+        "accumulators",
+        "scanf-return",
+        "input-validation"
+      ]
+    },
+    {
+      "id": "navigation-03",
+      "chapterId": "navigation",
+      "title": "Stop at the beacon",
+      "type": "code",
+      "objective": "Read integer readings until the sentinel -1. Each actual reading must be 0..100, and at most 20 readings may precede the sentinel. Print Samples: N and Total: S on separate lines. Missing sentinel, bad conversion, another negative value, values above 100, or more than 20 readings print only Invalid input. Ignore input after -1.",
+      "story": "A navigation beacon streams readings until its end marker arrives. You cannot assume you know the count in advance.",
+      "lesson": [
+        {
+          "title": "A sentinel is not data",
+          "text": "while repeats while a condition is true; while (1) can represent a loop with explicit exits. Read first, check conversion, then test the sentinel and break. Only afterward validate and accumulate actual readings. Keep a count to enforce the stream's limit. Do not use while (!feof(stdin)): end-of-file is reported after a read fails, not before.",
+          "code": "while (1) {\n    int value;\n    if (scanf(\"%d\", &value) != 1) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    if (value == -1) {\n        break;\n    }\n    // Validate and process value here, not the sentinel.\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int count = 0;\n    int total = 0;\n    // TODO: read until -1; validate each real reading and the count limit.\n    printf(\"Samples: %d\\nTotal: %d\\n\", count, total);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Beacon stream",
+          "stdin": "10 20 0 -1\n",
+          "expected": "Samples: 3\nTotal: 30\n"
+        },
+        {
+          "name": "Immediate marker",
+          "stdin": "-1\n",
+          "expected": "Samples: 0\nTotal: 0\n"
+        },
+        {
+          "name": "Ignore after marker",
+          "stdin": "100 -1 nonsense\n",
+          "expected": "Samples: 1\nTotal: 100\n",
+          "hidden": true
+        },
+        {
+          "name": "Full stream",
+          "stdin": "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1\n",
+          "expected": "Samples: 20\nTotal: 20\n",
+          "hidden": true
+        },
+        {
+          "name": "Too many samples",
+          "stdin": "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "No end marker",
+          "stdin": "10 20\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid negative",
+          "stdin": "-2 -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid high",
+          "stdin": "101 -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Broken stream",
+          "stdin": "2 x -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The sentinel ends the loop but never increases count or total.",
+        "Check value == -1 before the ordinary 0..100 validation; reject real data when count is already 20.",
+        "Read in while (1), break on -1, validate, then ++count and total += value. Print both results after the loop."
+      ],
+      "debrief": "Navigation distinguishes an end marker from a measurement. Your loop terminates on purpose and refuses incomplete streams.",
+      "xp": 110,
+      "concepts": [
+        "while",
+        "sentinels",
+        "break",
+        "accumulators",
+        "scanf-return"
+      ]
+    },
+    {
+      "id": "navigation-04",
+      "chapterId": "navigation",
+      "title": "Audit the loop boundary",
+      "type": "quiz",
+      "objective": "Count the iterations of a defined loop and explain why a strict upper bound matters.",
+      "story": "The scan scheduler sends too many pulses in some repairs. Before touching arrays, learn to account for the loop's first and last iteration.",
+      "lesson": [
+        {
+          "title": "Trace a small table",
+          "text": "A for loop tests its condition before entering the body. Write down the index at each test. With i = 0 and i < 3, the body sees 0, 1, and 2; after the update to 3, the condition fails. <= 3 would add an iteration at 3. This distinction will become a memory-safety boundary for arrays.",
+          "code": "int pulses = 0;\nfor (int i = 0; i < 3; ++i) {\n    pulses += 2;\n}\nprintf(\"%d\\n\", pulses);"
+        }
+      ],
+      "question": "What does this program print, and how many times does the loop body run?",
+      "options": [
+        "4; two times",
+        "6; three times",
+        "8; four times",
+        "3; three times"
+      ],
+      "answer": 1,
+      "explanation": "The body runs for i equal to 0, 1, and 2. Each iteration adds 2, so pulses becomes 6. When i reaches 3, i < 3 is false and the body does not run again.",
+      "hints": [
+        "The starting index zero still counts as an iteration.",
+        "List the indices satisfying i < 3: 0, 1, 2.",
+        "Three additions of 2 produce 6."
+      ],
+      "debrief": "The scheduler has a precise iteration count. Tracing the smallest cases is an effective way to find off-by-one bugs before they reach hardware.",
+      "xp": 45,
+      "concepts": [
+        "for",
+        "boundaries",
+        "off-by-one"
+      ]
+    },
+    {
+      "id": "navigation-05",
+      "chapterId": "navigation",
+      "title": "Draw the scan grid",
+      "type": "code",
+      "objective": "Read rows and columns, each integer in 1..6. Print that many rows, each containing exactly columns # characters with no spaces, followed by a newline. Bad conversion or either invalid dimension prints Invalid input.",
+      "story": "The navigation screen can display only text. Draw a rectangular scan footprint to verify that both axes are under control.",
+      "lesson": [
+        {
+          "title": "One loop per dimension",
+          "text": "The outer loop chooses a row; the inner loop prints all columns of that row. The inner counter starts at zero again for each row. putchar writes one character, so '#' uses single quotes. Put the newline after the inner loop, not after each cell. This separates the work done per cell from work done per row.",
+          "code": "for (int row = 0; row < 2; ++row) {\n    for (int col = 0; col < 4; ++col) {\n        putchar('*');\n    }\n    putchar('\\n');\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int rows, columns;\n    if (scanf(\"%d %d\", &rows, &columns) != 2 || rows < 1 || rows > 6 || columns < 1 || columns > 6) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: an outer row loop and inner column loop draw the grid.\n    putchar('#');\n    putchar('\\n');\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Small rectangle",
+          "stdin": "2 3\n",
+          "expected": "###\n###\n"
+        },
+        {
+          "name": "Single cell",
+          "stdin": "1 1\n",
+          "expected": "#\n"
+        },
+        {
+          "name": "Wide footprint",
+          "stdin": "1 6\n",
+          "expected": "######\n",
+          "hidden": true
+        },
+        {
+          "name": "Tall footprint",
+          "stdin": "6 1\n",
+          "expected": "#\n#\n#\n#\n#\n#\n",
+          "hidden": true
+        },
+        {
+          "name": "Full footprint",
+          "stdin": "6 6\n",
+          "expected": "######\n######\n######\n######\n######\n######\n",
+          "hidden": true
+        },
+        {
+          "name": "Zero dimension",
+          "stdin": "0 3\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Oversize dimension",
+          "stdin": "2 7\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Incomplete dimensions",
+          "stdin": "2\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Print one complete row inside each outer iteration.",
+        "The inner loop prints columns copies of '#'; only the outer loop prints the row-ending newline.",
+        "Use row < rows and col < columns; putchar('#') inside the inner body, then putchar('\\n') after it."
+      ],
+      "debrief": "Navigation is repaired. You can repeat work by count, stop on a marker, accumulate measurements, and separate two-dimensional tasks into nested loops.",
+      "xp": 115,
+      "concepts": [
+        "nested-loops",
+        "for",
+        "putchar",
+        "boundaries"
+      ]
+    },
+    {
+      "id": "tools-01",
+      "chapterId": "tools",
+      "title": "Make a distance converter",
+      "type": "code",
+      "objective": "Implement int to_meters(int kilometers), returning kilometers * 1000. main reads an integer 0..30, calls your function, and prints Meters: N. Failed conversion or invalid range prints Invalid input. Keep the conversion in the function.",
+      "story": "Kestrel's repair tools disagree on distance units. Build one reusable conversion instead of hiding the calculation in each display.",
+      "lesson": [
+        {
+          "title": "A small function contract",
+          "text": "A function's return type says what it gives back; its parameters say what it needs. return sends a value to the caller and ends the function. Define this helper before main so the compiler has seen its declaration before the call. The helper should calculate, while main handles input and output. The 0..30 limit keeps the result at most 30000, portable even on a C implementation with a 16-bit int.",
+          "code": "int double_distance(int distance) {\n    return distance * 2;\n}\n\nint main(void) {\n    int result = double_distance(7);\n    printf(\"%d\\n\", result);\n    return 0;\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint to_meters(int kilometers) {\n    // TODO: return the converted value instead of zero.\n    (void)kilometers;\n    return 0;\n}\n\nint main(void) {\n    int kilometers;\n    if (scanf(\"%d\", &kilometers) != 1 || kilometers < 0 || kilometers > 30) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    printf(\"Meters: %d\\n\", to_meters(kilometers));\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Short distance",
+          "stdin": "7\n",
+          "expected": "Meters: 7000\n"
+        },
+        {
+          "name": "Zero distance",
+          "stdin": "0\n",
+          "expected": "Meters: 0\n"
+        },
+        {
+          "name": "Upper bound",
+          "stdin": "30\n",
+          "expected": "Meters: 30000\n",
+          "hidden": true
+        },
+        {
+          "name": "Unit distance",
+          "stdin": "1\n",
+          "expected": "Meters: 1000\n",
+          "hidden": true
+        },
+        {
+          "name": "Negative distance",
+          "stdin": "-1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Too far",
+          "stdin": "31\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad distance",
+          "stdin": "far\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The helper returns a number; it does not need to print anything.",
+        "There are 1000 meters per kilometer. Use the parameter in the expression.",
+        "Replace the helper's placeholder return with return kilometers * 1000;."
+      ],
+      "debrief": "The first tool has a clean contract. Its calculation can now be reused independently of the console's input and display choices.",
+      "xp": 110,
+      "concepts": [
+        "functions",
+        "parameters",
+        "return",
+        "integer-range"
+      ]
+    },
+    {
+      "id": "tools-02",
+      "chapterId": "tools",
+      "title": "Which value changed?",
+      "type": "quiz",
+      "objective": "Predict defined output and explain C's pass-by-value function parameters.",
+      "story": "A repair helper claims it reset the caller's setting. Trace which variable actually received the assignment.",
+      "lesson": [
+        {
+          "title": "Parameters are local copies",
+          "text": "An int argument's value is copied into the function's parameter. Changing that parameter does not change the caller's variable. A local name belongs to its enclosing function or block. If you want a new value, return it and assign it in the caller. Later, a pointer parameter will let a helper deliberately access a caller-owned object.",
+          "code": "int reset(int setting) {\n    setting = 0;\n    return setting;\n}\n\nint main(void) {\n    int setting = 9;\n    int result = reset(setting);\n    printf(\"%d %d\\n\", setting, result);\n    return 0;\n}"
+        }
+      ],
+      "question": "What does the shown printf print?",
+      "options": [
+        "0 0",
+        "9 9",
+        "9 0",
+        "The variable is uninitialized"
+      ],
+      "answer": 2,
+      "explanation": "main's setting stays 9. reset receives a copy, changes that local copy to 0, and returns 0. main stores that return value in result, so the output is 9 0. Reusing the name setting does not make two separate local variables the same object.",
+      "hints": [
+        "The caller's variable and the parameter are two objects, even though their names match.",
+        "The assignment happens inside reset; only its returned value is stored in result.",
+        "The original stays 9 and the returned result is 0."
+      ],
+      "debrief": "You can now distinguish a helper's local work from an effect on its caller. Explicit returns make that flow visible.",
+      "xp": 50,
+      "concepts": [
+        "pass-by-value",
+        "scope",
+        "parameters",
+        "return"
+      ]
+    },
+    {
+      "id": "tools-03",
+      "chapterId": "tools",
+      "title": "Clamp a calibration",
+      "type": "code",
+      "objective": "Implement int clamp(int value, int low, int high): return low below the lower limit, high above the upper limit, otherwise value. Read three integers value low high, each -1000..1000, with low <= high. Call clamp with those bounds and print Calibrated: N. Failed conversion, out-of-range input, or reversed bounds print Invalid input. Ignore trailing tokens.",
+      "story": "A calibration dial can overshoot. Build a bounded-value tool so the display and actuator use the same rule.",
+      "lesson": [
+        {
+          "title": "Several return paths, one promise",
+          "text": "A function can return early for special cases. Here the caller promises low <= high, and the helper promises a result in that interval. Exactly-at-limit values are already legal. Every reachable path of an int-returning helper should return an int. A declaration ending in ; is a prototype, not a function body; either define before use or provide a matching prototype.",
+          "code": "int at_least(int value, int minimum) {\n    if (value < minimum) {\n        return minimum;\n    }\n    return value;\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint clamp(int value, int low, int high) {\n    // TODO: handle values below low and above high.\n    (void)low;\n    (void)high;\n    return value;\n}\n\nint main(void) {\n    int value, low, high;\n    if (scanf(\"%d %d %d\", &value, &low, &high) != 3 || value < -1000 || value > 1000 || low < -1000 || low > 1000 || high < -1000 || high > 1000 || low > high) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    printf(\"Calibrated: %d\\n\", clamp(value, low, high));\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Below limit",
+          "stdin": "-12 0 100\n",
+          "expected": "Calibrated: 0\n"
+        },
+        {
+          "name": "Inside variable limits",
+          "stdin": "42 20 60\n",
+          "expected": "Calibrated: 42\n"
+        },
+        {
+          "name": "Above negative limits",
+          "stdin": "150 -50 -10\n",
+          "expected": "Calibrated: -10\n",
+          "hidden": true
+        },
+        {
+          "name": "Lower endpoint",
+          "stdin": "-100 -100 0\n",
+          "expected": "Calibrated: -100\n",
+          "hidden": true
+        },
+        {
+          "name": "Upper endpoint",
+          "stdin": "200 100 200\n",
+          "expected": "Calibrated: 200\n",
+          "hidden": true
+        },
+        {
+          "name": "Equal bounds",
+          "stdin": "1000 7 7\n",
+          "expected": "Calibrated: 7\n",
+          "hidden": true
+        },
+        {
+          "name": "Below positive bounds",
+          "stdin": "-1000 10 20\n",
+          "expected": "Calibrated: 10\n",
+          "hidden": true
+        },
+        {
+          "name": "Reversed bounds",
+          "stdin": "5 10 0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Outside input contract",
+          "stdin": "1001 0 100\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid lower bound",
+          "stdin": "0 -1001 100\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid upper bound",
+          "stdin": "0 0 1001\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Partial bounds",
+          "stdin": "42 0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "No value",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The helper has three cases: below, above, and already in range.",
+        "Return low if value < low; return high if value > high.",
+        "After those two guarded returns, keep return value; as the in-range path."
+      ],
+      "debrief": "Clamping and validation are different: valid but extreme dial readings are adjusted, while readings outside the input contract are rejected.",
+      "xp": 115,
+      "concepts": [
+        "functions",
+        "parameters",
+        "return",
+        "contracts",
+        "boundaries"
+      ]
+    },
+    {
+      "id": "tools-04",
+      "chapterId": "tools",
+      "title": "Compose the repair tools",
+      "type": "code",
+      "objective": "Read three integer cell charges, each 0..100. Implement int total_charge(int a, int b, int c) and double average_charge(int a, int b, int c); the average helper must call the total helper and divide in floating point. Print Total: S and Average: A on separate lines, with A to one decimal place. Bad or partial input prints Invalid input.",
+      "story": "The toolbox needs a pack report, not three disconnected readings. Compose one helper from another to keep their arithmetic consistent.",
+      "lesson": [
+        {
+          "title": "Functions can call functions",
+          "text": "A helper can call another helper whose declaration it has seen. Keep one definition of the summing rule, then reuse it for the average. A local result makes the conversion easy to inspect. Use / 3.0 or cast before / 3; plain integer division would lose fractions. printf's %.1f expects the returned double.",
+          "code": "int sum_pair(int a, int b) {\n    return a + b;\n}\n\ndouble mean_pair(int a, int b) {\n    int total = sum_pair(a, b);\n    return total / 2.0;\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint total_charge(int a, int b, int c) {\n    // TODO: return the sum of all three parameters.\n    (void)a; (void)b; (void)c;\n    return 0;\n}\n\ndouble average_charge(int a, int b, int c) {\n    // TODO: call total_charge and compute a fractional average.\n    (void)a; (void)b; (void)c;\n    return 0.0;\n}\n\nint main(void) {\n    int a, b, c;\n    if (scanf(\"%d %d %d\", &a, &b, &c) != 3 || a < 0 || a > 100 || b < 0 || b > 100 || c < 0 || c > 100) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    printf(\"Total: %d\\nAverage: %.1f\\n\", total_charge(a, b, c), average_charge(a, b, c));\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Uneven cells",
+          "stdin": "10 20 21\n",
+          "expected": "Total: 51\nAverage: 17.0\n"
+        },
+        {
+          "name": "Fractional average",
+          "stdin": "0 0 1\n",
+          "expected": "Total: 1\nAverage: 0.3\n"
+        },
+        {
+          "name": "Full pack",
+          "stdin": "100 100 100\n",
+          "expected": "Total: 300\nAverage: 100.0\n",
+          "hidden": true
+        },
+        {
+          "name": "Empty pack",
+          "stdin": "0 0 0\n",
+          "expected": "Total: 0\nAverage: 0.0\n",
+          "hidden": true
+        },
+        {
+          "name": "Rounding upward",
+          "stdin": "0 1 1\n",
+          "expected": "Total: 2\nAverage: 0.7\n",
+          "hidden": true
+        },
+        {
+          "name": "Missing cell",
+          "stdin": "10 20\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid cell",
+          "stdin": "10 101 20\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Negative cell",
+          "stdin": "-1 10 20\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Write the sum helper first, then reuse its returned value.",
+        "The average must divide by 3.0, not by integer 3 after an integer-only calculation.",
+        "Return a + b + c from total_charge; in average_charge return total_charge(a, b, c) / 3.0;."
+      ],
+      "debrief": "The toolbox composes. Small helpers make repeated rules visible and keep the input/output layer from swallowing all the logic.",
+      "xp": 125,
+      "concepts": [
+        "functions",
+        "composition",
+        "double",
+        "format-specifiers"
+      ]
+    },
+    {
+      "id": "tools-05",
+      "chapterId": "tools",
+      "title": "Choose a maintainable contract",
+      "type": "quiz",
+      "objective": "Choose a function interface that separates a reusable calculation from console interaction.",
+      "story": "The crew wants the same calibration tool on a console and a future graphical display. Decide what its core helper should own.",
+      "lesson": [
+        {
+          "title": "Keep a calculation reusable",
+          "text": "A focused helper takes the values it needs and returns a result. It should not silently reread stdin or print extra lines when the caller only wants a number. main can validate input, call the helper, and format the result. int main(void) uses void to explicitly mean no parameters; a return type of void instead means a function returns no value.",
+          "code": "int remaining_slots(int capacity, int used) {\n    return capacity - used;\n}\n// Caller contract: 0 <= used <= capacity.\n// main owns reading and displaying values."
+        }
+      ],
+      "question": "Which design best supports both console and graphical callers for a slots-left calculation?",
+      "options": [
+        "A helper reads two numbers from stdin and prints a sentence, returning nothing.",
+        "An int helper takes capacity and used as parameters and returns capacity - used; the caller handles input and display.",
+        "A helper depends on whichever variables happen to be in main without parameters.",
+        "A helper returns no value but requires callers to scrape its printed text."
+      ],
+      "answer": 1,
+      "explanation": "Explicit parameters and a numeric return keep the calculation independent of its interface. The caller can validate the documented range and choose a display. main's local variables are not directly in a helper's scope. Printing can be a valid job for a dedicated display helper, but it is not the best contract for this reusable calculation.",
+      "hints": [
+        "Ask what the graphical caller needs: a number or terminal text?",
+        "The calculation needs two inputs and produces one integer result.",
+        "Choose explicit capacity and used parameters plus an int return; leave reading and formatting to the caller."
+      ],
+      "debrief": "Tools is repaired. You can give a function a clear job, understand its local copies, and combine helpers without tying every calculation to a terminal.",
+      "xp": 55,
+      "concepts": [
+        "functions",
+        "contracts",
+        "scope",
+        "separation-of-concerns"
+      ]
+    },
+    {
+      "id": "cargo-01",
+      "chapterId": "cargo",
+      "title": "Find the heaviest crate",
+      "type": "code",
+      "objective": "Read a count 1..8 and that many integer crate masses 0..1000 into an int array of capacity 8. Find the largest mass and its first zero-based index. Print Heaviest: M and Index: I on separate lines. Bad count, missing readings, or invalid masses print only Invalid input.",
+      "story": "Cargo's manifest survived, but its lifting order did not. Store the masses and identify the first heaviest crate so the crew can secure it.",
+      "lesson": [
+        {
+          "title": "Capacity is not active length",
+          "text": "int masses[8] reserves eight int elements. Indices are 0..7, but only the first count elements will be initialized by input. Use i < count for all active-data loops. Read with &masses[i] because scanf needs an element's address. Never access masses[8] or scan uninitialized unused elements.",
+          "code": "int masses[8];\nfor (int i = 0; i < count; ++i) {\n    if (scanf(\"%d\", &masses[i]) != 1) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n}"
+        },
+        {
+          "title": "Start from real data",
+          "text": "Because count is at least 1, index 0 is a valid initial best candidate. Compare later elements to masses[best]. Update only for strictly greater mass: using >= would choose the last tied crate rather than the requested first one.",
+          "code": "int best = 0;\nfor (int i = 1; i < count; ++i) {\n    if (masses[i] > masses[best]) {\n        best = i;\n    }\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int count;\n    int masses[8];\n    if (scanf(\"%d\", &count) != 1 || count < 1 || count > 8) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: fill and validate masses[0..count-1], then find the first maximum.\n    (void)masses;\n    puts(\"Manifest pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Mixed crates",
+          "stdin": "4 12 40 8 25\n",
+          "expected": "Heaviest: 40\nIndex: 1\n"
+        },
+        {
+          "name": "Tied crates",
+          "stdin": "3 9 9 2\n",
+          "expected": "Heaviest: 9\nIndex: 0\n"
+        },
+        {
+          "name": "Single empty crate",
+          "stdin": "1 0\n",
+          "expected": "Heaviest: 0\nIndex: 0\n",
+          "hidden": true
+        },
+        {
+          "name": "Last is heaviest",
+          "stdin": "8 1 2 3 4 5 6 7 1000\n",
+          "expected": "Heaviest: 1000\nIndex: 7\n",
+          "hidden": true
+        },
+        {
+          "name": "No crates",
+          "stdin": "0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Capacity exceeded",
+          "stdin": "9\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Incomplete manifest",
+          "stdin": "2 3\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Mass out of range",
+          "stdin": "2 3 1001\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Fill the array before searching. The best candidate starts at index 0.",
+        "Search indices 1..count-1 and replace best only when masses[i] > masses[best].",
+        "Print masses[best] for Heaviest and best for Index; use > rather than >= to preserve the first tie."
+      ],
+      "debrief": "The manifest is stored safely and ties are deterministic. Array capacity, initialized length, and valid index ranges are separate facts worth tracking.",
+      "xp": 125,
+      "concepts": [
+        "arrays",
+        "array-length",
+        "array-bounds",
+        "max-search",
+        "ties"
+      ]
+    },
+    {
+      "id": "cargo-02",
+      "chapterId": "cargo",
+      "title": "Where did the array length go?",
+      "type": "quiz",
+      "objective": "Choose how to pass an array's active length to a function without relying on pointer size.",
+      "story": "A cargo helper claims it can discover a manifest's length using sizeof. Inspect the contract before it skips crates or reads beyond them.",
+      "lesson": [
+        {
+          "title": "Array decay and explicit length",
+          "text": "In most expressions an array becomes a pointer to its first element, called array decay. In a function parameter, const int values[] is adjusted to const int *values; sizeof(values) there measures a pointer, not the original array. sizeof actual_array / sizeof actual_array[0] can give capacity where the real array declaration is in scope, but it cannot reveal how many entries you initialized. Pass active length separately. size_t is an unsigned size type; printf uses %zu for it.",
+          "code": "int sum_values(const int values[], int length) {\n    int total = 0;\n    for (int i = 0; i < length; ++i) {\n        total += values[i];\n    }\n    return total;\n}\n// Caller supplies both the array and its active length."
+        }
+      ],
+      "question": "For a caller with int masses[8] and only count initialized entries, which helper design reliably sums exactly those entries?",
+      "options": [
+        "Loop to sizeof(values) / sizeof(values[0]) inside an array-parameter helper.",
+        "Always loop eight times because every int array has eight elements.",
+        "Take const int values[] and int length, and loop while i < length; call it with masses and count.",
+        "Stop at the first zero, because zero always marks an array's end."
+      ],
+      "answer": 2,
+      "explanation": "An array parameter does not carry its original capacity or active length. Explicit length lets the helper process exactly initialized entries. Zero is legitimate data, not an automatic terminator for int arrays. sizeof on a pointer cannot recover the caller's element count, and pointer size varies across implementations.",
+      "hints": [
+        "The caller knows count; the helper cannot reconstruct it from a pointer.",
+        "Capacity eight and active length count are different, especially when some crates have zero mass.",
+        "Choose the array-plus-length contract and pass count."
+      ],
+      "debrief": "You now know a key boundary in C: a pointer to data is not a description of how much data exists.",
+      "xp": 60,
+      "concepts": [
+        "array-decay",
+        "array-length",
+        "sizeof",
+        "const",
+        "size_t",
+        "format-specifiers"
+      ]
+    },
+    {
+      "id": "cargo-03",
+      "chapterId": "cargo",
+      "title": "Reverse a crate label",
+      "type": "code",
+      "objective": "Read one whitespace-delimited label of 1..15 characters into char label[16] using a bounded read. Print the reversed label and a newline. Empty input prints Invalid input. Tests stay within 15 characters and use ASCII; ignore trailing tokens. Do not access label[length] as a visible character.",
+      "story": "A cargo camera mirrored the labels. Recover the text without stepping past a string's boundary.",
+      "lesson": [
+        {
+          "title": "A string includes its terminator",
+          "text": "A C string is a sequence of characters followed by '\\0', the null terminator. char label[16] holds at most 15 text characters plus that terminator. scanf(\"%15s\", label) limits the read; do not use unbounded %s. Unlike an int scalar, an array name already supplies the element pointer scanf needs. strlen from string.h returns the number of text characters as size_t, excluding the terminator.",
+          "code": "char label[16];\nif (scanf(\"%15s\", label) != 1) {\n    puts(\"Invalid input.\");\n    return 0;\n}\nsize_t length = strlen(label);"
+        },
+        {
+          "title": "Avoid unsigned underflow",
+          "text": "size_t is unsigned. A descending loop starting at length - 1 is risky when length is zero, and i >= 0 never becomes false for an unsigned i. Start with i = length, test i > 0, and access label[i - 1]. This works even for a zero length without wrapping.",
+          "code": "for (size_t i = length; i > 0; --i) {\n    putchar(label[i - 1]);\n}\nputchar('\\n');"
+        }
+      ],
+      "starter": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char label[16];\n    // TODO: read with a width of 15 and check success.\n    // TODO: use strlen and a safe descending loop to print in reverse.\n    (void)label;\n    puts(\"Label pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Crate label",
+          "stdin": "KESTREL\n",
+          "expected": "LERTSEK\n"
+        },
+        {
+          "name": "Single character",
+          "stdin": "A\n",
+          "expected": "A\n"
+        },
+        {
+          "name": "Full buffer text",
+          "stdin": "ABCDEFGHIJKLMNO\n",
+          "expected": "ONMLKJIHGFEDCBA\n",
+          "hidden": true
+        },
+        {
+          "name": "Digits and punctuation",
+          "stdin": "Bay-42\n",
+          "expected": "24-yaB\n",
+          "hidden": true
+        },
+        {
+          "name": "Whitespace before label",
+          "stdin": " \n\tAB ignored\n",
+          "expected": "BA\n",
+          "hidden": true
+        },
+        {
+          "name": "No label",
+          "stdin": " \n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Leave one array slot for the null terminator; 16 slots means a width of 15.",
+        "Read with scanf(\"%15s\", label), then calculate size_t length = strlen(label).",
+        "Loop from i = length while i > 0, printing label[i - 1], then print one newline."
+      ],
+      "debrief": "The label is readable. Strings have both a storage boundary and a terminator, and unsigned loop counters need deliberate stop conditions.",
+      "xp": 130,
+      "concepts": [
+        "strings",
+        "null-terminator",
+        "buffer-boundaries",
+        "strlen",
+        "size_t",
+        "array-bounds"
+      ]
+    },
+    {
+      "id": "cargo-04",
+      "chapterId": "cargo",
+      "title": "Match the cargo code",
+      "type": "code",
+      "objective": "Read one token of 1..15 ASCII characters into char code[16] with a bounded read. If it is exactly case-sensitive MEDKIT print Medical; if exactly FOOD print Rations; otherwise print General. Missing input prints Invalid input. Inputs fit the limit; ignore trailing tokens.",
+      "story": "The cargo sorter needs to recognize two priority labels. Compare the text itself, not where it happens to live in memory.",
+      "lesson": [
+        {
+          "title": "String content is not pointer identity",
+          "text": "== between strings compares addresses, not the sequence of characters. strcmp from string.h compares null-terminated strings and returns 0 when their contents match. Negative and positive results indicate ordering; do not assume those results are exactly -1 and 1. scanf %s splits at whitespace, so this mission uses one-token codes and a 15-character width.",
+          "code": "if (strcmp(code, \"WATER\") == 0) {\n    puts(\"Life support\");\n} else {\n    puts(\"Other\");\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char code[16];\n    if (scanf(\"%15s\", code) != 1) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: compare contents with strcmp and route the two priority codes.\n    puts(\"General\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Medical cargo",
+          "stdin": "MEDKIT\n",
+          "expected": "Medical\n"
+        },
+        {
+          "name": "Ordinary cargo",
+          "stdin": "TOOLS\n",
+          "expected": "General\n"
+        },
+        {
+          "name": "Food cargo",
+          "stdin": "FOOD\n",
+          "expected": "Rations\n",
+          "hidden": true
+        },
+        {
+          "name": "Case matters",
+          "stdin": "medkit\n",
+          "expected": "General\n",
+          "hidden": true
+        },
+        {
+          "name": "Not a prefix match",
+          "stdin": "FOODBOX\n",
+          "expected": "General\n",
+          "hidden": true
+        },
+        {
+          "name": "Maximum code",
+          "stdin": "ABCDEFGHIJKLMNO\n",
+          "expected": "General\n",
+          "hidden": true
+        },
+        {
+          "name": "Missing code",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Two comparisons should test the entire string, not just its first character.",
+        "Use strcmp(code, \"MEDKIT\") == 0 and strcmp(code, \"FOOD\") == 0.",
+        "Put the first comparison in if, the second in else if, and print General in else."
+      ],
+      "debrief": "The sorter recognizes complete codes. You have distinguished string content from address identity, a distinction that will matter even more with pointers.",
+      "xp": 130,
+      "concepts": [
+        "strings",
+        "strcmp",
+        "buffer-boundaries",
+        "pointer-vs-content"
+      ]
+    },
+    {
+      "id": "cargo-05",
+      "chapterId": "cargo",
+      "title": "Read the whole manifest note",
+      "type": "code",
+      "objective": "Read one ASCII line using fgets into char note[64]. The logical line is at most 62 characters before its optional newline; spaces count. Remove only the final newline if present and print Characters: N with its text length. Blank line is valid and has length 0; immediate end-of-input prints Invalid input. Ignore later lines.",
+      "story": "Cargo's next note contains spaces. Read the whole line rather than losing everything after its first word.",
+      "lesson": [
+        {
+          "title": "fgets knows the buffer capacity",
+          "text": "fgets(buffer, sizeof buffer, stdin) reads at most capacity - 1 characters, writes a null terminator, and includes the newline if it fits. It returns NULL if it cannot read a line; check before calling strlen. Unlike %s, it preserves spaces. Using sizeof here is valid because note is an actual array in this scope. Do not mix a prior scanf number read with this line read without dealing with the leftover newline.",
+          "code": "char note[64];\nif (fgets(note, sizeof note, stdin) == NULL) {\n    puts(\"Invalid input.\");\n    return 0;\n}"
+        },
+        {
+          "title": "Remove the delimiter, not the message",
+          "text": "After strlen, check length > 0 before examining the last character. If it is '\\n', replace it with '\\0' and decrease the length. This keeps leading, internal, and trailing spaces intact. For longer uncontrolled lines a real parser must detect truncation and consume or reject the remainder; this mission guarantees the stated limit.",
+          "code": "size_t length = strlen(note);\nif (length > 0 && note[length - 1] == '\\n') {\n    note[length - 1] = '\\0';\n    --length;\n}\nprintf(\"Characters: %zu\\n\", length);"
+        }
+      ],
+      "starter": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char note[64];\n    // TODO: check fgets, measure the line, and remove only its newline.\n    (void)note;\n    puts(\"Characters: 0\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Multiword note",
+          "stdin": "Secure bay two\n",
+          "expected": "Characters: 14\n"
+        },
+        {
+          "name": "Blank note",
+          "stdin": "\n",
+          "expected": "Characters: 0\n"
+        },
+        {
+          "name": "No final newline",
+          "stdin": "cargo",
+          "expected": "Characters: 5\n",
+          "hidden": true
+        },
+        {
+          "name": "Preserve spaces",
+          "stdin": "  A  \n",
+          "expected": "Characters: 5\n",
+          "hidden": true
+        },
+        {
+          "name": "Maximum line",
+          "stdin": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\n",
+          "expected": "Characters: 62\n",
+          "hidden": true
+        },
+        {
+          "name": "First line only",
+          "stdin": "AB\nLONGER\n",
+          "expected": "Characters: 2\n",
+          "hidden": true
+        },
+        {
+          "name": "No note",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Read a line with fgets, not a word with scanf %s.",
+        "Use strlen only after fgets succeeds; remove the last character only if it is '\\n'.",
+        "Set note[length - 1] = '\\0' and decrement length in that guarded case, then print length with %zu."
+      ],
+      "debrief": "Cargo is repaired. You can store active arrays, pass explicit lengths, bound string reads, compare contents, and preserve whole-line messages.",
+      "xp": 140,
+      "concepts": [
+        "fgets",
+        "strings",
+        "null-terminator",
+        "buffer-boundaries",
+        "size_t",
+        "format-specifiers"
+      ]
+    },
+    {
+      "id": "memory-01",
+      "chapterId": "memory",
+      "title": "Swap the memory banks",
+      "type": "code",
+      "objective": "Read two integers a and b, each -1000..1000. Implement void swap(int *a, int *b) using a temporary int to exchange the caller's values. Call swap(&a, &b) and print Bank A: N and Bank B: N on separate lines. Invalid or partial input prints Invalid input.",
+      "story": "Memory's primary and reserve bank labels are reversed. This repair must change the caller's two variables, not just local copies of their values.",
+      "lesson": [
+        {
+          "title": "Addresses and pointees",
+          "text": "&value produces an object's address. int *p declares a pointer that can store an int address. In an expression, *p accesses the pointed-to int, called the pointee. A pointer parameter is still passed by value, but its copied address can reach the same caller-owned object. This helper's contract requires valid pointers to live writable ints; main supplies them with &a and &b.",
+          "code": "void set_zero(int *target) {\n    *target = 0;\n}\n\nint value = 9;\nset_zero(&value); // value becomes 0"
+        },
+        {
+          "title": "Save before overwriting",
+          "text": "To exchange two values, preserve the first pointee in a temporary, copy the second into the first, then copy the temporary into the second. Changing a pointer variable itself would redirect only the helper's local pointer; it would not swap the caller's integers. void says the helper returns no value because its job is the documented mutation.",
+          "code": "int temporary = *first;\n*first = *second;\n*second = temporary;"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nvoid swap(int *a, int *b) {\n    // TODO: swap the pointees, preserving one value in a temporary.\n    (void)a;\n    (void)b;\n}\n\nint main(void) {\n    int a, b;\n    if (scanf(\"%d %d\", &a, &b) != 2 || a < -1000 || a > 1000 || b < -1000 || b > 1000) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    swap(&a, &b);\n    printf(\"Bank A: %d\\nBank B: %d\\n\", a, b);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Different banks",
+          "stdin": "12 34\n",
+          "expected": "Bank A: 34\nBank B: 12\n"
+        },
+        {
+          "name": "Signed values",
+          "stdin": "-3 0\n",
+          "expected": "Bank A: 0\nBank B: -3\n"
+        },
+        {
+          "name": "Equal values",
+          "stdin": "7 7\n",
+          "expected": "Bank A: 7\nBank B: 7\n",
+          "hidden": true
+        },
+        {
+          "name": "Endpoints",
+          "stdin": "-1000 1000\n",
+          "expected": "Bank A: 1000\nBank B: -1000\n",
+          "hidden": true
+        },
+        {
+          "name": "Incomplete banks",
+          "stdin": "12\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid value",
+          "stdin": "1001 2\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The caller passes addresses, so the helper must read and write through *a and *b.",
+        "Save *a first; assigning it directly before saving would lose the original value.",
+        "Use int temporary = *a; then *a = *b; then *b = temporary;."
+      ],
+      "debrief": "The bank values are exchanged in place. You have used a copied address to deliberately modify a caller-owned object.",
+      "xp": 145,
+      "concepts": [
+        "pointers",
+        "address-of",
+        "dereference",
+        "pointees",
+        "pass-by-value",
+        "mutation"
+      ]
+    },
+    {
+      "id": "memory-02",
+      "chapterId": "memory",
+      "title": "Move the pointer or the reading?",
+      "type": "quiz",
+      "objective": "Distinguish assigning through a pointer from redirecting the pointer itself, using only defined operations.",
+      "story": "The memory monitor shows a pointer changing targets. Trace the two bank values without treating addresses as fixed numeric outputs.",
+      "lesson": [
+        {
+          "title": "Two different assignments",
+          "text": "*p = value writes to the pointee. p = &other changes which object p points to. Neither operation changes the other object unless you explicitly write through its address. All addresses in this example come from live local ints, and printf receives ints with %d. We do not predict numeric pointer addresses, which vary between runs.",
+          "code": "int a = 4;\nint b = 9;\nint *p = &a;\n*p = 6;\np = &b;\n*p = 12;\nprintf(\"%d %d\\n\", a, b);"
+        }
+      ],
+      "question": "What does the shown printf print?",
+      "options": [
+        "4 9",
+        "12 9",
+        "6 12",
+        "6 6"
+      ],
+      "answer": 2,
+      "explanation": "Initially p points to a, so *p = 6 changes a. Then p = &b redirects the pointer without changing a or b. Finally *p = 12 changes b. The final values are a == 6 and b == 12.",
+      "hints": [
+        "Draw an arrow from p to its current target after each pointer assignment.",
+        "The first dereference writes to a. After p = &b, the second dereference writes to b.",
+        "a keeps 6; b becomes 12."
+      ],
+      "debrief": "You can track the address and the stored value separately. Most beginner pointer confusion disappears when those are drawn as different things.",
+      "xp": 65,
+      "concepts": [
+        "pointers",
+        "pointees",
+        "dereference",
+        "pointer-vs-content"
+      ]
+    },
+    {
+      "id": "memory-03",
+      "chapterId": "memory",
+      "title": "Adjust a buffer in place",
+      "type": "code",
+      "objective": "Read count 0..8, delta -10..10, then count integers -100..100. Implement void adjust(int *values, int length, int delta) to add delta to each active element in place. Print Values: followed by one space and each adjusted integer, then a newline; count 0 prints only Values:. Invalid input prints only Invalid input.",
+      "story": "Memory's stored readings share a calibration offset. Apply it once to the active buffer without allocating a duplicate.",
+      "lesson": [
+        {
+          "title": "Indexing a pointer parameter",
+          "text": "Passing an array gives the helper a pointer to its first element. values[i] and *(values + i) name the same element when i is in bounds. Pointer arithmetic advances by elements, not bytes you manually calculate. The helper still needs length. Mutate only indices 0..length-1; unused capacity is not data. Adding this mission's bounded values cannot overflow int.",
+          "code": "void add_one(int *values, int length) {\n    for (int i = 0; i < length; ++i) {\n        values[i] += 1;\n    }\n}"
+        },
+        {
+          "title": "Format a list without guessing",
+          "text": "Print the label once, then prefix each value with a single space, then print the final newline once. This produces no separator when the active list is empty and avoids special treatment for the last item.",
+          "code": "printf(\"Readings:\");\nfor (int i = 0; i < count; ++i) {\n    printf(\" %d\", readings[i]);\n}\nputchar('\\n');"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nvoid adjust(int *values, int length, int delta) {\n    // TODO: update each active pointee by delta.\n    (void)values; (void)length; (void)delta;\n}\n\nint main(void) {\n    int count, delta;\n    int values[8];\n    if (scanf(\"%d %d\", &count, &delta) != 2 || count < 0 || count > 8 || delta < -10 || delta > 10) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: read and validate count elements before calling adjust.\n    adjust(values, count, delta);\n    puts(\"Values:\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Positive adjustment",
+          "stdin": "3 2\n10 -4 0\n",
+          "expected": "Values: 12 -2 2\n"
+        },
+        {
+          "name": "Empty buffer",
+          "stdin": "0 -3\n",
+          "expected": "Values:\n"
+        },
+        {
+          "name": "Negative adjustment",
+          "stdin": "2 -10 -100 100\n",
+          "expected": "Values: -110 90\n",
+          "hidden": true
+        },
+        {
+          "name": "Full buffer",
+          "stdin": "8 0 1 2 3 4 5 6 7 8\n",
+          "expected": "Values: 1 2 3 4 5 6 7 8\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad delta",
+          "stdin": "1 11 1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad count",
+          "stdin": "9 0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Incomplete buffer",
+          "stdin": "2 1 10\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad element",
+          "stdin": "1 0 101\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The adjustment helper can index its pointer like an array, but it must obey length.",
+        "Inside adjust, loop i < length and add delta to values[i]. Validate all input before calling it.",
+        "After adjust, printf(\"Values:\"); then printf(\" %d\", values[i]) for each active element, then one newline."
+      ],
+      "debrief": "The active buffer is calibrated in place. You have combined explicit lengths, pointer-backed indexing, and a clear mutation contract.",
+      "xp": 150,
+      "concepts": [
+        "pointers",
+        "array-decay",
+        "pointer-arithmetic",
+        "array-length",
+        "mutation"
+      ]
+    },
+    {
+      "id": "memory-04",
+      "chapterId": "memory",
+      "title": "Return the weakest sensor",
+      "type": "code",
+      "objective": "Read count 1..8 and that many integer strengths 0..100. Implement const int *find_min(const int *values, int length), returning a pointer to a smallest active element. main prints Weakest: N by dereferencing the returned pointer. Invalid input prints Invalid input. For the pointer practice, return an element of the caller's array, not a local temporary. Output tests check the smallest value, not which tied element or helper architecture you chose.",
+      "story": "Memory needs to identify the stored sensor reading that needs attention. Return its location while leaving the readings unchanged.",
+      "lesson": [
+        {
+          "title": "A pointer can be a result",
+          "text": "A function can return an address into a caller-owned array that remains alive after the call. Never return &local from a helper: that local object's lifetime ends when the function returns, leaving a dangling pointer. const int * means the helper cannot modify the ints through this pointer; it can still redirect its local pointer while searching. This contract requires length >= 1, so values[0] is a valid starting candidate. Updating only on a strictly smaller reading is recommended to preserve the first tie; the displayed minimum value is identical for every tied candidate, so tie identity is not graded.",
+          "code": "const int *first_value(const int *values, int length) {\n    // Caller guarantees a live array with length >= 1.\n    (void)length;\n    return &values[0];\n}\n// The caller may read *first_value(array, count)."
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nconst int *find_min(const int *values, int length) {\n    const int *best = &values[0];\n    // TODO: compare later elements and redirect best for a smaller value.\n    (void)length;\n    return best;\n}\n\nint main(void) {\n    int count;\n    int values[8];\n    if (scanf(\"%d\", &count) != 1 || count < 1 || count > 8) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    for (int i = 0; i < count; ++i) {\n        if (scanf(\"%d\", &values[i]) != 1 || values[i] < 0 || values[i] > 100) {\n            puts(\"Invalid input.\");\n            return 0;\n        }\n    }\n    const int *weakest = find_min(values, count);\n    printf(\"Weakest: %d\\n\", *weakest);\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Mixed strengths",
+          "stdin": "4 90 25 60 40\n",
+          "expected": "Weakest: 25\n"
+        },
+        {
+          "name": "One sensor",
+          "stdin": "1 100\n",
+          "expected": "Weakest: 100\n"
+        },
+        {
+          "name": "Tied minimum",
+          "stdin": "3 2 2 7\n",
+          "expected": "Weakest: 2\n",
+          "hidden": true
+        },
+        {
+          "name": "Minimum last",
+          "stdin": "8 8 7 6 5 4 3 2 0\n",
+          "expected": "Weakest: 0\n",
+          "hidden": true
+        },
+        {
+          "name": "No active element",
+          "stdin": "0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Truncated data",
+          "stdin": "2 5\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid strength",
+          "stdin": "1 -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "best stores an address; *best reads the current candidate's strength.",
+        "When values[i] is smaller than *best, set best = &values[i]. Do not copy into *best.",
+        "Start at &values[0], scan i from 1 while i < length, update on <, and return best."
+      ],
+      "debrief": "The weakest reading is located without copying or mutating it. A returned pointer is useful only while the object it refers to remains alive.",
+      "xp": 155,
+      "concepts": [
+        "pointers",
+        "const",
+        "lifetime",
+        "dereference",
+        "min-search"
+      ]
+    },
+    {
+      "id": "memory-05",
+      "chapterId": "memory",
+      "title": "Know the forbidden address",
+      "type": "quiz",
+      "objective": "Identify a defined array traversal and explain why a one-past pointer must never be dereferenced.",
+      "story": "The memory inspector can mark the end of a buffer. Decide which operations are safe before approving its repair.",
+      "lesson": [
+        {
+          "title": "One past is a boundary, not an element",
+          "text": "For int samples[3], pointers to samples[0], samples[1], samples[2], and the one-past position samples + 3 may be formed. The one-past pointer is useful as an end marker, but reading or writing through it is undefined behavior. Do not form a pointer farther outside the array, and do not compare ordering of pointers to unrelated arrays. A null pointer also must not be dereferenced. Undefined behavior has no promised output, so this question asks about validity instead.",
+          "code": "int samples[3] = {4, 5, 6};\nint *end = samples + 3;\nfor (int *p = samples; p != end; ++p) {\n    printf(\"%d\\n\", *p);\n}"
+        }
+      ],
+      "question": "Which operation is defined for int samples[3] = {4, 5, 6}?",
+      "options": [
+        "Read samples[3] because there are three elements.",
+        "Form int *end = samples + 3 and use it as the exclusive end marker without dereferencing it.",
+        "Read through a null pointer because it represents an empty value.",
+        "Form samples + 4 first, then move back into the array."
+      ],
+      "answer": 1,
+      "explanation": "The valid indices are 0, 1, and 2. C permits forming the one-past pointer samples + 3 for traversal boundaries, but not dereferencing it. Dereferencing null or forming a pointer beyond one-past violates the rules. These errors are not reliably detectable just by looking at one program's output.",
+      "hints": [
+        "Separate forming a boundary pointer from accessing an element through it.",
+        "An array of length three ends after index two, so index three is not data.",
+        "The one-past pointer is legal as an exclusive end marker only."
+      ],
+      "debrief": "Memory is repaired. You can reason about pointees, caller-owned lifetimes, explicit lengths, and legal pointer boundaries without guessing at undefined results.",
+      "xp": 70,
+      "concepts": [
+        "pointer-arithmetic",
+        "array-bounds",
+        "one-past",
+        "undefined-behavior",
+        "null-pointers"
+      ]
+    },
+    {
+      "id": "crew-01",
+      "chapterId": "crew",
+      "title": "Create a crew record",
+      "type": "code",
+      "objective": "Define struct CrewMember with int id and int oxygen. Read one id 1..999 and one oxygen percentage 0..100 into a record. Print Crew: ID and Oxygen: O% on separate lines. Invalid or partial input prints Invalid input.",
+      "story": "The crew roster must connect each person to their life-support reading. Group related values so they travel as one record.",
+      "lesson": [
+        {
+          "title": "A struct groups named members",
+          "text": "A struct defines a record type with named fields, which may have different types. Its declaration ends with a semicolon. struct CrewMember member declares one object of that type. Use member.id to access a field and &member.id to let scanf store an int there. Initialization such as {0, 0} initializes fields in declaration order; still check input before treating them as measurements.",
+          "code": "struct Sensor {\n    int id;\n    double temperature;\n};\n\nstruct Sensor sensor = {1, 22.5};\nprintf(\"Sensor %d: %.1f\\n\", sensor.id, sensor.temperature);"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nstruct CrewMember {\n    int id;\n    int oxygen;\n};\n\nint main(void) {\n    struct CrewMember member = {0, 0};\n    // TODO: read both fields, check their ranges, and print the labels.\n    (void)member;\n    puts(\"Roster pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Crew reading",
+          "stdin": "12 86\n",
+          "expected": "Crew: 12\nOxygen: 86%\n"
+        },
+        {
+          "name": "Lower endpoints",
+          "stdin": "1 0\n",
+          "expected": "Crew: 1\nOxygen: 0%\n"
+        },
+        {
+          "name": "Upper endpoints",
+          "stdin": "999 100\n",
+          "expected": "Crew: 999\nOxygen: 100%\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad identifier",
+          "stdin": "0 90\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad oxygen",
+          "stdin": "1 101\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Partial record",
+          "stdin": "12\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "A record field can be read and formatted just like an ordinary int.",
+        "Use &member.id and &member.oxygen in a two-conversion scanf and require return value 2.",
+        "After validating, print member.id with %d and member.oxygen with %d%% using the requested labels."
+      ],
+      "debrief": "Crew readings now belong to records rather than disconnected variables. Named fields make each value's role explicit.",
+      "xp": 150,
+      "concepts": [
+        "structs",
+        "members",
+        "scanf-return",
+        "format-specifiers"
+      ]
+    },
+    {
+      "id": "crew-02",
+      "chapterId": "crew",
+      "title": "Find the crew member needing aid",
+      "type": "code",
+      "objective": "Read count 1..6 and count records, each containing id 1..999 and oxygen 0..100. IDs are not required to be unique. Store an array of struct CrewMember. Implement int priority_index(const struct CrewMember *crew, int count), returning the first index with lowest oxygen. Print Priority: ID and Oxygen: O% on separate lines. Invalid input prints only Invalid input.",
+      "story": "The restored roster has several life-support readings. Find the first crew member with the lowest oxygen so the medic has a deterministic next task.",
+      "lesson": [
+        {
+          "title": "An array of records",
+          "text": "struct CrewMember crew[6] stores six records, each with its own members. crew[i].oxygen selects a field of one array element. A const pointer parameter lets the helper inspect records without changing them. Initialize best to 0 and update only when oxygen is strictly lower to preserve the first tie. Do not print until all records are validated.",
+          "code": "int first_low(const struct CrewMember *crew, int count) {\n    int best = 0;\n    for (int i = 1; i < count; ++i) {\n        if (crew[i].oxygen < crew[best].oxygen) {\n            best = i;\n        }\n    }\n    return best;\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nstruct CrewMember { int id; int oxygen; };\n\nint priority_index(const struct CrewMember *crew, int count) {\n    // TODO: return the first minimum-oxygen index.\n    (void)crew; (void)count;\n    return 0;\n}\n\nint main(void) {\n    int count;\n    struct CrewMember crew[6];\n    if (scanf(\"%d\", &count) != 1 || count < 1 || count > 6) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: read and validate the active records, then call priority_index.\n    (void)crew;\n    puts(\"Priority pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Three crew members",
+          "stdin": "3\n11 95\n22 40\n33 80\n",
+          "expected": "Priority: 22\nOxygen: 40%\n"
+        },
+        {
+          "name": "First tied record",
+          "stdin": "2\n8 50\n4 50\n",
+          "expected": "Priority: 8\nOxygen: 50%\n"
+        },
+        {
+          "name": "Single record",
+          "stdin": "1 999 100\n",
+          "expected": "Priority: 999\nOxygen: 100%\n",
+          "hidden": true
+        },
+        {
+          "name": "Full roster minimum last",
+          "stdin": "6 1 90 2 80 3 70 4 60 5 50 6 0\n",
+          "expected": "Priority: 6\nOxygen: 0%\n",
+          "hidden": true
+        },
+        {
+          "name": "Empty roster",
+          "stdin": "0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad record",
+          "stdin": "2 1 90 2 -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Truncated record",
+          "stdin": "2 1 90 2\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "An array element is a whole record; compare its oxygen field but report its id.",
+        "The helper uses crew[i].oxygen < crew[best].oxygen and preserves best on ties.",
+        "Read count records with two assignments each; after validation, call priority_index and print crew[best]'s two fields."
+      ],
+      "debrief": "The medic has a reliable priority. Arrays, structs, and a focused search helper now work together without losing the association between identity and reading.",
+      "xp": 165,
+      "concepts": [
+        "structs",
+        "arrays",
+        "functions",
+        "const",
+        "ties",
+        "min-search"
+      ]
+    },
+    {
+      "id": "crew-03",
+      "chapterId": "crew",
+      "title": "Allocate a sample tray",
+      "type": "code",
+      "objective": "Read count 1..16, allocate count ints with malloc, then read count integer doses 0..100. Print Dose total: S. On bad input print Invalid input.; on allocation failure print Allocation failed. Check malloc before use and free the allocation on every path after successful allocation. Do not use a variable-length array.",
+      "story": "Crew's medical sample tray should fit the actual job. Request just the storage needed, and return it when the report is finished.",
+      "lesson": [
+        {
+          "title": "Request storage, then check it",
+          "text": "malloc from stdlib.h returns a pointer to requested storage or NULL on failure. Its bytes are initially uninitialized, so each dose must be written before being read. In C no cast is needed for malloc's void pointer result. count * sizeof *doses requests space for count elements and stays correct if the element type changes. This count is tightly bounded; general-purpose code must also check multiplication for size_t overflow.",
+          "code": "int *doses = malloc((size_t)count * sizeof *doses);\nif (doses == NULL) {\n    puts(\"Allocation failed.\");\n    return 0;\n}"
+        },
+        {
+          "title": "The owner releases the tray",
+          "text": "main owns this allocation and must call free exactly once when done, including when a later read fails. free does not automatically change the pointer variable, and a freed object's contents must not be accessed. Allocation-failure output is a safe fallback, not a deterministic test induced by requesting huge memory.",
+          "code": "if (scanf(\"%d\", &doses[i]) != 1) {\n    free(doses);\n    puts(\"Invalid input.\");\n    return 0;\n}\n// After processing all initialized elements:\nfree(doses);"
+        }
+      ],
+      "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nint main(void) {\n    int count;\n    if (scanf(\"%d\", &count) != 1 || count < 1 || count > 16) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: allocate count ints, check NULL, read and total the doses.\n    // TODO: free successful allocation on error and on success.\n    puts(\"Dose total: 0\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Sample tray",
+          "stdin": "4 10 20 0 5\n",
+          "expected": "Dose total: 35\n"
+        },
+        {
+          "name": "One dose",
+          "stdin": "1 100\n",
+          "expected": "Dose total: 100\n"
+        },
+        {
+          "name": "Full tray",
+          "stdin": "16 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100\n",
+          "expected": "Dose total: 1600\n",
+          "hidden": true
+        },
+        {
+          "name": "Empty dose",
+          "stdin": "1 0\n",
+          "expected": "Dose total: 0\n",
+          "hidden": true
+        },
+        {
+          "name": "No tray",
+          "stdin": "0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Tray too large",
+          "stdin": "17\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Read failure after allocation",
+          "stdin": "2 10\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid dose after allocation",
+          "stdin": "2 10 -1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Dose too large",
+          "stdin": "1 101\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Allocate only after count validation, and keep ownership in main.",
+        "Use malloc((size_t)count * sizeof *doses), reject NULL, then read doses[i] inside a count-bounded loop.",
+        "On any dose error call free(doses) before returning. On success, free after computing the total and print the saved int total."
+      ],
+      "debrief": "The sample tray grows with the job and is returned afterward. Dynamic memory adds explicit ownership and lifetime responsibilities to familiar array indexing.",
+      "xp": 175,
+      "concepts": [
+        "malloc",
+        "allocation-check",
+        "free",
+        "ownership",
+        "sizeof",
+        "dynamic-memory"
+      ]
+    },
+    {
+      "id": "crew-04",
+      "chapterId": "crew",
+      "title": "Review the allocation lifecycle",
+      "type": "quiz",
+      "objective": "Choose a safe checked-allocation lifecycle and recognize double-free, leaks, and use-after-free without predicting undefined output.",
+      "story": "A crew tool proposes several cleanup plans. Approve the one that leaves no dangling work after a sample buffer is released.",
+      "lesson": [
+        {
+          "title": "Ownership is a promise",
+          "text": "An allocation has one clear owner responsible for release. Check a malloc result before using it, initialize elements before reading them, and free the allocation once when no longer needed. Reading or writing a freed object and freeing it twice are undefined behavior. Returning without freeing an owned allocation is a leak. free(NULL) is allowed, but that does not make a non-null freed pointer safe to free again.",
+          "code": "int *samples = malloc(4 * sizeof *samples);\nif (samples == NULL) {\n    return 0;\n}\nsamples[0] = 7;\nint saved = samples[0];\nfree(samples);\nsamples = NULL;\nprintf(\"%d\\n\", saved);"
+        }
+      ],
+      "question": "Which plan safely handles a successfully allocated sample buffer?",
+      "options": [
+        "Read all elements before initialization because malloc zeroes them.",
+        "Check for NULL, initialize needed elements, compute and save the result, then free exactly once and use only the saved result.",
+        "Free first, then read the buffer so memory is returned promptly.",
+        "Free twice to guarantee the allocation is fully released."
+      ],
+      "answer": 1,
+      "explanation": "malloc storage is not automatically initialized. A safe owner checks allocation, writes elements before reading them, saves any result needed later, and frees once. Saving an int before free is fine; reading through the old pointer afterward is not. Setting the owner's pointer to NULL can prevent accidental reuse through that variable, but other aliases would still be dangling.",
+      "hints": [
+        "Storage availability, initialization, and lifetime are three separate checks.",
+        "Any data needed after cleanup must be copied into a still-live object before free.",
+        "Choose the check, initialize, compute, save, free-once plan."
+      ],
+      "debrief": "Cleanup is part of correctness, not an optional finishing touch. You can now explain invalid memory lifecycles instead of guessing what they print.",
+      "xp": 70,
+      "concepts": [
+        "malloc",
+        "allocation-check",
+        "free",
+        "ownership",
+        "lifetime",
+        "undefined-behavior"
+      ]
+    },
+    {
+      "id": "crew-05",
+      "chapterId": "crew",
+      "title": "Update the dynamic roster",
+      "type": "code",
+      "objective": "Read count 1..10 and boost 0..20, then count crew records (id 1..999, oxygen 0..100). Allocate an array of struct CrewMember. Implement void replenish(struct CrewMember *member, int boost) to add boost and cap oxygen at 100. Apply it to each record, then print ID O% on one line per record in input order. Invalid input prints only Invalid input.; malloc failure prints Allocation failed. Free on every post-allocation exit.",
+      "story": "Crew's oxygen cart is ready. Update a roster sized to the actual team, preserving each person's identity and capping the replenished reading.",
+      "lesson": [
+        {
+          "title": "A pointer to a record",
+          "text": "For a struct pointer, member->oxygen is shorthand for (*member).oxygen. Pass &crew[i] to a helper that mutates one record. Allocate using count * sizeof *crew and check NULL. Validate the entire roster before printing so late errors do not leave a partial success report. Keep count bounded and free the array on failures as well as normal completion.",
+          "code": "void add_oxygen(struct CrewMember *member, int boost) {\n    member->oxygen += boost;\n    if (member->oxygen > 100) {\n        member->oxygen = 100;\n    }\n}\n// add_oxygen(&crew[i], boost);"
+        }
+      ],
+      "starter": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct CrewMember { int id; int oxygen; };\n\nvoid replenish(struct CrewMember *member, int boost) {\n    // TODO: use -> to add boost, capping at 100.\n    (void)member; (void)boost;\n}\n\nint main(void) {\n    int count, boost;\n    if (scanf(\"%d %d\", &count, &boost) != 2 || count < 1 || count > 10 || boost < 0 || boost > 20) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: allocate/check the roster, read all records, update and display.\n    // TODO: release the allocation on every later exit.\n    puts(\"Roster pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Replenish and cap",
+          "stdin": "3 10\n1 20\n2 95\n3 100\n",
+          "expected": "1 30%\n2 100%\n3 100%\n"
+        },
+        {
+          "name": "No boost",
+          "stdin": "1 0 7 42\n",
+          "expected": "7 42%\n"
+        },
+        {
+          "name": "Full roster",
+          "stdin": "10 20 1 0 2 10 3 20 4 30 5 40 6 50 7 60 8 70 9 80 10 90\n",
+          "expected": "1 20%\n2 30%\n3 40%\n4 50%\n5 60%\n6 70%\n7 80%\n8 90%\n9 100%\n10 100%\n",
+          "hidden": true
+        },
+        {
+          "name": "Duplicate ids allowed",
+          "stdin": "2 5 9 10 9 20\n",
+          "expected": "9 15%\n9 25%\n",
+          "hidden": true
+        },
+        {
+          "name": "Late invalid record",
+          "stdin": "2 10 1 90 0 40\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Late missing field",
+          "stdin": "2 10 1 90 2\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid boost",
+          "stdin": "1 21\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid count",
+          "stdin": "11 0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid oxygen",
+          "stdin": "1 2 7 101\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Allocate the record array, not an array of pointers. The helper receives one record's address.",
+        "Use member->oxygen += boost and cap it at 100. Call replenish(&crew[i], boost).",
+        "Validate all records first; then update and print them in a second loop. free(crew) before each error return and after the display loop."
+      ],
+      "debrief": "Crew is repaired. Struct records, pointer-based updates, and checked ownership now cooperate in a practical dynamic roster.",
+      "xp": 190,
+      "concepts": [
+        "structs",
+        "struct-pointers",
+        "malloc",
+        "allocation-check",
+        "free",
+        "ownership",
+        "dynamic-memory"
+      ]
+    },
+    {
+      "id": "flight-01",
+      "chapterId": "flight",
+      "title": "Save a local checkpoint",
+      "type": "code",
+      "objective": "Read an integer checkpoint 0..999. Create only the relative temporary file kestrel_checkpoint.tmp in the program's sandbox directory, write the integer and newline, close, reopen for reading, read the integer back, close, and remove that temporary file. Print Checkpoint: N using the reloaded value. Invalid input prints Invalid input.; any file-operation failure prints File error. Never read an existing host file or accept a filename from input.",
+      "story": "Flight needs a checkpoint that survives closing a stream. Practice persistence using a disposable file created by this program inside its isolated work directory.",
+      "lesson": [
+        {
+          "title": "Open, use, close",
+          "text": "fopen from stdio.h returns a FILE pointer or NULL on failure. Mode \"w\" creates a file or truncates one; mode \"r\" opens an existing file for reading. Check before using the stream. fprintf writes like printf but takes a FILE pointer first; a negative result signals a write error. fclose releases the stream and reports EOF on failure. Closing before reopening also ensures buffered writes are flushed. This mission's fixed temporary name is safe only because it runs in a fresh isolated directory; never apply \"w\" to a personal file.",
+          "code": "FILE *file = fopen(\"example.tmp\", \"w\");\nif (file == NULL) {\n    puts(\"File error.\");\n    return 0;\n}\nint written = fprintf(file, \"%d\\n\", value);\nint closed = fclose(file);\nif (written < 0 || closed == EOF) {\n    puts(\"File error.\");\n    return 0;\n}"
+        },
+        {
+          "title": "A checked round trip",
+          "text": "fscanf counts successful assignments just like scanf. Reopen the file with \"r\", require one assignment, then close even if the read fails. remove deletes only the program-created local temporary file. Do not write a short-circuit expression that could skip fclose when an earlier write failed; save each operation's result before checking.",
+          "code": "int loaded;\nint read = fscanf(file, \"%d\", &loaded);\nint closed = fclose(file);\nint removed = remove(\"example.tmp\");\nif (read != 1 || closed == EOF || removed != 0) {\n    puts(\"File error.\");\n    return 0;\n}"
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int checkpoint;\n    const char *name = \"kestrel_checkpoint.tmp\";\n    if (scanf(\"%d\", &checkpoint) != 1 || checkpoint < 0 || checkpoint > 999) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: checked write/close, reopen/read/close, and remove local file.\n    // TODO: print the reloaded value, not the original input variable.\n    (void)name;\n    puts(\"Checkpoint pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Checkpoint round trip",
+          "stdin": "42\n",
+          "expected": "Checkpoint: 42\n"
+        },
+        {
+          "name": "Zero checkpoint",
+          "stdin": "0\n",
+          "expected": "Checkpoint: 0\n"
+        },
+        {
+          "name": "Largest checkpoint",
+          "stdin": "999\n",
+          "expected": "Checkpoint: 999\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid checkpoint",
+          "stdin": "1000\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Negative checkpoint",
+          "stdin": "-1\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Missing checkpoint",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The checkpoint must travel through a file before the output is produced.",
+        "Use fopen(name, \"w\"), fprintf, fclose, then fopen(name, \"r\"), fscanf, and fclose; check every result.",
+        "Save write/read and close results separately so close always runs. Remove name after closing the reader and print the loaded variable."
+      ],
+      "debrief": "The checkpoint completes a genuine file round trip. A file stream has its own failure modes and lifetime, just like an allocation.",
+      "xp": 180,
+      "concepts": [
+        "files",
+        "fopen",
+        "fopen-check",
+        "fprintf",
+        "fscanf",
+        "fclose",
+        "local-temporary-files"
+      ]
+    },
+    {
+      "id": "flight-02",
+      "chapterId": "flight",
+      "title": "Replay the local flight log",
+      "type": "code",
+      "objective": "Read count 0..8 then count integer burns 0..100. Validate all input, create only local kestrel_burns.tmp, write one burn per line, close and reopen it, and sum exactly count reloaded burns with checked fscanf. Close and remove the file, then print Logged burns: N and Fuel total: S on separate lines. Invalid input prints only Invalid input.; file failure prints File error.",
+      "story": "Flight's fuel log must be replayable, including an empty log. Store a tiny program-created record file and reconstruct the summary from its contents.",
+      "lesson": [
+        {
+          "title": "Counted file records",
+          "text": "For known-length logs, read exactly the expected number of records and check each fscanf return value. Do not loop on !feof: that condition would let an extra failed read into the body. Use a write-failure flag while still closing the stream, and a read-failure flag while still closing and removing the local file. Validate stdin before opening \"w\", so bad input creates no partial log. This file belongs only to the program's fresh sandbox directory.",
+          "code": "int failed = 0;\nfor (int i = 0; i < count; ++i) {\n    if (fprintf(file, \"%d\\n\", burns[i]) < 0) {\n        failed = 1;\n        break;\n    }\n}\nif (fclose(file) == EOF) {\n    failed = 1;\n}\n// Check failed before trying to replay."
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nint main(void) {\n    int count;\n    int burns[8];\n    const char *name = \"kestrel_burns.tmp\";\n    if (scanf(\"%d\", &count) != 1 || count < 0 || count > 8) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: validate all burns, write and close the local file.\n    // TODO: reopen, read exactly count records, close/remove, print summary.\n    (void)burns; (void)name;\n    puts(\"Log pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Replay three burns",
+          "stdin": "3 10 0 25\n",
+          "expected": "Logged burns: 3\nFuel total: 35\n"
+        },
+        {
+          "name": "Empty log",
+          "stdin": "0\n",
+          "expected": "Logged burns: 0\nFuel total: 0\n"
+        },
+        {
+          "name": "Full log",
+          "stdin": "8 100 100 100 100 100 100 100 100\n",
+          "expected": "Logged burns: 8\nFuel total: 800\n",
+          "hidden": true
+        },
+        {
+          "name": "Single zero burn",
+          "stdin": "1 0\n",
+          "expected": "Logged burns: 1\nFuel total: 0\n",
+          "hidden": true
+        },
+        {
+          "name": "Incomplete input",
+          "stdin": "2 10\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Bad burn",
+          "stdin": "2 10 101\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid count",
+          "stdin": "9\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "The output total must come from the reopened file, not the input array.",
+        "Track failure without skipping fclose; an empty log still opens, closes, and reopens successfully.",
+        "Write each burns[i], close, reopen, read count integers into a local burn and accumulate total, then close and remove before printing."
+      ],
+      "debrief": "The flight log replays correctly. Counted records make file boundaries explicit, and cleanup still happens even when an operation fails.",
+      "xp": 190,
+      "concepts": [
+        "files",
+        "fopen-check",
+        "fscanf",
+        "fclose",
+        "accumulators",
+        "local-temporary-files"
+      ]
+    },
+    {
+      "id": "flight-03",
+      "chapterId": "flight",
+      "title": "Review the stream interlock",
+      "type": "quiz",
+      "objective": "Choose a safe file-writing sequence that checks opening, writing, and closing without accidentally skipping cleanup.",
+      "story": "Flight's checkpoint interlock must release its stream even when a write fails. Review the failure path before trusting departure logs.",
+      "lesson": [
+        {
+          "title": "Cleanup is not a condition to skip",
+          "text": "Check fopen for NULL before stream operations. Once opened, fclose must run exactly once even if fprintf fails; buffered output can also fail during fclose. An expression like fprintf(...) < 0 || fclose(file) == EOF is unsafe cleanup design because || skips fclose when the write already failed. Save the results separately. Never use a stream after fclose, and never use \"w\" on files you did not intend to overwrite.",
+          "code": "FILE *file = fopen(\"owned_local.tmp\", \"w\");\nif (file == NULL) {\n    return 0;\n}\nint write_result = fprintf(file, \"Ready\\n\");\nint close_result = fclose(file);\nif (write_result < 0 || close_result == EOF) {\n    puts(\"File error.\");\n}"
+        }
+      ],
+      "question": "Which plan checks all stages and guarantees an opened stream is closed once?",
+      "options": [
+        "Call fprintf first, then check whether fopen returned NULL.",
+        "After checking fopen, save fprintf's result, call fclose separately, then inspect both results.",
+        "Use write-failed || fclose-failed as one expression so fclose is skipped after a write error.",
+        "Use the FILE pointer after fclose to retry a failed write."
+      ],
+      "answer": 1,
+      "explanation": "Separate write and close calls make cleanup unconditional after a successful open. fopen can fail, fprintf can fail, and fclose can fail while flushing buffered output, so all three stages matter. A closed stream is no longer valid for operations; retrying would require a new successful fopen and a deliberate data-recovery policy.",
+      "hints": [
+        "A successful open creates a cleanup obligation even when a later step fails.",
+        "Short-circuit || can skip its right-hand operation; that is wrong if the operation is required cleanup.",
+        "Save the write result, close unconditionally, save the close result, then check both."
+      ],
+      "debrief": "The interlock now handles success and failure paths honestly. Resource release should not depend on whether an earlier operation succeeded.",
+      "xp": 75,
+      "concepts": [
+        "files",
+        "fopen-check",
+        "fclose",
+        "short-circuit",
+        "ownership"
+      ]
+    },
+    {
+      "id": "flight-04",
+      "chapterId": "flight",
+      "title": "Run the preflight decision",
+      "type": "code",
+      "objective": "Read three integers: battery 0..100, oxygen 0..100, and hull 0..100 into struct FlightStatus. Implement int ready(const struct FlightStatus *status), returning true only when battery >= 60, oxygen >= 80, and hull >= 70. Print READY if true, otherwise HOLD. Invalid input prints Invalid input.",
+      "story": "Every repaired system feeds the departure checklist. Gather the critical readings in a record and put the launch policy in one inspectable function.",
+      "lesson": [
+        {
+          "title": "A read-only policy function",
+          "text": "A const struct pointer lets a helper inspect named fields with -> without changing the status. Comparisons produce 0 or 1, and && requires every condition. Return the logical expression directly; main can choose the message. Keeping input validity separate from launch readiness matters: a valid low reading means HOLD, not Invalid input.",
+          "code": "int enough(const struct FlightStatus *status) {\n    return status->battery >= 50 && status->oxygen >= 75;\n}\n// Pass &status after validating all fields."
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nstruct FlightStatus { int battery; int oxygen; int hull; };\n\nint ready(const struct FlightStatus *status) {\n    // TODO: require all three preflight thresholds.\n    (void)status;\n    return 0;\n}\n\nint main(void) {\n    struct FlightStatus status;\n    // TODO: read and validate all three fields.\n    (void)status;\n    puts(\"HOLD\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Nominal status",
+          "stdin": "90 95 85\n",
+          "expected": "READY\n"
+        },
+        {
+          "name": "Battery hold",
+          "stdin": "59 100 100\n",
+          "expected": "HOLD\n"
+        },
+        {
+          "name": "Exact thresholds",
+          "stdin": "60 80 70\n",
+          "expected": "READY\n",
+          "hidden": true
+        },
+        {
+          "name": "Oxygen hold",
+          "stdin": "100 79 100\n",
+          "expected": "HOLD\n",
+          "hidden": true
+        },
+        {
+          "name": "Hull hold",
+          "stdin": "100 100 69\n",
+          "expected": "HOLD\n",
+          "hidden": true
+        },
+        {
+          "name": "All zero",
+          "stdin": "0 0 0\n",
+          "expected": "HOLD\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid battery",
+          "stdin": "101 90 90\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid oxygen",
+          "stdin": "90 -1 90\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Partial status",
+          "stdin": "90 90\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "All thresholds must pass, so combine them with &&.",
+        "The read-only pointer helper uses status->battery, status->oxygen, and status->hull.",
+        "Return the three >= comparisons joined by &&. Validate input in main, then choose READY or HOLD from ready(&status)."
+      ],
+      "debrief": "The preflight checklist has one clear policy and honest input validation. The final task will turn many telemetry records into a concise departure report.",
+      "xp": 195,
+      "concepts": [
+        "structs",
+        "struct-pointers",
+        "const",
+        "functions",
+        "logical-operators",
+        "boundaries"
+      ]
+    },
+    {
+      "id": "flight-05",
+      "chapterId": "flight",
+      "title": "Final project: Kestrel telemetry",
+      "type": "code",
+      "objective": "Read count 1..12, then count telemetry records containing id 1..999, battery 0..100, and temperature -50..150 (all ints; repeated IDs are allowed). Store struct Telemetry records. Use functions to read/validate records and compute a summary: record count, total battery, average battery to one decimal, first ID tied for lowest battery, and number of temperatures strictly above 80. Print exactly Records: N, Battery total: S, Battery average: A, Lowest battery ID: ID, and Hot sensors: H on five lines. Any bad or incomplete input prints only Invalid input. Ignore trailing tokens. A fixed array is sufficient; no file or allocation is required.",
+      "story": "Kestrel's repaired systems send their final telemetry. Build a practical report the captain can read before departure: power reserve, the weakest battery source, and overheating sensors. This is your ship-wide tool, assembled from the skills you earned.",
+      "lesson": [
+        {
+          "title": "Design data and responsibilities first",
+          "text": "A Telemetry record keeps identity, battery, and temperature together. One helper reads into a record pointer and returns success only after all three conversions and ranges pass. A Summary record can hold the aggregates. The summary helper takes a const record array and explicit count, so it does not secretly read input or mutate telemetry. main coordinates the work and prints only after every record is valid.",
+          "code": "struct Telemetry { int id; int battery; int temperature; };\nstruct Summary {\n    int total_battery;\n    int lowest_id;\n    int hot_count;\n};\n\nint read_record(struct Telemetry *record);\nstruct Summary summarize(const struct Telemetry *records, int count);"
+        },
+        {
+          "title": "One pass, clear invariants",
+          "text": "Because count >= 1, initialize the minimum from records[0].battery. Start total and hot count at zero. For each record, add its battery, count temperature > 80, and update the lowest ID only when battery is strictly smaller. Ties therefore preserve input order, not numeric ID order. At most 12 * 100 = 1200 battery units keeps the sum safe. Divide total by (double)count for the average, then display %.1f. The output tests cover results; preserve the requested struct-and-function architecture as part of your learning goal.",
+          "code": "if (records[i].battery < lowest_battery) {\n    lowest_battery = records[i].battery;\n    summary.lowest_id = records[i].id;\n}\nif (records[i].temperature > 80) {\n    ++summary.hot_count;\n}\ndouble average = summary.total_battery / (double)count;"
+        },
+        {
+          "title": "Exercise the edges before launch",
+          "text": "Try a single record, tied minimum batteries, temperature exactly 80, temperature 81, and a missing last field. A late invalid record must produce no partial report. This capstone does not force unrelated file or allocation work: choose the smallest safe storage for the known bounded input. All numeric tokens are representable as int under the mission contract; stricter unbounded text parsing is a next-step topic."
+        }
+      ],
+      "starter": "#include <stdio.h>\n\nstruct Telemetry { int id; int battery; int temperature; };\nstruct Summary { int total_battery; int lowest_id; int hot_count; };\n\nint read_record(struct Telemetry *record) {\n    // TODO: read three fields and return whether all ranges are valid.\n    (void)record;\n    return 0;\n}\n\nstruct Summary summarize(const struct Telemetry *records, int count) {\n    struct Summary summary = {0, 0, 0};\n    // TODO: accumulate total, preserve the first minimum, count hot sensors.\n    (void)records; (void)count;\n    return summary;\n}\n\nint main(void) {\n    struct Telemetry records[12];\n    int count;\n    if (scanf(\"%d\", &count) != 1 || count < 1 || count > 12) {\n        puts(\"Invalid input.\");\n        return 0;\n    }\n    // TODO: call read_record for each active entry; stop on any failure.\n    // TODO: call summarize and print the exact five-line report.\n    (void)records;\n    puts(\"Telemetry pending.\");\n    return 0;\n}\n",
+      "tests": [
+        {
+          "name": "Departure telemetry",
+          "stdin": "3\n11 90 30\n22 40 81\n33 70 80\n",
+          "expected": "Records: 3\nBattery total: 200\nBattery average: 66.7\nLowest battery ID: 22\nHot sensors: 1\n"
+        },
+        {
+          "name": "First tied battery",
+          "stdin": "2\n90 20 100\n10 20 90\n",
+          "expected": "Records: 2\nBattery total: 40\nBattery average: 20.0\nLowest battery ID: 90\nHot sensors: 2\n"
+        },
+        {
+          "name": "Single lower endpoints",
+          "stdin": "1 1 0 -50\n",
+          "expected": "Records: 1\nBattery total: 0\nBattery average: 0.0\nLowest battery ID: 1\nHot sensors: 0\n",
+          "hidden": true
+        },
+        {
+          "name": "Single upper endpoints",
+          "stdin": "1 999 100 150\n",
+          "expected": "Records: 1\nBattery total: 100\nBattery average: 100.0\nLowest battery ID: 999\nHot sensors: 1\n",
+          "hidden": true
+        },
+        {
+          "name": "Full telemetry packet",
+          "stdin": "12 1 100 80 2 100 80 3 100 80 4 100 80 5 100 80 6 100 80 7 100 80 8 100 80 9 100 80 10 100 80 11 100 80 12 100 81\n",
+          "expected": "Records: 12\nBattery total: 1200\nBattery average: 100.0\nLowest battery ID: 1\nHot sensors: 1\n",
+          "hidden": true
+        },
+        {
+          "name": "Minimum last and repeated ids",
+          "stdin": "3 7 3 80 7 2 81 8 0 79\n",
+          "expected": "Records: 3\nBattery total: 5\nBattery average: 1.7\nLowest battery ID: 8\nHot sensors: 1\n",
+          "hidden": true
+        },
+        {
+          "name": "Zero records",
+          "stdin": "0\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Packet too large",
+          "stdin": "13\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Late missing field",
+          "stdin": "2 1 80 20 2 40\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Late bad battery",
+          "stdin": "2 1 80 20 2 101 30\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Temperature below range",
+          "stdin": "1 1 80 -51\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Temperature above range",
+          "stdin": "1 1 80 151\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Invalid identifier",
+          "stdin": "1 0 80 30\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "Malformed record",
+          "stdin": "1 1 eighty 20\n",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        },
+        {
+          "name": "No count",
+          "stdin": "",
+          "expected": "Invalid input.\n",
+          "hidden": true
+        }
+      ],
+      "hints": [
+        "Split the work: main coordinates, read_record checks one record, summarize processes already-valid records.",
+        "Initialize the minimum from the first record, update it only on strictly smaller battery, count temperatures > 80, and use floating-point division for the average.",
+        "In main reject any failed read before printing. In summarize start {0, records[0].id, 0}, loop i < count to sum and compare, then print the five fields in objective order with average %.1f."
+      ],
+      "debrief": "Flight is repaired and Kestrel can depart. Your telemetry tool reads real input, rejects incomplete records, stores meaningful data, computes deterministic summaries, and presents them through a clean interface. Keep experimenting in the Free lab: add a checked local export, a new sensor field, or a better parser as your next independent project.",
+      "xp": 300,
+      "concepts": [
+        "final-project",
+        "telemetry",
+        "structs",
+        "functions",
+        "array-length",
+        "input-validation",
+        "scanf-return",
+        "ties",
+        "accumulators",
+        "double",
+        "format-specifiers"
+      ]
+    }
+  ]
+}
