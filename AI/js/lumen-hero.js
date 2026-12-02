@@ -132,7 +132,7 @@
   function announceReady() {
     if (destroyed || announced || !status) return;
     announced = true;
-    status.textContent = 'Lumen introduction ready';
+    status.textContent = 'Lorne introduction ready';
   }
 
   function updateLayers(frame) {

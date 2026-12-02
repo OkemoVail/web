@@ -30,7 +30,7 @@ window.applyTranslations = () => {
     });
     if (window.els.input) {
         const key = (window.chatHistory && window.chatHistory.length > 0) ? 'reply_placeholder' : 'input_placeholder';
-        window.els.input.placeholder = window.getT(key, { model: window.currentModel.name });
+        window.els.input.placeholder = window.getT(key, { model: window.ASSISTANT_NAME });
     }
     document.querySelectorAll('.lang-text').forEach(t => t.innerText = langCode === 'en' ? '中文' : 'EN');
     if (typeof window.updateLangButtons === 'function') window.updateLangButtons(langCode);
