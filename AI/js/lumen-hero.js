@@ -95,7 +95,7 @@
   function announceReady() {
     if (destroyed || announced || !status) return;
     announced = true;
-    status.textContent = 'Aion 2 introduction ready';
+    status.textContent = 'Lorne introduction ready';
   }
 
   function updateLayers(frame) {

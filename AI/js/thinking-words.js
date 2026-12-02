@@ -5,7 +5,7 @@
 // the pass boundary, where the highlight is off the text, so the change is
 // seamless. After three passes the last word stays and keeps shimmering.
 
-const THINKING_FALLBACK = 'Saga is thinking';
+const THINKING_FALLBACK = 'Lorne is thinking';
 const THINKING_PASSES = 3;
 const THINKING_MAX_WORDS = 3;
 

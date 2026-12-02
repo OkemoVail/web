@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Labs21</title>
+    <title>Lorne | Cadence 2.5</title>
     <link rel="icon" type="image/x-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
     <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
     <script>
@@ -536,7 +536,7 @@
                     <button id="chat-model-trigger" type="button" data-liquid-design data-liquid-design-toggle="chat-model-menu"
                         aria-label="Choose model" aria-haspopup="menu"
                         aria-expanded="false" aria-controls="chat-model-menu">
-                        <span id="chat-model-trigger-name">Saga</span>
+                        <span id="chat-model-trigger-name">Cadence 2.5</span>
                         <i data-feather="chevron-down" aria-hidden="true"></i>
                     </button>
                     <div id="chat-model-menu" data-liquid-menu role="menu" aria-label="Model and thinking settings" hidden inert>
@@ -788,8 +788,7 @@
             <div class="w-full max-w-2xl mx-auto py-1 text-center">
                 <p class="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider"
                     style="font-family: Century, 'Century Schoolbook', Georgia, serif;"
-                    data-t="saga_hallucination_warn">Saga models are prone to
-                    hallucinations.</p>
+                    data-t="saga_hallucination_warn">Lorne can make mistakes. Review important information.</p>
             </div>
         </div>
         </div>
@@ -836,12 +835,12 @@
     </aside>
 
     <!-- MODULAR JAVASCRIPT SYSTEM -->
-    <script src="js/state.js?v=20261012-id-fallback"></script>
+    <script src="js/state.js?v=lorne-cadence-20261202"></script>
     <script src="js/utils.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/cloud-storage.js?v=20261009-startup"></script>
     <script src="js/modals.js?v=20261013-shared-naming-dialog"></script>
-    <script src="js/i18n.js"></script>
+    <script src="js/i18n.js?v=lorne-cadence-20261202"></script>
     <script src="js/theme.js"></script>
     <script src="js/thought.js"></script>
     <script src="js/content-features.js"></script>
@@ -852,7 +851,7 @@
     <script src="js/folders.js?v=20261013-shared-naming-dialog"></script>
     <script src="js/settings.js?v=20261007-settings-layout"></script>
     <script src="js/streaming.js"></script>
-    <script src="js/thinking-words.js"></script>
+    <script src="js/thinking-words.js?v=lorne-cadence-20261202"></script>
     <script src="js/chat-management.js?v=20261013-shared-naming-dialog"></script>
     <script src="js/kv-context.js"></script>
     <script src="js/canvas.js"></script>
@@ -867,12 +866,12 @@
     <script src="js/send-icon.js?v=20261013-stable-composer-icon"></script>
     <script src="js/research.js"></script>
     <script src="js/changelog.js"></script>
-    <script src="js/render.js"></script>
-    <script src="js/ui.js?v=20261022-plus-menu"></script>
+    <script src="js/render.js?v=lorne-cadence-20261202"></script>
+    <script src="js/ui.js?v=lorne-cadence-20261202"></script>
     <script src="js/mini-logo.js"></script>
     <script src="js/loader.js?v=20261009-startup"></script>
     <script src="js/account-modal.js"></script>
-    <script src="js/main.js?v=20261024-q-handoff"></script>
+    <script src="js/main.js?v=lorne-cadence-20261202"></script>
 
     <div id="settings-overlay" onclick="window.toggleSettingsPanel()"></div>
 
@@ -1236,8 +1235,8 @@
                             Clear all
                         </button>
                     </div>
-                    <p class="text-[12px] text-zinc-400 mb-3">Saga remembers things about you across conversations.
-                        You and Saga can both add memories.</p>
+                    <p class="text-[12px] text-zinc-400 mb-3">Lorne remembers things about you across conversations.
+                        You and Lorne can both add memories.</p>
                     <div id="memories-list" class="Cadance-card divide-y divide-zinc-100 dark:divide-zinc-800/60 mb-3">
                     </div>
                     <div class="Cadance-card p-3 flex gap-2">
@@ -1333,7 +1332,7 @@
                     </div>
                 </div>
                 <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
-                    Pick a preset or write your own. Leave empty for the default Saga persona.
+                    Pick a preset or write your own. Leave empty to use the backend's default persona.
                 </p>
                 <div id="personality-presets" class="flex flex-wrap gap-2 mb-4"></div>
                 <div class="mb-4">
@@ -1363,7 +1362,7 @@
                 <textarea id="personality-textarea" rows="6"
                     class="w-full bg-zinc-100 dark:bg-zinc-800/80 rounded-3xl px-4 py-3 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:ring-2 outline-none transition-all resize-none min-h-[140px] mb-6"
                     style="--tw-ring-color: var(--accent-color);"
-                    placeholder="You are Saga, a helpful AI assistant made by OkemoVail..."
+                    placeholder="You are Lorne, a helpful AI assistant made by OkemoVail..."
                     data-t-placeholder="ph_saga_helper"></textarea>
                 <div class="flex gap-2">
                     <button onclick="window.closePersonality()"
@@ -1393,7 +1392,7 @@
                         </div>
                         <div>
                             <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Memories</h2>
-                            <p class="text-xs font-bold text-zinc-400 uppercase tracking-widest">What Saga remembers
+                            <p class="text-xs font-bold text-zinc-400 uppercase tracking-widest">What Lorne remembers
                             </p>
                         </div>
                     </div>
@@ -1688,14 +1687,14 @@
                         <i data-feather="bookmark" class="w-5 h-5 opacity-40"></i>
                     </div>
                     <p class="font-medium">No memories yet</p>
-                    <p class="text-xs mt-1 opacity-70">Saga will save facts as you chat, or add one manually.</p>
+                    <p class="text-xs mt-1 opacity-70">Lorne will save facts as you chat, or add one manually.</p>
                 </div>`;
             const itemsHTML = memories.map(m => `
                 <div class="flex items-start gap-3 px-3 py-2.5 group">
                     <div class="flex-1 min-w-0">
                         <p class="text-sm text-zinc-800 dark:text-zinc-200 leading-snug">${m.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
                         <p class="text-[11px] text-zinc-400 mt-1 flex items-center gap-1.5">
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${m.source === 'model' ? 'bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}">${m.source === 'model' ? 'Saga' : 'You'}</span>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${m.source === 'model' ? 'bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}">${m.source === 'model' ? 'Lorne' : 'You'}</span>
                             ${new Date(m.createdAt).toLocaleDateString()}
                         </p>
                     </div>

@@ -72,7 +72,7 @@
                     title="Document actions" aria-label="Document actions" aria-haspopup="menu" aria-controls="document-menu"
                     aria-expanded="false"><span class="menu-dots" aria-hidden="true">•••</span></button>
                 <button class="hdr-btn skuo skuo-icon" id="ai-toggle-btn" onclick="toggleAIPanel(event)"
-                    title="Open Oaky writing assistant" aria-label="Open Oaky writing assistant" aria-controls="ai-panel"
+                    title="Open Lorne writing assistant" aria-label="Open Lorne writing assistant" aria-controls="ai-panel"
                     aria-expanded="false"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></button>
             </div>
         </header>
@@ -136,13 +136,13 @@
             </div>
 
             <!-- AI Panel -->
-            <aside id="ai-panel" class="collapsed" aria-label="Oaky writing assistant" aria-hidden="true" inert>
+            <aside id="ai-panel" class="collapsed" aria-label="Lorne writing assistant" aria-hidden="true" inert>
 
                 <!-- Header -->
                 <div class="ai-header">
                     <div class="ai-header-left">
                         <div class="ai-icon-ring"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                        <span class="ai-title">Oaky AI</span>
+                        <span class="ai-title">Lorne</span>
                     </div>
                     <div class="ai-header-right">
                         <button class="ai-clear-btn skuo skuo-accent" onclick="clearAIChat()" title="Clear conversation"
@@ -150,7 +150,7 @@
                             <i class="fa-solid fa-rotate-right"></i>
                         </button>
                         <button class="ai-mobile-close skuo skuo-icon skuo-accent" onclick="toggleAIPanel(event)" title="Close AI panel"
-                            aria-label="Close Oaky writing assistant">
+                            aria-label="Close Lorne writing assistant">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -162,7 +162,7 @@
                         <div class="ai-welcome-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                         <span class="ai-welcome-kicker">Writing partner</span>
                         <h4>Work on this draft</h4>
-                        <p>Select a passage for precise edits, or ask Oaky to help shape the whole document.</p>
+                        <p>Select a passage for precise edits, or ask Lorne to help shape the whole document.</p>
                     </div>
                 </div>
 
@@ -182,13 +182,13 @@
                 <!-- Input -->
                 <div class="ai-input-area">
                     <div class="ai-input-wrap">
-                        <textarea id="ai-input" rows="1" onkeydown="handleAIKey(event)" aria-label="Ask Oaky"
+                        <textarea id="ai-input" rows="1" onkeydown="handleAIKey(event)" aria-label="Ask Lorne"
                             oninput="autoResizeTA(this)"></textarea>
                         <button id="ai-send-btn" class="skuo-accent" onclick="handleSendAI()" aria-label="Send message">
                             <i class="fa-solid fa-arrow-up"></i>
                         </button>
                     </div>
-                    <p class="ai-disclaimer">Oaky may make mistakes. Review before inserting.</p>
+                    <p class="ai-disclaimer">Lorne may make mistakes. Review before inserting.</p>
                 </div>
             </aside>
         </div>
@@ -207,7 +207,7 @@
 
     </div><!-- #app -->
 
-    <script src="./word.js?v=20261014-word-stretch-6"></script>
+    <script src="./word.js?v=lorne-cadence-20261202"></script>
 </body>
 
 </html>

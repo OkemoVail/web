@@ -92,10 +92,10 @@ window.render = () => {
             const _modelName = window.currentModel ? window.currentModel.name : '';
 
             // New unified thinking indicator — shimmer-gradient text reading
-            // "Saga is thinking". Shown before any tokens arrive (replaces
+            // "Lorne is thinking". Shown before any tokens arrive (replaces
             // the old "Thinking…" placeholder + duplicate generating header).
             if (responseText === null && isLast && window.isGenerating) {
-                const label = window.thinkingLabel ? window.thinkingLabel() : 'Saga is thinking';
+                const label = window.thinkingLabel ? window.thinkingLabel() : 'Lorne is thinking';
                 contentHtml = `<div class="thinking-container"><span class="thinking-text-gradient">${label}</span></div>`;
             } else if (responseText) {
                 const { thought, content } = window.parseThought(responseText);
