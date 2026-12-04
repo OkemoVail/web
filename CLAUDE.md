@@ -1,5 +1,16 @@
 # CLAUDE.md
 
+Website main publication (2026-12-04): user explicitly requests all website
+changes pushed to main and sets repo-local author okemovail /
+okemothebiggestmeower@gmail.com. Commit da8d876 contains 173 website paths;
+local agent settings, .playwright-mcp/.taste-skill artifacts and Python cache
+remain untouched/unpublished. Merge of origin/main 34027a9 conflicts with
+older branding/layout; newer committed versions already preserve Lorne/Cadence
+branding and user-approved layouts, reasoning modes and greeting. Kept those
+versions; updated obsolete branding tests for current version tags and layout.
+Chat contracts 18 pass/4 optional skips, branding 6, Lamina 21 and real mobile
+swipe/three-width Canvas preview pass. Push/deployment not yet verified here.
+
 Sidebar New chat spacing (2026-12-04): user requests smaller New chat bottom
 padding and less space from header controls. New chat wrapper now 5px top/
 bottom (was 12px top/0 bottom); Your Folders heading margin-top 24->5px removes

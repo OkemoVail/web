@@ -60,11 +60,11 @@ test('chat cache-busts renamed assets and presents the model name', () => {
     assert.match(html, /<title>Lorne \| Cadence 2\.5<\/title>/);
     assert.match(html, /id="chat-model-trigger-name">Cadence 2\.5<\/span>/);
     for (const file of ['state', 'i18n', 'render', 'ui']) {
-        assert.ok(html.includes(`js/${file}.js?v=lorne-cadence-20261202`), file);
+        assert.match(html, new RegExp(`js/${file}\\.js\\?v=[^"\\s]+`), file);
     }
-    assert.match(html, /js\/main\.js\?v=[^"]*lorne/);
+    assert.match(html, /js\/main\.js\?v=[^"\s]+/);
     if (fs.existsSync(path.join(__dirname, 'AI/js/thinking-words.js'))) {
-        assert.ok(html.includes('js/thinking-words.js?v=lorne-cadence-20261202'));
+        assert.match(html, /js\/thinking-words\.js\?v=[^"\s]+/);
         assert.match(read('AI/js/thinking-words.js'), /THINKING_FALLBACK = 'Lorne is thinking'/);
     } else {
         assert.ok(!html.includes('js/thinking-words.js'));
@@ -75,7 +75,12 @@ test('chat cache-busts renamed assets and presents the model name', () => {
 test('landing and website links keep their routes with the new public names', () => {
     const landing = read('AI/index.html');
     assert.match(landing, /<title>Lorne Cadence 2\.5 \| Labs21<\/title>/);
-    if (landing.includes('id="lv-title"')) {
+    if (landing.includes('data-page="labs21"')) {
+        assert.match(landing, /id="lv-title">Meet <span translate="no">Lorne\.<\/span><\/h1>/);
+        assert.match(landing, /action="chat.html" method="get"/);
+        assert.match(landing, /aria-label="Ask Lorne"/);
+        assert.match(landing, /class="lab-composer-model" translate="no">Cadence 2\.5<\/span>/);
+    } else if (landing.includes('id="lv-title"')) {
         assert.match(landing, /id="lv-title"[^>]*>Lorne<\/h1>/);
         assert.match(landing, /action="chat.html" method="get"/);
         assert.match(landing, /aria-label="Ask Lorne"/);
@@ -89,7 +94,7 @@ test('landing and website links keep their routes with the new public names', ()
     }
     const home = read('index.html');
     if (home.includes('data-page="home-flat"')) {
-        assert.match(home, /class="hp-product-row" href="\/AI\/chat.html"/);
+        assert.match(home, /href="\/AI\/chat.html"><span data-home-copy="lorneAction">Talk with Lorne<\/span>/);
         assert.match(home, /<h3 translate="no">Lorne<\/h3>/);
     } else {
         assert.match(home, /href="\/AI\/chat.html" translate="no">Lorne<\/a>/);
