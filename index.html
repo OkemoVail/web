@@ -1,187 +1,210 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="en" data-home-root data-home-motion="paused">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OkemoVail</title>
-  <meta name="description"
-    content="poop maxxing">
-  <meta name="theme-color" content="#f5f4ed" media="(prefers-color-scheme: light)"><!-- taste-skill-ignore: existing brand --bg token -->
-  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="I make tools for chatting, searching and writing. This is where they live.">
+  <meta name="theme-color" content="#83d3c9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#83d3c9" media="(prefers-color-scheme: dark)">
+  <title>OkemoVail — tools for chatting, searching and writing</title>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://okemovail.com/">
   <meta property="og:title" content="OkemoVail">
-  <meta property="og:description" content="poop maxxing">
+  <meta property="og:description" content="I make tools for chatting, searching and writing. This is where they live.">
   <meta property="og:image" content="https://avatars.githubusercontent.com/u/179893130?v=4">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="OkemoVail">
-  <meta name="twitter:description" content="poop maxxing">
-  <link rel="preconnect" href="https://avatars.githubusercontent.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700..900&display=swap">
-  <link rel="stylesheet" href="src/output.css">
-  <link rel="icon" type="image/x-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
+  <meta name="twitter:description" content="I make tools for chatting, searching and writing. This is where they live.">
+  <link rel="icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
   <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
+  <link rel="preconnect" href="https://avatars.githubusercontent.com" crossorigin>
+  <link rel="preload" href="Fonts/Satoshi-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <script>
-    (function () {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      function applyTheme(isDark) {
-        document.documentElement.classList.toggle('dark', isDark);
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem('vail_theme'); } catch (_) {}
+      document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+      // Fresh visits stay English; restore an explicit HK choice before CSS paints.
+      let language;
+      try { language = localStorage.getItem('vail_home_language'); } catch (_) {}
+       document.documentElement.dataset.homeLanguage = ['zh-Hant', 'ja'].includes(language) ? language : 'en';
+       if (language === 'ja') document.documentElement.lang = 'ja';
+      if (language === 'zh-Hant') {
+        document.documentElement.lang = 'zh-Hant-HK';
+        const font = document.createElement('link');
+        font.rel = 'preload';
+        font.as = 'font';
+        font.type = 'font/woff2';
+        font.crossOrigin = 'anonymous';
+        font.href = 'Fonts/home-hk-variable.woff2?v=20261203-search-50-29';
+        document.head.appendChild(font);
       }
-      function resolveTheme() {
-        const stored = localStorage.getItem('vail_theme');
-        if (stored === 'dark') applyTheme(true);
-        else if (stored === 'light') applyTheme(false);
-        else applyTheme(mediaQuery.matches);
-      }
-      resolveTheme();
-      mediaQuery.addEventListener('change', () => {
-        const stored = localStorage.getItem('vail_theme');
-        if (!stored || stored === 'system') applyTheme(mediaQuery.matches);
-      });
-      window.addEventListener('storage', (e) => {
-        if (e.key === 'vail_theme') resolveTheme();
-      });
     })();
   </script>
-  <script>
-    window.tailwind = { config: {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            parchment: 'var(--bg)',
-            ivory: 'var(--bg-elevated)',
-            'text-warm': 'var(--text-primary)',
-            'olive-gray': 'var(--text-secondary)',
-            'stone-gray': 'var(--text-tertiary)',
-            rosewood: 'var(--accent)',
-            'rose-light': 'var(--accent-light)',
-            'border-cream': 'var(--border)',
-            'border-warm': 'var(--border-strong)',
-            'ring-warm': 'var(--shadow-ring)',
-            'surf-dark': 'var(--surface-dark)',
-            'deep-dark': 'var(--deep-dark)',
-          },
-          fontFamily: {
-            serif: ['Century', '"Century Schoolbook"', 'Georgia', 'serif'],
-            sans: ['Satoshi', 'Inter', 'sans-serif'],
-          },
-        }
-      }
-    } };
-  </script>
-  <link rel="stylesheet" href="src/site.css?v=20261026-no-labs-nav">
-  <script src="src/glass-navigation.js"></script>
-  <link rel="expect" href="#site-navigation-ready" blocking="render">
-  <link rel="stylesheet" href="liquid-design/liquid-design.css?v=20261126-shared-refraction">
-  <script defer src="liquid-design/liquid-design.js?v=20261126-shared-refraction"></script>
-  <script defer src="src/liquid-design-site.js?v=20261007-api-audit"></script>
-
+   <link rel="stylesheet" href="liquid-design/liquid-design.css?v=20261204-home-japanese-1">
+   <link rel="stylesheet" href="src/site.css?v=20261204-home-theme-icon-23">
+   <script src="src/home-labs-transition.js?v=20261204-labs-languages-10"></script>
+  <script defer src="src/home-noise.js?v=20261203-teal-gradient-20"></script>
+   <script defer src="liquid-design/liquid-design.js?v=20261204-home-japanese-1"></script>
+   <script defer src="src/home-language.js?v=20261204-language-selection-motion-24"></script>
+  <script defer src="src/home-flat.js?v=20261204-home-theme-smooth-21"></script>
 </head>
-
-<body data-page="home" class="home-base font-sans antialiased">
-
-  <a href="#main-content" class="home-skip">Skip to content</a>
-  <main id="main-content" class="home-main">
-
-    <!-- ── Hero: four pillars, one per service; hover widens one and shows Learn more ── -->
-    <section class="home-pillars" aria-labelledby="pillars-title">
-      <div class="pillars">
-        <a href="/AI/chat.html" class="pillar pillar--aion">
-          <span class="pillar-name" translate="no">AION</span>
-          <span class="pillar-tag">An AI that talks back.</span>
-          <span class="pillar-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h16.5m-6.5-6.5L20 12l-6.5 6.5"/></svg><span class="home-sr">Learn more</span></span>
-        </a>
-        <a href="/search/" class="pillar pillar--astra">
-          <span class="pillar-name" translate="no">ASTRA</span>
-          <span class="pillar-tag">Search with a telescope.</span>
-          <span class="pillar-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h16.5m-6.5-6.5L20 12l-6.5 6.5"/></svg><span class="home-sr">Learn more</span></span>
-        </a>
-        <a href="/word/index.html" class="pillar pillar--word">
-          <span class="pillar-name" translate="no">WORD</span>
-          <span class="pillar-tag">The page comes first.</span>
-          <span class="pillar-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h16.5m-6.5-6.5L20 12l-6.5 6.5"/></svg><span class="home-sr">Learn more</span></span>
-        </a>
-        <a href="/AI/index.html" class="pillar pillar--labs">
-          <span class="pillar-name" translate="no">LABS21</span>
-          <span class="pillar-tag">Where the experiments live.</span>
-          <span class="pillar-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12h16.5m-6.5-6.5L20 12l-6.5 6.5"/></svg><span class="home-sr">Learn more</span></span>
-        </a>
-      </div>
-      <!-- Poster title, like the C2MTL cover: black box, bottom-left. It is the page's h1. -->
-      <h1 id="pillars-title" class="pillars-mark" translate="no" aria-label="OkemoVail: AION, Astra, Word and Labs21">OKEMOVAIL</h1>
-      <!-- Right half (desktop): poster art plus what is being built now. -->
-      <aside class="home-now" aria-labelledby="now-title">
-        <div class="home-now-box">
-          <h2 id="now-title">Now building</h2>
-          <ul>
-            <li><span translate="no">OkemoAI Labs</span><span>Coming soon</span></li>
-            <li><span translate="no">Liquid Design</span><span>Glass that stretches</span></li>
-            <li><span translate="no">Saga</span><span>Training the next one</span></li>
-          </ul>
+<body data-page="home-flat">
+  <a class="hp-skip" href="#main" data-home-copy="skip">Skip to content</a>
+  <div class="hp-frame">
+    <header class="hp-header">
+      <a class="hp-brand" href="/" aria-label="OkemoVail home"><img class="hp-avatar" src="https://avatars.githubusercontent.com/u/179893130?v=4&amp;s=96" width="36" height="36" alt="" referrerpolicy="no-referrer"><span translate="no">OkemoVail</span></a>
+      <nav aria-label="Main navigation">
+        <button class="hp-theme" type="button" aria-label="Switch to dark theme" hidden>
+          <span class="hp-theme-icon" aria-hidden="true">
+          <svg class="hp-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.1A8.5 8.5 0 0 1 10.9 3.5a8.5 8.5 0 1 0 9.6 9.6Z"/></svg>
+          <svg class="hp-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+          </span>
+        </button>
+        <div class="hp-language-menu" data-liquid-design-component="options" data-liquid-design-refraction="off" data-liquid-design-adapt="off">
+          <button class="hp-language" type="button" aria-label="Choose language" translate="no" data-liquid-design data-liquid-design-toggle="home-language-options" hidden><span class="hp-language-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span></button>
+          <div id="home-language-options" role="menu" aria-label="Language" hidden inert>
+            <button type="button" role="menuitemradio" aria-checked="true" data-home-language-option="en" data-liquid-design lang="en" translate="no">English</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-home-language-option="zh-Hant" data-liquid-design lang="zh-Hant-HK" translate="no">繁體中文</button>
+            <button type="button" role="menuitemradio" aria-checked="false" data-home-language-option="ja" data-liquid-design lang="ja" translate="no">日本語</button>
+          </div>
         </div>
-      </aside>
-    </section>
-
-
-    <!-- ── Footer: mark, four link columns, dotted rule, legal + connect ── -->
-    <footer class="home-foot" aria-label="Site">
-      <p class="home-foot-mark" translate="no">o.</p>
-      <nav class="home-foot-cols" aria-label="Footer">
-        <ul>
-          <li><a href="/AI/chat.html" translate="no">AION</a></li>
-          <li><a href="/search/" translate="no">Astra</a></li>
-          <li><a href="/word/index.html" translate="no">Word</a></li>
-        </ul>
-        <ul>
-          <li><a href="/AI/index.html" translate="no">Labs21</a></li>
-          <li><a href="/AI/research.html">Research</a></li>
-          <li><a href="/AI/goals.html">Goals</a></li>
-        </ul>
-        <ul>
-          <li><a href="/liquid-design/index.html" translate="no">Liquid Design</a></li>
-          <li><a href="/AI/version.html">Versions</a></li>
-        </ul>
-        <ul>
-          <li><a href="https://github.com/okemovail" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://www.youtube.com/@SochiVail" target="_blank" rel="noopener">YouTube</a></li>
-        </ul>
+        <a href="/AI/index.html" translate="no">Labs21</a>
+        <a href="https://github.com/okemovail" target="_blank" rel="noopener">GitHub</a>
       </nav>
-      <div class="home-foot-base">
-        <nav class="home-foot-legal" aria-label="Legal">
-          <a href="/AI/privacy.html">Privacy Policy</a>
-          <a href="/AI/tos.html">Terms of Service</a>
-          <span>© 2026 <span translate="no">OkemoVail</span></span>
-        </nav>
-        <nav class="home-foot-connect" aria-label="Connect">
-          <strong>Connect:</strong>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hp-intro hp-curated-intro" aria-labelledby="intro-title">
+        <!-- Hero-sized fallback beneath the optional worker-rendered colour map. -->
+        <div class="hp-background" aria-hidden="true"><span></span></div>
+        <div class="hp-hero-greeting">
+          <h1 id="intro-title" data-home-copy="greeting">Hi, I’m Okemo.</h1>
+          <button class="hp-motion" type="button" aria-label="Pause background" title="Pause background" aria-pressed="false" hidden>
+            <svg class="hp-motion-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <svg class="hp-motion-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
+          </button>
+        </div>
+        <div class="hp-intro-copy">
+          <p class="hp-search-title">
+            <span class="hp-sr-only" data-home-copy="discover">Discover.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="discover" style="--hp-word-index:0">Discover.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="explore" style="--hp-word-index:1">Explore.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="uncover" style="--hp-word-index:2">Uncover.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="searchPhrase" style="--hp-word-index:3">Search.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="learn" style="--hp-word-index:4">Learn.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="find" style="--hp-word-index:5">Find.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="wonder" style="--hp-word-index:6">Wonder.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="ask" style="--hp-word-index:7">Ask.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="look" style="--hp-word-index:8">Look.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="browse" style="--hp-word-index:9">Browse.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="read" style="--hp-word-index:10">Read.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="listen" style="--hp-word-index:11">Listen.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="watch" style="--hp-word-index:12">Watch.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="study" style="--hp-word-index:13">Study.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="researchPhrase" style="--hp-word-index:14">Research.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="inspect" style="--hp-word-index:15">Inspect.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="examine" style="--hp-word-index:16">Examine.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="observe" style="--hp-word-index:17">Observe.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="follow" style="--hp-word-index:18">Follow.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="seek" style="--hp-word-index:19">Seek.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="question" style="--hp-word-index:20">Question.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="connectPhrase" style="--hp-word-index:21">Connect.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="compare" style="--hp-word-index:22">Compare.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="consider" style="--hp-word-index:23">Consider.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="reflect" style="--hp-word-index:24">Reflect.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="imagine" style="--hp-word-index:25">Imagine.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="create" style="--hp-word-index:26">Create.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="write" style="--hp-word-index:27">Write.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="think" style="--hp-word-index:28">Think.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="solve" style="--hp-word-index:29">Solve.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="build" style="--hp-word-index:30">Build.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="trace" style="--hp-word-index:31">Trace.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="check" style="--hp-word-index:32">Check.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="review" style="--hp-word-index:33">Review.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="gather" style="--hp-word-index:34">Gather.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="share" style="--hp-word-index:35">Share.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="choose" style="--hp-word-index:36">Choose.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="plan" style="--hp-word-index:37">Plan.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="travel" style="--hp-word-index:38">Travel.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="map" style="--hp-word-index:39">Map.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="navigate" style="--hp-word-index:40">Navigate.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="venture" style="--hp-word-index:41">Venture.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="dig" style="--hp-word-index:42">Dig.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="focus" style="--hp-word-index:43">Focus.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="notice" style="--hp-word-index:44">Notice.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="decode" style="--hp-word-index:45">Decode.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="clarify" style="--hp-word-index:46">Clarify.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="understand" style="--hp-word-index:47">Understand.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="reveal" style="--hp-word-index:48">Reveal.</span>
+            <span class="hp-search-word" aria-hidden="true" data-home-copy="revisit" style="--hp-word-index:49">Revisit.</span>
+          </p>
+          <form class="hp-search" action="/search/" method="get" role="search">
+            <svg class="hp-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+            <label class="hp-sr-only" for="home-query" data-home-copy="searchLabel">Search the internet with Astra</label>
+            <input id="home-query" name="q" type="search" placeholder="Search the web" required autocomplete="off">
+            <button class="hp-search-submit" type="submit" data-home-copy="search">Search</button>
+          </form>
+        </div>
+      </section>
+      <div class="hp-bottom-content">
+        <section class="hp-tools-story" aria-labelledby="tools-story-title">
+          <div class="hp-tools-story-intro">
+            <h2 id="tools-story-title" data-home-copy="storyTitle">What they’re here for.</h2>
+          </div>
+          <div class="hp-tools-story-list">
+            <article>
+              <h3 translate="no">Lorne</h3>
+              <p data-home-copy="lorneStory">Bring a question, a rough idea or a paragraph that isn’t working. Lorne is a place to talk it through, try another angle and keep the conversation going.</p>
+              <a href="/AI/chat.html"><span data-home-copy="lorneAction">Talk with Lorne</span> <span aria-hidden="true">↗</span></a>
+            </article>
+            <article>
+              <h3 translate="no">Astra</h3>
+              <p data-home-copy="astraStory">Start with a search. Browse the web results, read an answer alongside its sources, or compare Perspectives when you want more than one view.</p>
+              <a href="/search/"><span data-home-copy="astraAction">Search with Astra</span> <span aria-hidden="true">↗</span></a>
+            </article>
+            <article>
+              <h3 translate="no">Word</h3>
+              <p data-home-copy="wordStory">Start writing on a page, format your document and bring Lorne in when you want help with a passage. The document stays at the centre.</p>
+              <a href="/word/index.html"><span data-home-copy="wordAction">Write in Word</span> <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+        </section>
+        <section class="hp-lab hp-curated-lab" aria-labelledby="lab-title">
+          <h2 id="lab-title" data-home-copy="labTitle">Still making things.</h2>
+          <div><p data-home-copy="labIntro">Models, experiments and the occasional rabbit hole.</p><div class="hp-text-links"><a href="/AI/index.html" data-home-copy="labAction">Explore Labs21</a><a href="/liquid-design/index.html" translate="no">Liquid Design</a></div></div>
+        </section>
+      </div>
+    </main>
+    <footer class="hp-footer">
+      <nav class="hp-footer-links" aria-label="Footer">
+        <div class="hp-footer-group">
+          <h2 data-home-copy="tools">Tools</h2>
+          <a href="/AI/chat.html" translate="no">Lorne</a>
+          <a href="/search/" translate="no">Astra</a>
+          <a href="/word/index.html" translate="no">Word</a>
+        </div>
+        <div class="hp-footer-group">
+          <h2 data-home-copy="lab">From the lab</h2>
+          <a href="/AI/index.html" translate="no">Labs21</a>
+          <a href="/liquid-design/index.html" translate="no">Liquid Design</a>
+          <a href="/AI/research.html" data-home-copy="research">Research</a>
+          <a href="/AI/goals.html" data-home-copy="goals">Goals</a>
+        </div>
+        <div class="hp-footer-group">
+          <h2 data-home-copy="connect">Connect</h2>
           <a href="https://github.com/okemovail" target="_blank" rel="noopener">GitHub</a>
           <a href="https://www.youtube.com/@SochiVail" target="_blank" rel="noopener">YouTube</a>
-        </nav>
-      </div>
+        </div>
+        <div class="hp-footer-group">
+          <h2 data-home-copy="information">Information</h2>
+          <a href="/AI/version.html" data-home-copy="versions">Versions</a>
+          <a href="/AI/privacy.html" data-home-copy="privacy">Privacy</a>
+          <a href="/AI/tos.html" data-home-copy="terms">Terms</a>
+        </div>
+      </nav>
+      <div class="hp-footer-meta"><span>© 2026 <span translate="no">OkemoVail</span></span></div>
     </footer>
-
-  </main>
-
-
-  <script src="src/motion.js"></script>
-  <script>
-    window.NAV_CONFIG = {
-      variant: 'tools',
-      links: [
-        { label: 'Work', href: '#pillars-title' },
-        { label: 'Liquid Design', href: '/liquid-design/index.html' },
-        { label: 'GitHub', href: 'https://github.com/okemovail' },
-        { label: 'YouTube', href: 'https://www.youtube.com/@SochiVail' }
-      ],
-      // No Labs21 pill in the top nav; the theme toggle keeps its default.
-      primary: null
-    };
-  </script>
-  <script src="src/nav.js?v=20261025-liquid-docs"></script>
+  </div>
 </body>
-
 </html>

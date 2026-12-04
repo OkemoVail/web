@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Astra</title>
+<meta name="description" content="Sign in to your Okemo account to continue to Astra.">
+<script>
+  (function () {
+    let stored; try { stored = localStorage.getItem('vail_theme'); } catch (_) {}
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (stored === 'dark' || (stored !== 'light' && prefersDark)) {
+      document.documentElement.classList.add('dark');
+    }
+  })();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23143b38' stroke-width='1.6'/%3E%3Cpath d='m16 8-2.5 5.5L8 16l2.5-5.5Z' fill='none' stroke='%23143b38' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../src/site.css?v=20261204-astra-login-css-6">
+</head>
+<body data-page="astra-login">
+<main class="al-shell">
+  <section class="al-card" aria-labelledby="al-heading">
+    <div class="al-intro">
+      <a class="al-brand" href="./" aria-label="Back to Astra">
+        <svg class="astra-compass" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>
+        </svg>
+        <span>Astra</span>
+      </a>
+      <h1 id="al-heading">Sign in</h1>
+      <p id="al-subtitle" class="al-sub">Use your Okemo account across Astra and Lorne.</p>
+    </div>
+
+    <div class="al-pane">
+      <!-- Signed-in view -->
+      <div id="al-signed-in" class="al-signed-in" hidden>
+        <div class="al-account-chip">
+          <span class="al-avatar" id="al-avatar" aria-hidden="true">O</span>
+          <div class="al-account-meta">
+            <strong id="al-account-name">Okemo account</strong>
+            <span id="al-account-email"></span>
+          </div>
+        </div>
+        <div class="al-actions">
+          <button class="skuo skuo-neutral" id="al-signout-btn" type="button">Sign out</button>
+          <a class="skuo skuo-accent" id="al-continue-link" href="./">Continue to Astra</a>
+        </div>
+      </div>
+
+      <!-- Credentials view (login / register) -->
+      <form id="al-auth-form" class="al-form" novalidate>
+        <div class="al-tabs" role="tablist" aria-label="Account mode">
+          <button class="al-tab on" id="al-tab-login" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button class="al-tab" id="al-tab-register" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <label class="al-field">
+          <span>Email</span>
+          <input id="al-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </label>
+
+        <label class="al-field">
+          <span>Password</span>
+          <input id="al-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+        </label>
+
+        <p id="al-error" class="al-error" role="alert" aria-live="polite" hidden></p>
+
+        <div class="al-actions">
+          <a class="al-back-link" id="al-back-link" href="./">Back to Astra</a>
+          <button class="skuo skuo-accent" id="al-submit" type="submit">Next</button>
+        </div>
+      </form>
+
+      <!-- 6-digit verification view (both login & registration) -->
+      <form id="al-verify-form" class="al-form" hidden novalidate>
+        <p class="al-verify-copy" id="al-verify-copy">Enter the 6-digit code sent to your email.</p>
+
+        <label class="al-field">
+          <span>6-digit code</span>
+          <input id="al-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="000000">
+        </label>
+
+        <p id="al-verify-error" class="al-error" role="alert" aria-live="polite" hidden></p>
+
+        <div class="al-actions">
+          <button class="al-back-link" id="al-verify-back" type="button">Back</button>
+          <div class="al-actions-right">
+            <button class="skuo skuo-neutral" id="al-resend" type="button">Resend</button>
+            <button class="skuo skuo-accent" id="al-verify-submit" type="submit">Verify</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer class="al-foot">
+    <a href="./">Astra</a>
+    <a href="../AI/chat.html">Lorne</a>
+    <a href="../AI/privacy.html">Privacy</a>
+    <a href="../AI/tos.html">Terms</a>
+  </footer>
+</main>
+
+<script src="../AI/js/cloud-storage.js?v=20261204-astra-profile-sync-8"></script>
+<script src="login.js?v=20261204-astra-profile-sync-8"></script>
+</body>
+</html>

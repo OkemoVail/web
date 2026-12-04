@@ -1,283 +1,130 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Labs21 | Aion 2</title>
-    <meta name="description" content="Labs21 — small models, ongoing experiments, and a little curiosity. Meet Aion 2, try Saga, and follow the research.">
-    <meta name="theme-color" content="#030406">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://okemovail.com/AI/">
-    <meta property="og:title" content="Labs21 | Stay Curious">
-    <meta property="og:description" content="Small models, ongoing experiments, and a little curiosity.">
-    <meta property="og:image" content="https://okemovail.com/AI/assets/lumen/poster-desktop.webp?v=aion2-fun">
-    <link rel="icon" type="image/x-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
-    <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="../src/output.css">
-    <script>
-        (function () {
-            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-            function applyTheme(isDark) {
-                if (isDark) {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
-            }
-
-            function resolveTheme() {
-                const stored = localStorage.getItem('vail_theme');
-                if (stored === 'dark') {
-                    applyTheme(true);
-                } else if (stored === 'light') {
-                    applyTheme(false);
-                } else {
-                    // 'system' or not set — follow OS preference
-                    applyTheme(mediaQuery.matches);
-                }
-            }
-
-            resolveTheme();
-
-            // Live system preference changes (when theme is 'system' or unset)
-            mediaQuery.addEventListener('change', () => {
-                const stored = localStorage.getItem('vail_theme');
-                if (!stored || stored === 'system') {
-                    applyTheme(mediaQuery.matches);
-                }
-            });
-
-            // Sync when theme is changed in another tab (e.g. chat.html settings)
-            window.addEventListener('storage', (e) => {
-                if (e.key === 'vail_theme') resolveTheme();
-            });
-        })();
-    </script>
-    <script>
-        window.tailwind = { config: {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        parchment: 'var(--bg)',
-                        ivory: 'var(--bg-elevated)',
-                        'text-warm': 'var(--text-primary)',
-                        'olive-gray': 'var(--text-secondary)',
-                        'stone-gray': 'var(--text-tertiary)',
-                        rosewood: 'var(--accent)',
-                        'rose-light': 'var(--accent-light)',
-                        'border-cream': 'var(--border)',
-                        'border-warm': 'var(--border-strong)',
-                        'ring-warm': 'var(--shadow-ring)',
-                        'surf-dark': 'var(--surface-dark)',
-                        'deep-dark': 'var(--deep-dark)',
-                    },
-                    fontFamily: {
-                        serif: ['Century', 'Georgia', 'serif'],
-                        sans: ['Satoshi', 'Inter', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    }
-                }
-            }
-        } };
-    </script>
-    <link rel="stylesheet" href="../src/site.css?v=20261025-aion2-fun">
-    <link rel="stylesheet" href="../liquid-design/liquid-design.css?v=20261024-clear-visible">
-    <script src="../src/glass-navigation.js"></script>
-    <link rel="expect" href="#site-navigation-ready" blocking="render">
-    <script defer src="../liquid-design/liquid-design.js?v=20261024-adapt-fast"></script>
-    <script defer src="../src/liquid-design-site.js?v=20261007-api-audit"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Lorne Cadence 2.5 | Labs21</title>
+  <meta name="description" content="Meet Lorne, powered by Cadence 2.5. Small models, ongoing experiments, and a little curiosity from Labs21.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://okemovail.com/AI/">
+  <meta property="og:title" content="Lorne Cadence 2.5 | Labs21">
+  <meta property="og:description" content="Meet Lorne, powered by Cadence 2.5. Small models, ongoing experiments, and a little curiosity from Labs21.">
+  <meta property="og:image" content="https://avatars.githubusercontent.com/u/179893130?v=4">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
+  <link rel="preload" href="../Fonts/Satoshi-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem('vail_theme'); } catch (_) {}
+       document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+       let language;
+       try { language = localStorage.getItem('vail_home_language'); } catch (_) {}
+       document.documentElement.dataset.homeLanguage = ['zh-Hant', 'ja'].includes(language) ? language : 'en';
+       document.documentElement.lang = language === 'zh-Hant' ? 'zh-Hant-HK' : language === 'ja' ? 'ja' : 'en';
+    })();
+  </script>
+   <link rel="stylesheet" href="../liquid-design/liquid-design.css?v=20261204-labs-languages-10">
+   <link rel="stylesheet" href="../src/site.css?v=20261204-labs-input-focus-19">
+   <script src="../src/home-labs-transition.js?v=20261204-labs-languages-10"></script>
+  <script defer src="../src/home-noise.js?v=20261203-teal-gradient-20"></script>
+   <script defer src="../liquid-design/liquid-design.js?v=20261204-labs-languages-10"></script>
+   <script defer src="../src/labs21-language.js?v=20261204-labs-composer-blur-13"></script>
+   <script defer src="../src/home-language.js?v=20261204-language-selection-motion-24"></script>
+   <script defer src="../src/labs21.js?v=20261204-labs-languages-10"></script>
 </head>
-
-<body data-page="ai-home" class="home-base font-sans antialiased">
-
-    <a href="#main-content" class="home-skip">Skip to content</a>
-    <main id="main-content" class="home-main">
-
-    <!-- Hero: the Aion 2 film (ripple field forming a red "2"), full bleed, with the prompt on top -->
-    <section class="lv-hero" aria-labelledby="lv-title">
-        <div class="lumen-hero" id="lumen-hero" data-mode="poster" data-state="loading">
-            <picture id="lumen-poster" class="lumen-media lumen-poster" aria-hidden="true">
-                <source media="(max-width: 640px)" srcset="assets/lumen/poster-mobile.webp?v=aion2-fun">
-                <img src="assets/lumen/poster-desktop.webp?v=aion2-fun" alt="" width="1600" height="900">
-            </picture>
-            <video id="lumen-fallback" class="lumen-media lumen-fallback" poster="assets/lumen/poster-desktop.webp?v=aion2-fun" muted playsinline preload="none" aria-hidden="true">
-                <source media="(max-width: 640px)" data-src="assets/lumen/journey-mobile.mp4?v=aion2-fun" type="video/mp4">
-                <source data-src="assets/lumen/journey-desktop.mp4?v=aion2-fun" type="video/mp4">
-            </video>
-            <div id="lumen-stage" class="lumen-stage" aria-hidden="true"></div>
-            <p class="sr-only">A field of dark blocks ripples like two voices, then rises into a red number 2.</p>
-            <p id="lumen-location" class="lumen-location" aria-hidden="true" hidden></p>
-            <div id="lumen-copy" class="lumen-copy" aria-hidden="true"></div>
-            <button id="lumen-playback" class="lumen-playback" type="button" hidden data-lg-plain>Skip intro</button>
-            <p id="lumen-status" class="sr-only" aria-live="polite"></p>
-        </div>
-        <div class="lv-hero-copy">
-            <p class="lv-kicker"><span translate="no">Labs21</span> · New model</p>
-            <h1 id="lv-title" class="lv-title" translate="no">Aion 2</h1>
-            <p class="lv-lead">An AI that talks back.</p>
-            <form class="lv-composer" action="chat.html" method="get" role="search" aria-label="Ask Saga" data-lg-plain>
-                <label for="ah-q" class="sr-only">Ask Saga</label>
-                <textarea id="ah-q" name="q" rows="1" placeholder="Ask anything" autocomplete="off" required></textarea>
-                <button type="submit" class="lv-send" aria-label="Send to Saga" disabled>
-                    <svg class="lv-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
-                </button>
-            </form>
-        </div>
+<body data-page="labs21">
+  <a class="lab-skip" href="#main-content">Skip to content</a>
+  <header class="lab-header lab-frame">
+    <a class="lab-brand" href="/" aria-label="Labs21 — OkemoVail home"><span translate="no">Labs21</span></a>
+     <nav aria-label="Main navigation">
+       <div class="hp-language-menu" data-liquid-design-component="options" data-liquid-design-refraction="off" data-liquid-design-adapt="off">
+         <button class="hp-language" type="button" aria-label="Choose language" translate="no" data-liquid-design data-liquid-design-toggle="home-language-options" hidden><span class="hp-language-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span></button>
+         <div id="home-language-options" role="menu" aria-label="Language" hidden inert>
+           <button type="button" role="menuitemradio" aria-checked="true" data-home-language-option="en" data-liquid-design lang="en" translate="no">English</button>
+           <button type="button" role="menuitemradio" aria-checked="false" data-home-language-option="zh-Hant" data-liquid-design lang="zh-Hant-HK" translate="no">繁體中文</button>
+           <button type="button" role="menuitemradio" aria-checked="false" data-home-language-option="ja" data-liquid-design lang="ja" translate="no">日本語</button>
+         </div>
+       </div>
+      <button class="lab-theme" type="button" aria-label="Switch to dark theme" hidden>
+        <svg class="lab-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.1A8.5 8.5 0 0 1 10.9 3.5a8.5 8.5 0 1 0 9.6 9.6Z"/></svg>
+        <svg class="lab-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+      </button>
+      <a class="lab-action" href="/AI/chat.html">Chat</a>
+    </nav>
+  </header>
+  <main id="main-content">
+    <section class="lab-hero" aria-labelledby="lv-title">
+      <div class="hp-background" aria-hidden="true"><span></span></div>
+      <div class="lab-hero-content lab-frame">
+      <div class="lab-intro">
+        <h1 id="lv-title">Meet <span translate="no">Lorne.</span></h1>
+      </div>
+      <div class="lab-conversation">
+        <form class="lab-composer" action="chat.html" method="get" aria-label="Ask Lorne">
+          <label for="ah-q">Ask Lorne anything</label>
+           <textarea id="ah-q" name="q" rows="1" placeholder="Ask anything" autocomplete="off" required></textarea>
+           <div class="lab-composer-base"><span class="lab-composer-model" translate="no">Cadence 2.5</span><button class="lab-send" type="submit" aria-label="Ask Lorne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div>
+        </form>
+      </div>
+      </div>
+      <button class="lab-motion" type="button" aria-label="Pause background" aria-pressed="false" hidden>
+        <svg class="lab-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        <svg class="lab-play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
+      </button>
     </section>
-
-    <!-- Models -->
-    <section class="lv-section" aria-labelledby="models-title">
-        <h2 id="models-title" class="lv-label">Models</h2>
-        <ul class="lv-rows">
-            <li><a href="chat.html" data-lg-plain>
-                <span class="lv-row-title" translate="no">Saga</span>
-                <span class="lv-row-text">The everyday model. Fast, conversational, and the one you're talking to in chat.</span>
-                <span class="lv-row-meta">Available now</span><svg class="lv-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-            </a></li>
-            <li><a href="research.html" data-lg-plain>
-                <span class="lv-row-title" translate="no">Aion 2</span>
-                <span class="lv-row-text">The next AION. Quicker to pick up what you mean, and better at answering back.</span>
-                <span class="lv-row-meta">Preview</span><svg class="lv-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-            </a></li>
-        </ul>
+    <section class="lab-models lab-frame lab-section" aria-labelledby="models-title">
+      <h2 id="models-title">Models.</h2>
+      <div class="lab-model-list">
+        <article>
+          <h3><a href="chat.html" translate="no">Cadence 2.5 <span aria-hidden="true">↗</span></a></h3>
+          <p>The everyday model. Fast, conversational, and the one you’re talking to in chat.</p>
+          <p class="lab-note">Available now</p>
+        </article>
+        <article>
+          <h3><a href="research.html">Research preview <span aria-hidden="true">↗</span></a></h3>
+          <p>Ongoing work on the next Lorne model.</p>
+          <p class="lab-note">In development</p>
+        </article>
+      </div>
     </section>
-
-    <!-- Lab notes: research posts (filled from data/blogs.json) -->
-    <section class="lv-section" aria-labelledby="notes-title">
-        <div class="lv-section-head">
-            <h2 id="notes-title" class="lv-label">Lab notes</h2>
-            <a href="research.html" class="lv-link" data-lg-plain>All research<svg class="lv-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-        </div>
-        <ol class="lv-rows" id="ah-posts">
-            <li><a href="research.html" data-lg-plain>
-                <span class="lv-row-title">Scaling to 1B Parameters</span>
-                <span class="lv-row-text">Polaris has scaled to 1 billion parameters, up from 500M, for broader knowledge and stronger reasoning.</span>
-                <span class="lv-row-meta">Mar 2026 · Architecture</span><svg class="lv-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-            </a></li>
-            <li><a href="research.html" data-lg-plain>
-                <span class="lv-row-title">Scaling Through Training</span>
-                <span class="lv-row-text">The model can grow as its knowledge grows: from 256M to 500M parameters during OLM's training.</span>
-                <span class="lv-row-meta">Feb 2026 · Architecture</span><svg class="lv-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
-            </a></li>
-        </ol>
+    <section id="notes" class="lab-notes lab-frame lab-section" aria-labelledby="notes-title">
+      <div class="lab-section-head"><h2 id="notes-title">Lab notes.</h2><a class="lab-link" href="research.html">All research <span aria-hidden="true">↗</span></a></div>
+      <ol id="ah-posts" class="lab-posts">
+        <li><a href="research.html"><h3 class="lab-post-title">Scaling to 1B Parameters</h3><p class="lab-post-text">Polaris has scaled to 1 billion parameters, up from 500M, for broader knowledge and stronger reasoning.</p><p class="lab-post-meta lab-note">Mar 2026 · Architecture</p><span class="lab-post-arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="research.html"><h3 class="lab-post-title">Scaling Through Training</h3><p class="lab-post-text">The model can grow as its knowledge grows: from 256M to 500M parameters during OLM’s training.</p><p class="lab-post-meta lab-note">Feb 2026 · Architecture</p><span class="lab-post-arrow" aria-hidden="true">↗</span></a></li>
+      </ol>
     </section>
-
-    <!-- Behind the model -->
-    <section id="architecture" class="lv-section lv-bdh" aria-labelledby="bdh-title">
+    <section id="architecture" class="lab-architecture" aria-labelledby="bdh-title">
+      <div class="lab-frame lab-architecture-inner">
         <div>
-            <h2 class="lv-label">Behind the model</h2>
-            <p id="bdh-title" class="lv-bdh-title">Bounded Dynamic Highway</p>
-            <p class="lv-body">Saga is moving to a looped network that replaces attention, RoPE, and large KV caches with bounded hidden dynamics. Each block keeps four recent hidden states, mixes them across grouped temporal branches, then repeats the same physical depth.</p>
-            <p class="lv-body">It's all built and trained on one RTX&nbsp;5080, to make these models more useful and cheaper to run.</p>
+          <h2 id="bdh-title">Bounded by design.</h2>
+          <p class="lab-lead">Bounded Dynamic Highway is the next architecture being explored at Labs21.</p>
+          <p>Cadence is moving to a looped network that replaces attention, RoPE, and large KV caches with bounded hidden dynamics. Each block keeps four recent hidden states, mixes them across grouped temporal branches, then repeats the same physical depth.</p>
+          <p>It’s all built and trained on one RTX 5080, to make these models more useful and cheaper to run.</p>
+          <a class="lab-link" href="research.html">Explore the research <span aria-hidden="true">↗</span></a>
         </div>
-        <dl class="lv-specs" aria-label="BDH model specifications">
-            <div><dt>Cached states</dt><dd>4</dd></div>
-            <div><dt>Temporal branches</dt><dd>12</dd></div>
-            <div><dt>Blocks × passes</dt><dd>28×2</dd></div>
-            <div><dt>Target GPU</dt><dd>5080</dd></div>
+        <dl class="lab-specs" aria-label="BDH research specifications">
+          <div><dt>Cached states</dt><dd>4</dd></div>
+          <div><dt>Temporal branches</dt><dd>12</dd></div>
+          <div><dt>Blocks × passes</dt><dd>28×2</dd></div>
+          <div><dt>Target GPU</dt><dd>5080</dd></div>
         </dl>
+      </div>
     </section>
-
-    <!-- Footer: same as the homepage -->
-    <footer class="home-foot" aria-label="Site">
-        <p class="home-foot-mark" translate="no">o.</p>
-        <nav class="home-foot-cols" aria-label="Footer">
-            <ul>
-                <li><a href="/AI/chat.html">Chat</a></li>
-                <li><a href="/search/" translate="no">Astra</a></li>
-                <li><a href="/word/index.html" translate="no">Word</a></li>
-            </ul>
-            <ul>
-                <li><a href="/AI/research.html">Research</a></li>
-                <li><a href="#architecture">Architecture</a></li>
-                <li><a href="/AI/goals.html">Goals</a></li>
-            </ul>
-            <ul>
-                <li><a href="/index.html" translate="no">OkemoVail</a></li>
-                <li><a href="/AI/version.html">Versions</a></li>
-            </ul>
-            <ul>
-                <li><a href="https://github.com/okemovail" target="_blank" rel="noopener">GitHub</a></li>
-                <li><a href="https://www.youtube.com/@SochiVail" target="_blank" rel="noopener">YouTube</a></li>
-            </ul>
-        </nav>
-        <div class="home-foot-base">
-            <nav class="home-foot-legal" aria-label="Legal">
-                <a href="/AI/privacy.html">Privacy Policy</a>
-                <a href="/AI/tos.html">Terms of Service</a>
-                <span>© 2026 <span translate="no">Labs21 by OkemoVail</span></span>
-            </nav>
-            <nav class="home-foot-connect" aria-label="Connect">
-                <strong>Connect:</strong>
-                <a href="https://github.com/okemovail" target="_blank" rel="noopener">GitHub</a>
-                <a href="https://www.youtube.com/@SochiVail" target="_blank" rel="noopener">YouTube</a>
-            </nav>
-        </div>
-    </footer>
-    </main>
-
-  <script>
-    window.NAV_CONFIG = {
-      variant: 'pages',
-      back: { label: 'Back to OkemoVail', href: '/index.html' },
-      links: [
-        { label: 'Goals', href: '/AI/goals.html' },
-        { label: 'Research', href: '/AI/research.html' },
-        { label: 'Privacy', href: '/AI/privacy.html' },
-        { label: 'Terms', href: '/AI/tos.html' }
-      ],
-      primary: { label: 'Chat', href: '/AI/chat.html', icon: 'labs21' }
-    };
-  </script>
-  <script>
-    /* Composer: auto-grow, Enter sends, Shift+Enter adds a line. */
-    (function () {
-      var form = document.querySelector('.lv-composer');
-      var ta = document.getElementById('ah-q');
-      var send = form.querySelector('.lv-send');
-      function sync() {
-        ta.style.height = 'auto';
-        ta.style.height = Math.min(ta.scrollHeight, 220) + 'px';
-        send.disabled = !ta.value.trim();
-      }
-      ta.addEventListener('input', sync);
-      ta.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-          e.preventDefault();
-          if (ta.value.trim()) form.requestSubmit();
-        }
-      });
-      sync();
-    })();
-
-    /* Lab notes: newest two from data/blogs.json; the static rows stay if it fails. */
-    (function () {
-      var list = document.getElementById('ah-posts');
-      fetch('data/blogs.json').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (posts) {
-        if (!Array.isArray(posts) || posts.length < 2) return;
-        var latest = posts.slice().reverse().slice(0, 2);
-        var rows = list.querySelectorAll('a');
-        latest.forEach(function (p, i) {
-          var row = rows[i]; if (!row) return;
-          var tmp = new DOMParser().parseFromString(String(p.content || ''), 'text/html').body;
-          var date = (p.date || '').toLowerCase().replace(/^\w/, function (c) { return c.toUpperCase(); });
-          var tag = p.tags && p.tags[0] ? ' · ' + p.tags[0].name : '';
-          row.querySelector('.lv-row-meta').textContent = date + tag;
-          row.querySelector('.lv-row-title').textContent = String(p.title || '').replace(/\.$/, '');
-          row.querySelector('.lv-row-text').textContent = tmp.textContent.trim();
-        });
-      }).catch(function () {});
-    })();
-  </script>
-  <script src="js/lumen-hero-policy.js?v=aion2-fun"></script>
-  <script src="js/lumen-hero.js?v=aion2-fun"></script>
-  <script src="../src/motion.js"></script>
-  <script src="../src/nav.js"></script>
+  </main>
+  <footer class="lab-footer lab-frame" aria-label="Site">
+    <div class="lab-footer-top">
+      <p class="lab-footer-name" translate="no">Labs21.</p>
+      <nav class="lab-footer-links" aria-label="Footer">
+        <div><h2>Tools</h2><a href="/AI/chat.html">Lorne</a><a href="/search/">Astra</a><a href="/word/index.html">Word</a></div>
+        <div><h2>The lab</h2><a href="research.html">Research</a><a href="#architecture">Architecture</a><a href="goals.html">Goals</a><a href="version.html">Versions</a></div>
+        <div><h2>Connect</h2><a href="/">OkemoVail</a><a href="https://github.com/okemovail" target="_blank" rel="noopener">GitHub</a><a href="https://www.youtube.com/@SochiVail" target="_blank" rel="noopener">YouTube</a></div>
+      </nav>
+    </div>
+    <div class="lab-footer-base"><p>© 2026 Labs21 by OkemoVail</p><nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="tos.html">Terms of Service</a></nav></div>
+  </footer>
 </body>
-
 </html>

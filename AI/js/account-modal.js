@@ -225,7 +225,7 @@ window.AccountModal = (() => {
             if (savedProfile.pfpScale != null) { window.settings.pfpScale = savedProfile.pfpScale; changed = true; }
             if (savedProfile.lang) { window.settings.lang = savedProfile.lang; changed = true; }
             if (savedProfile.theme) { localStorage.setItem('vail_theme', savedProfile.theme); if (typeof window.setTheme === 'function') window.setTheme(savedProfile.theme); }
-            if (savedProfile.systemPrompt != null) { window.settings.systemPrompt = savedProfile.systemPrompt; changed = true; }
+            if (Object.prototype.hasOwnProperty.call(savedProfile, 'systemPrompt')) { window.settings.systemPrompt = savedProfile.systemPrompt || ''; changed = true; }
             if (Array.isArray(savedProfile.memories) && savedProfile.memories.length) { window.settings.memories = savedProfile.memories; changed = true; }
             if (changed) {
                 if (typeof window.saveSettings === 'function') window.saveSettings();
@@ -672,7 +672,7 @@ window.syncProfileToCloud = async () => {
             pfpScale: window.settings.pfpScale || 1.0,
             lang: window.settings.lang || 'en',
             theme: localStorage.getItem('vail_theme') || 'system',
-            systemPrompt: window.settings.systemPrompt || null,
+            systemPrompt: window.settings.systemPrompt || '',
             memories: window.settings.memories || []
         };
         const ok = await window.CloudStorageController.saveProfile(profileData);

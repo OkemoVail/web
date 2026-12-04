@@ -29,8 +29,10 @@ window.CF_BACKEND_URL = 'https://api.okemovail.com';
 window.DEFAULT_BACKEND_URL = window.CF_BACKEND_URL;
 window.CUSTOM_BACKEND_URL = localStorage.getItem('vail_custom_backend_url') || window.DEFAULT_BACKEND_URL;
 
+window.ASSISTANT_NAME = 'Lorne';
 window.MODELS = {
-    SAGA: { id: "saga-0.7b", name: "Saga", icon: UNIQUE_SVG_SAGA }
+    // Public branding is independent of the backend's existing model key and ID.
+    SAGA: { id: "saga-0.7b", name: "Cadence 2.5", icon: UNIQUE_SVG_SAGA }
 };
 
 window.translations = {
@@ -80,7 +82,7 @@ window.translations = {
         ex_summary: "Mars Colony",
         ex_code: "Python Scraper",
         ex_inspiration: "Stoic Wisdom",
-        input_placeholder: "What do you want to know?",
+        input_placeholder: "Ask anything",
         reply_placeholder: "Reply to {{model}}...",
         thinking: "Hmmmm...",
         terminated: "Stopped",
@@ -121,9 +123,9 @@ window.translations = {
         model_stuart: "Stuart",
         model_stuart_1_2b: "Stuart",
         model_local_pretraining: "Local Pretraining",
-        model_saga_0_7b: "Saga",
+        model_saga_0_7b: "Cadence 2.5",
         model_exp_moe: "Okemi model",
-        saga_hallucination_warn: "Saga models are prone to hallucinations.",
+        saga_hallucination_warn: "Lorne can make mistakes. Review important information.",
         live_preview: "Live Preview",
         code_editor: "Code Editor",
         settings_user: "User",
@@ -156,7 +158,7 @@ window.translations = {
         danger_zone: "Danger Zone",
         deep_research_title: "Deep Research",
         deep_research_desc: "Synthesize information from across the web with unparalleled depth and reasoning.",
-        system_prompt_desc: "Pick a preset or write your own. Leave empty for the default Saga persona.",
+        system_prompt_desc: "Pick a preset or write your own. Leave empty to use the backend's default persona.",
         settings_gender: "Gender",
         gender_female: "Female",
         gender_male: "Male",
@@ -178,11 +180,11 @@ window.translations = {
         title_download_code: "Download Code",
         title_close_canvas: "Close Canvas",
         ph_your_name: "Your Name",
-        ph_default_prompt: "Default: You are Saga, a helper. Use $$ for math notation...",
+        ph_default_prompt: "Example: You are Lorne, a helper. Use $$ for math notation...",
         ph_url_default: "https://... (leave empty for default)",
         ph_api_key: "OKMO-...",
         ph_research: "What do you want to research...",
-        ph_saga_helper: "You are Saga, a helpful AI assistant made by OkemoVail...",
+        ph_saga_helper: "You are Lorne, a helpful AI assistant made by OkemoVail...",
 },
     zh: {
         welcome_header: "今天我能幫你什麼？",
@@ -230,7 +232,7 @@ window.translations = {
         ex_summary: "火星殖民地",
         ex_code: "Python 爬蟲",
         ex_inspiration: "斯多葛智慧",
-        input_placeholder: "你想知道什麼？",
+        input_placeholder: "有甚麼想問的？",
         reply_placeholder: "回覆 {{model}}...",
         thinking: "思考中...",
         terminated: "已停止",
@@ -271,9 +273,9 @@ window.translations = {
         model_stuart: "Stuart",
         model_stuart_1_2b: "Stuart 1.2B",
         model_local_pretraining: "本機預先訓練 · 1.2B",
-        model_saga_0_7b: "Saga",
+        model_saga_0_7b: "Cadence 2.5",
         model_exp_moe: "Okemi 模型",
-        saga_hallucination_warn: "Saga 模型容易產生幻覺。",
+        saga_hallucination_warn: "Lorne 可能會出錯。請核實重要資訊。",
         live_preview: "即時預覽",
         code_editor: "程式碼編輯器",
         settings_user: "使用者",
@@ -306,7 +308,7 @@ window.translations = {
         danger_zone: "危險區域",
         deep_research_title: "深入研究",
         deep_research_desc: "以無與倫比的深度與推理能力，綜合網路上的資訊。",
-        system_prompt_desc: "選擇預設值或自行編寫。留空則使用預設的 Saga 角色。",
+        system_prompt_desc: "選擇預設值或自行編寫。留空則使用後端的預設角色。",
         settings_gender: "性別",
         gender_female: "女性",
         gender_male: "男性",
@@ -328,11 +330,11 @@ window.translations = {
         title_download_code: "下載程式碼",
         title_close_canvas: "關閉畫布",
         ph_your_name: "你的名字",
-        ph_default_prompt: "預設：你是 Saga，一個助手。使用 $$ 標示數學符號...",
+        ph_default_prompt: "範例：你是 Lorne，一個助手。使用 $$ 標示數學符號...",
         ph_url_default: "https://... (留空以使用預設值)",
         ph_api_key: "OKMO-...",
         ph_research: "你想研究什麼...",
-        ph_saga_helper: "你是 Saga，由 OkemoVail 製作的實用 AI 助手...",
+        ph_saga_helper: "你是 Lorne，由 OkemoVail 製作的實用 AI 助手...",
 }
 };
 
@@ -347,7 +349,7 @@ window.settings = JSON.parse(localStorage.getItem('vail_settings_v4') || JSON.st
     rep_pen: 1.3,
     max_tokens: 512,
     apiKey: '',
-    accent: '#c96478', userName: '', userPic: '',
+    accent: '#85ced1', userName: '', userPic: '',
     pfpX: 0, pfpY: 0, pfpScale: 1.0, hasCompletedTutorial: false,
     lang: 'en',
     sidebarMode: 'manual',
@@ -392,8 +394,13 @@ window.currentGenerationIsSearch = false;
 window.currentJobId = null;
 
 window.isWebSearch = false;
-window.isThinkingEnabled = false;
-window.thinkingEffort = 'none';
+window.isThinkingEnabled = true;
+window.THINKING_EFFORTS = ['auto', 'off', 'low', 'mid', 'high', 'ultra'];
+window.normalizeThinkingEffort = (effort) => {
+    const value = ({ none: 'off', medium: 'mid' })[effort] || effort;
+    return window.THINKING_EFFORTS.includes(value) ? value : 'auto';
+};
+window.thinkingEffort = 'auto';
 window.isDeepResearch = false;
 
 window.tokenClient = null;

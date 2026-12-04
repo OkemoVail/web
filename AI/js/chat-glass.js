@@ -80,7 +80,7 @@
     const thinkingEffortLabels = Array.from(document.querySelectorAll('.chat-thinking-effort-labels span'));
     const modelPicker = document.getElementById('chat-model-picker');
     const modelChevron = document.getElementById('chat-model-chevron');
-    const thinkingEfforts = ['none', 'low', 'medium', 'high', 'ultra'];
+    const thinkingEfforts = window.THINKING_EFFORTS;
     Object.entries(window.MODELS || {}).forEach(([key, model]) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -109,18 +109,18 @@
             button.setAttribute('aria-checked', String(active));
             button.classList.toggle('is-active', active);
         });
-        const effort = thinkingEfforts.includes(window.thinkingEffort) ? window.thinkingEffort : 'none';
+        const effort = window.normalizeThinkingEffort(window.thinkingEffort);
         const effortIndex = thinkingEfforts.indexOf(effort);
         const effortLabel = effort[0].toUpperCase() + effort.slice(1);
         thinkingEffort.value = String(effortIndex);
         thinkingEffort.setAttribute('aria-valuetext', effortLabel);
-        thinkingEffort.style.setProperty('--thinking-effort-progress', `${effortIndex * 25}%`);
+        thinkingEffort.style.setProperty('--thinking-effort-progress', `${effortIndex * 20}%`);
         thinkingEffortValue.value = effortLabel;
         thinkingEffortValue.textContent = effortLabel;
         thinkingEffortLabels.forEach((label, index) => label.classList.toggle('is-active', index === effortIndex));
     }
     thinkingEffort.addEventListener('input', () => {
-        window.setThinkingEffort?.(thinkingEfforts[Number(thinkingEffort.value)] || 'none');
+        window.setThinkingEffort?.(thinkingEfforts[Number(thinkingEffort.value)] || 'auto');
     });
     window.addEventListener('chat-controls-update', syncHeaderControls);
     syncHeaderControls();
@@ -144,6 +144,7 @@
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') place();
     }, true);
     addEventListener('resize', place);
+    addEventListener('workspace-layout', place);
     window.visualViewport?.addEventListener('resize', place);
     new ResizeObserver(place).observe(title);
     place();
@@ -168,16 +169,16 @@
     const sidebarNavigation = document.getElementById('chat-mobile-navigation');
     const sidebarPanel = document.getElementById('sidebar');
     function syncSidebarControl() {
-        const collapsed = innerWidth < 768
+        const collapsed = innerWidth < 1024
             ? sidebarPanel.classList.contains('-translate-x-full')
             : document.body.classList.contains('sidebar-collapsed');
-        document.body.classList.toggle('sidebar-drawer-open', innerWidth < 768 && !collapsed);
+        document.body.classList.toggle('sidebar-drawer-open', innerWidth < 1024 && !collapsed);
         const button = document.getElementById('menu-toggle-btn');
         button.setAttribute('aria-label', collapsed ? 'Open sidebar' : 'Collapse sidebar');
         button.setAttribute('aria-expanded', String(!collapsed));
         button.setAttribute('aria-controls', 'sidebar-full-content');
         // The desktop rail keeps its toolbar, Settings and profile usable.
-        sidebar.inert = collapsed && innerWidth < 768;
+        sidebar.inert = collapsed && innerWidth < 1024;
     }
     new MutationObserver(syncSidebarControl).observe(sidebarPanel, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(syncSidebarControl).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -518,6 +519,7 @@
         place();
     }
     addEventListener('resize', updateViewport);
+    addEventListener('workspace-layout', updateViewport);
     window.visualViewport?.addEventListener('resize', updateViewport);
     window.visualViewport?.addEventListener('scroll', updateViewport);
     updateViewport();

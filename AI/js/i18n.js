@@ -30,7 +30,7 @@ window.applyTranslations = () => {
     });
     if (window.els.input) {
         const key = (window.chatHistory && window.chatHistory.length > 0) ? 'reply_placeholder' : 'input_placeholder';
-        window.els.input.placeholder = window.getT(key, { model: window.currentModel.name });
+        window.els.input.placeholder = window.getT(key, { model: window.ASSISTANT_NAME });
     }
     document.querySelectorAll('.lang-text').forEach(t => t.innerText = langCode === 'en' ? '中文' : 'EN');
     if (typeof window.updateLangButtons === 'function') window.updateLangButtons(langCode);
@@ -48,17 +48,9 @@ window.setLang = (lang) => {
 };
 
 window.updateLangButtons = (lang) => {
-    const active = ['bg-white', 'dark:bg-zinc-600', 'shadow-sm', 'text-zinc-900', 'dark:text-white'];
-    const inactive = ['text-zinc-500'];
     [['btn-lang-en', 'en'], ['btn-lang-zh', 'zh']].forEach(([id, code]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
-        if (lang === code) {
-            btn.classList.add(...active);
-            btn.classList.remove(...inactive);
-        } else {
-            btn.classList.remove(...active);
-            btn.classList.add(...inactive);
-        }
+        btn.setAttribute('aria-pressed', String(lang === code));
     });
 };

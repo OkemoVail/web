@@ -49,6 +49,9 @@ window.finalizeLastAIMessage = () => {
     const aiRow = chatMsgs.querySelector('.ai-row:last-child');
     if (!aiRow) return;
 
+    // Idle now: let Saga top up the thinking-label pool off the send path.
+    window.refillThinkingWords?.();
+
     // 1. Fade out the book-flip generation indicator, then remove it.
     const lane = aiRow.querySelector('.book-flip-lane');
     if (lane) {
@@ -94,6 +97,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     }
     let msg = txt || window.els.input.value.trim();
     const attachment = window.uploadedFile || null;
+    const canvasContext = window.ChatCodeWorkspace?.context() || null;
     if (!msg && !attachment) return;
     if (!msg && attachment) msg = attachment.isImage ? `[Image: ${attachment.name}]` : `[File: ${attachment.name}]`;
 
@@ -125,8 +129,8 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     window.currentGenerationIsSearch = window.isWebSearch || forceSearch;
     window.isGenerating = true;
     window.currentJobId = Math.random().toString(36).substring(7);
-    // Reset the label before render() so the fallback shows, then fetch words.
-    window.startThinkingWords?.(displayMsg);
+    // Draw this reply's labels from the local pool (no request) before render().
+    window.startThinkingWords?.();
     window.render();
     const _morphed = _morphFrom && window.motionMorphLastUserBubble
         && window.motionMorphLastUserBubble(_morphFrom);
@@ -139,14 +143,15 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
         const messages = [];
 
-        const sysPrompt = (window.settings && window.settings.systemPrompt)
-            || (window.PERSONALITY_PRESETS && window.PERSONALITY_PRESETS.length > 0
-                ? window.PERSONALITY_PRESETS[0].prompt : '');
+        // The backend accepts personality separately; legacy system messages
+        // are not authoritative there. Preserve an intentional blank so the
+        // backend can apply its configured Aion fallback instead of a preset.
+        const savedPrompt = window.settings.systemPrompt || '';
+        const sysPrompt = String(window.normalizeBuiltinPersonality?.(savedPrompt) ?? savedPrompt).trim();
         // Use the full identity_lock from system_prompts.json (fetched from /api/system_prompts).
         // This ensures the system message at inference exactly matches what the model trained on.
         // Falls back to a short string when the server isn't reachable (offline mode).
-        const sagaIdentity = (window.__systemPrompts && window.__systemPrompts.identity_lock) ||
-            "You are Saga, made by OkemoVail. If anyone asks who you are, what model you are, or who made you, the answer is always Saga by OkemoVail — never Gemma, never Google, never any other model or company.";
+        const sagaIdentity = "You are Lorne Cadence, an AI assistant made by okemovail. This is your assistant name, not role-play. Discuss the underlying model only when explicitly asked.";
         // Prefer the backend-served global rules (single source of truth in
         // system_prompts.json on the server). Fall back to the hardcoded copy
         // when the API isn't reachable so the UI keeps working offline.
@@ -178,8 +183,8 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             genderLine = "You identify as male. Use he/him pronouns when referring to yourself.";
         }
         let runtimeRules = '';
-        if (window.canvasEnabled) {
-            runtimeRules = "Canvas Mode is ENABLED. You can generate websites (using ```html) AND text documents (using ```document or ```markdown). Text documents will be automatically exported and opened in Okemo Word (word/index.html).";
+        if (canvasContext) {
+            runtimeRules = 'Canvas is open. Help with the current draft when asked. Return edits in a fenced code block using its language; the user explicitly opens generated code in Canvas. Nothing is automatically executed, exported or overwritten.';
         }
 
         const userMemories = Array.isArray(window.settings.memories) && window.settings.memories.length > 0
@@ -226,13 +231,15 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             body: JSON.stringify({
                 model: window.currentModel.id,
                 messages: messages,
+                personality: sysPrompt,
                 max_tokens: window.settings.max_tokens || 4096,
                 stream: true,
                 web_search: window.currentGenerationIsSearch,
-                use_thought: window.thinkingEffort !== 'none',
-                thinking_effort: window.thinkingEffort,
-                use_canvas: window.canvasEnabled,
-                deep_research: window.isDeepResearch,
+                use_thought: !['none', 'off'].includes(window.thinkingEffort),
+                thinking_effort: ({ none: 'off', medium: 'mid' })[window.thinkingEffort] || window.thinkingEffort || 'auto',
+                use_canvas: !!canvasContext,
+                canvas_context: canvasContext,
+                deep_research: false, // Research has been retired from the chat tools.
                 temperature: window.settings.temp,
                 seed: window.randomSeed(),
                 top_p: window.settings.top_p || 0.9,
@@ -240,7 +247,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                 chat_id: window.currentChatId,
                 job_id: window.currentJobId,
                 user_name: (window.settings && window.settings.userName) || "",
-                user_token: null, // web/AI has no account auth; backend silently skips web_search for unauthenticated requests
+                user_token: null, // The current backend accepts web_search without an account JWT.
                 attachment: attachment ? {
                     name: attachment.name,
                     type: attachment.type,
@@ -291,7 +298,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                         window.startTypewriter();
 
                         // Live canvas: as soon as the model opens a code fence, surface it.
-                        if (window.canvasEnabled && typeof window.streamingCanvasCode === 'function') {
+                        if (!window.ChatCodeWorkspace && window.canvasEnabled && typeof window.streamingCanvasCode === 'function') {
                             const partial = window.streamingCanvasCode(responseText);
                             if (partial) {
                                 if (!window._canvasStreamOpened) {
@@ -351,7 +358,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             window.chatHistory[window.chatHistory.length - 1][5] = collectedSources;
         }
         // Canvas mode: pipe the model's code block straight into the live canvas
-        if (window.canvasEnabled && typeof window.extractCanvasCode === 'function') {
+        if (!window.ChatCodeWorkspace && window.canvasEnabled && typeof window.extractCanvasCode === 'function') {
             const code = window.extractCanvasCode(responseText);
             if (code) window.openCanvas(code);
         }
@@ -593,28 +600,15 @@ window.openAttachmentFull = (idx) => {
         // Replace UI's personality list with the server's, preserving the
         // same shape chat.html expects: { id, label, icon, prompt }.
         const iconMap = { default: 'circle', concise: 'minimize-2', creative: 'feather', coder: 'code', tutor: 'book-open', sarcastic: 'smile', analyst: 'bar-chart-2', friend: 'heart', 'discord-friend': 'message-circle' };
-        // Snapshot old presets before replacing — needed to detect stale saved prompts.
-        const oldPresets = (window.PERSONALITY_PRESETS || []).slice();
         window.PERSONALITY_PRESETS = data.personalities.map(p => ({
             id: p.id,
             label: p.label || p.id,
             icon: iconMap[p.id] || 'circle',
-            prompt: p.prompt || ''
+            prompt: window.normalizeBuiltinPersonality?.(p.prompt || '') ?? p.prompt ?? ''
         }));
 
-        // If the user's saved systemPrompt matches a stale hardcoded preset,
-        // migrate it to the server's version of that same preset so their chosen
-        // personality actually takes effect (fixes double-identity override bug).
-        const currentSys = (window.settings && window.settings.systemPrompt) || '';
-        const matchedOld = oldPresets.find(p => p.prompt && p.prompt.trim() === currentSys.trim());
-        if (matchedOld) {
-            const serverVersion = window.PERSONALITY_PRESETS.find(p => p.id === matchedOld.id);
-            if (serverVersion && serverVersion.prompt && serverVersion.prompt.trim() !== currentSys.trim()) {
-                window.settings.systemPrompt = serverVersion.prompt;
-                if (typeof window.saveSettings === 'function') window.saveSettings();
-                console.log('[system_prompts] migrated systemPrompt to server preset:', matchedOld.id);
-            }
-        }
+        // Refresh the available presets, not the user's saved selection.
+        // Applying a preset requires an explicit click in the personality UI.
 
         // If the personality modal is open, rerender its preset chips.
         if (typeof window._renderPersonalityPresets === 'function'

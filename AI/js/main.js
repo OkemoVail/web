@@ -1,24 +1,13 @@
 // ─── Main Entrance & App Boot ──────────────────────────────
 
 window.initChatUI = () => {
-    // First-boot seed: if no systemPrompt has ever been saved, copy the
-    // Default personality preset in. Without this a fresh browser sends no
-    // system block and the model reverts to its base "I'm Qwen" identity.
-    if (window.settings &&
-        (!window.settings.systemPrompt || !String(window.settings.systemPrompt).trim())) {
-        const presets = window.PERSONALITY_PRESETS || [];
-        const def = presets.find(p => p.id === 'default') || presets[0];
-        if (def && def.prompt) {
-            window.settings.systemPrompt = def.prompt;
-            if (typeof window.saveSettings === 'function') window.saveSettings();
-        }
-    }
+    // Keep a deliberately blank personality blank; the backend owns the fallback.
 
-    // Ensure all chatting toggles are off on first load
+    // Fresh chats use Auto reasoning; other tools stay off.
     window.isWebSearch = false;
     window.isDeepResearch = false;
-    window.isThinkingEnabled = false;
-    window.thinkingEffort = 'none';
+    window.isThinkingEnabled = true;
+    window.thinkingEffort = 'auto';
     window.canvasEnabled = false;
 
     // 1. Generate random greeting
@@ -30,7 +19,7 @@ window.initChatUI = () => {
     const day = now.getDay();
 
     let options = isGuest ? ['Hi Guest.'] : [
-        'Back at it!', 'Cookie and Oaky time?', 'Greetings, whoever you are',
+        'Back at it!', 'Lemonade and Lorne time?', 'Greetings, whoever you are',
         'Hey there', 'Hi, how are you?', 'How was your day?', 'How’s it going?',
         `Let’s chat, ${name}`, 'Welcome', 'What’s new?', 'What’s on your mind?'
     ];
@@ -176,9 +165,10 @@ window.initChatUI = () => {
         // One rendered line is the canonical compact state. Measuring its real
         // line box also absorbs inherited padding/min-height, instead of
         // mistaking that chrome for a second line.
-        const multiline = !empty && measuredHeight > oneLineHeight + 1;
+        const toolSelected = !!(window.isWebSearch || window.uploadedFile || window.ChatCodeWorkspace?.context());
+        const multiline = toolSelected || (!empty && measuredHeight > oneLineHeight + 1);
         const fieldHeight = multiline
-            ? Math.min(Math.max(oneLineHeight, measuredHeight), 200)
+            ? Math.min(Math.max(toolSelected && !window.uploadedFile ? 88 : oneLineHeight, measuredHeight), 200)
             : oneLineHeight;
         const targetInnerHeight = multiline ? fieldHeight + controlReserve : compactInnerHeight;
         const currentInnerHeight = inner.getBoundingClientRect().height || compactInnerHeight;
@@ -295,7 +285,6 @@ window.initChatUI = () => {
     window.selectModel('SAGA');
     window.render();
     window.updateUI();
-    window.checkChangelog();
 };
 
 // --- INITIALIZATION ---
@@ -332,7 +321,7 @@ window.initChatUI = () => {
                 if (savedProfile.pfpScale != null) { window.settings.pfpScale = savedProfile.pfpScale; changed = true; }
                 if (savedProfile.lang) { window.settings.lang = savedProfile.lang; changed = true; }
                 if (savedProfile.theme) localStorage.setItem('vail_theme', savedProfile.theme);
-                if (savedProfile.systemPrompt != null) { window.settings.systemPrompt = savedProfile.systemPrompt; changed = true; }
+                if (Object.prototype.hasOwnProperty.call(savedProfile, 'systemPrompt')) { window.settings.systemPrompt = savedProfile.systemPrompt || ''; changed = true; }
                 if (Array.isArray(savedProfile.memories) && savedProfile.memories.length) { window.settings.memories = savedProfile.memories; changed = true; }
                 if (changed && typeof window.saveSettings === 'function') window.saveSettings();
             }

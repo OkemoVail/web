@@ -3,6 +3,8 @@ window.uploadedFile = null; // { name, type, size, isImage, dataUrl, textContent
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const TEXT_LIKE = /^(text\/|application\/(json|xml|javascript|x-yaml|x-toml))/;
+let uploadRevision = 0;
+const escapeUpload = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function _readAsDataURL(file) {
     return new Promise((res, rej) => {
@@ -23,15 +25,23 @@ function _readAsText(file) {
 
 async function processFile(file) {
     if (!file) return;
+    const revision = ++uploadRevision;
     if (file.size > MAX_BYTES) {
         alert('File too large (max 10 MB)');
         return;
     }
     const isImage = file.type.startsWith('image/');
     const isText = TEXT_LIKE.test(file.type) || /\.(md|txt|log|csv|py|js|ts|html|css|json|yaml|yml)$/i.test(file.name);
+    if (!isImage && !isText && !/\.(pdf|docx)$/i.test(file.name)) {
+        window.showToast?.('Choose a text/code file, PDF, DOCX or image.');
+        return;
+    }
 
-    const dataUrl = await _readAsDataURL(file);
+    let dataUrl;
+    try { dataUrl = await _readAsDataURL(file); }
+    catch { window.showToast?.('Could not read that file. Please try again.'); return; }
     const textContent = isText ? await _readAsText(file).catch(() => null) : null;
+    if (revision !== uploadRevision) return;
 
     window.uploadedFile = {
         name: file.name,
@@ -42,6 +52,8 @@ async function processFile(file) {
         textContent,
     };
     renderUploadPreview();
+    window.updateUI?.();
+    if (isImage) window.showToast?.('Image attached. This model can read extracted text only; visual analysis is unavailable.');
 }
 
 function renderUploadPreview() {
@@ -58,7 +70,7 @@ function renderUploadPreview() {
     if (f.isImage) {
         chip.innerHTML = `
             <img src="${f.dataUrl}" class="w-10 h-10 object-cover rounded-md flex-shrink-0" alt="">
-            <span class="max-w-[160px] truncate">${f.name}</span>
+            <span class="max-w-[160px] truncate">${escapeUpload(f.name)}</span>
             <button onclick="window.clearUploadedFile()" class="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-zinc-300 dark:bg-zinc-700 hover:bg-red-500 hover:text-white transition-colors text-zinc-700 dark:text-zinc-200 cursor-pointer flex-shrink-0" aria-label="Remove">
                 <i data-feather="x" class="w-3 h-3 pointer-events-none"></i>
             </button>`;
@@ -68,7 +80,7 @@ function renderUploadPreview() {
                 <i data-feather="file-text" class="w-5 h-5"></i>
             </span>
             <span class="flex flex-col leading-tight min-w-0">
-                <span class="max-w-[180px] truncate">${f.name}</span>
+                <span class="max-w-[180px] truncate">${escapeUpload(f.name)}</span>
                 <span class="text-[10px] text-zinc-500 dark:text-zinc-400">${(f.size/1024).toFixed(1)} KB</span>
             </span>
             <button onclick="window.clearUploadedFile()" class="ml-1 w-5 h-5 flex items-center justify-center rounded-full bg-zinc-300 dark:bg-zinc-700 hover:bg-red-500 hover:text-white transition-colors text-zinc-700 dark:text-zinc-200 cursor-pointer flex-shrink-0" aria-label="Remove">
@@ -88,8 +100,10 @@ function handleFileUpload(event) {
 }
 
 function clearUploadedFile() {
+    ++uploadRevision;
     window.uploadedFile = null;
     renderUploadPreview();
+    window.updateUI?.();
 }
 
 // Drag/drop overlay on the input box

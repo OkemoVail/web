@@ -44,11 +44,11 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
         if (!thoughtContainer) {
             const thoughtHtml = `
                 <div class="thought-container">
-                    <div class="thought-header" onclick="window.toggleThought(this)">
-                        <span>${window.currentGenerationIsSearch ? "Surfing the web..." : "Thinking Process"}</span>
-                        <i data-feather="chevron-down" class="w-3 h-3 transition-transform duration-200 chevron-icon" style="transform: rotate(180deg)"></i>
-                    </div>
-                    <div class="thought-content expanded">
+                    <button type="button" class="thought-header" aria-expanded="false" onclick="window.toggleThought(this)">
+                        <span>THINKING</span>
+                        <i data-feather="chevron-down" class="w-3 h-3 chevron-icon"></i>
+                    </button>
+                    <div class="thought-content" inert>
                         <div class="thought-body whitespace-pre-wrap"></div>
                     </div>
                 </div>`;
@@ -58,6 +58,7 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
         }
         const body = thoughtContainer.querySelector('.thought-body');
         if (body) body.innerText = thought;
+        window.syncThoughtStatus(thoughtContainer, !isFinal && window.isInsideThought(text), thought);
     }
 
     let mainContentDiv = lastProse.querySelector('.main-response-content');
@@ -67,6 +68,8 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
         lastProse.appendChild(mainContentDiv);
     }
     const visibleContent = content
+        .replace(/<\/(?:think|thought)>/gi, '')
+        .replace(/<(?:\/?(?:t(?:h(?:i(?:n(?:k)?)?)?)?|thought))?$/i, '')
         .replace(/<remember>[\s\S]*?<\/remember>/gi, '')
         .replace(/<remember>[^]*$/i, '')
         .trim();

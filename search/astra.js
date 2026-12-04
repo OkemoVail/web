@@ -3,6 +3,9 @@
   'use strict';
 
   if (navigator.webdriver) document.documentElement.classList.add('webdriver');
+  document.getElementById('hero-account-row').appendChild(
+    document.getElementById('astra-account-template').content.cloneNode(true)
+  );
 
   // ── Copy: playful, never corporate. Edit here, changes everywhere. ──
   const COPY = {
@@ -62,21 +65,16 @@
       'asking the moon…',
       'warming up the stardust…',
     ],
-    aiHeaders: [
-      '✦ Astra Answer',
-      '✦ asked the universe, it answered',
-      '✦ the oracle has opinions',
-      '✦ straight from the cosmos',
-    ],
-    emptyResults: 'nothing in this corner of the universe ✦',
+    aiHeaders: ['Astra Answer'],
+    emptyResults: 'No results for this search.',
     offline: 'lost contact with the cosmos — check your connection',
-    rateLimited: 'slow down, stargazer — the cosmos is rate-limiting us',
+    rateLimited: 'The search provider is temporarily busy. Please try again shortly.',
     aiDown: 'the cosmos is quiet right now — try again',
-    metaLine: (n, secs) => 'found ' + n + ' little stars in ' + secs + 's — you’re welcome',
-    metaLineImages: (n, secs) => 'found ' + n + ' little pictures in ' + secs + 's — you’re welcome',
-    endOfResults: "✦ that's everything in this corner of the universe",
+    metaLine: (n, secs) => n + ' web results · ' + secs + 's',
+    metaLineImages: (n, secs) => n + ' images · ' + secs + 's',
+    endOfResults: 'You’ve reached the end of these results.',
     loadMoreError: 'the telescope jammed — retry?',
-    aiSystem: "You are Astra, Saga's search-oracle alter ego built by Okemo. Answer first, then stop — dry humor welcome, never rude, never corporate. Ground answers in the provided sources and cite inline as [1], [2]… matching the numbered results. If no sources are provided, answer from your own knowledge. Keep it tight: a few sentences, not an essay.",
+    aiSystem: "You are Astra, the search assistant built by okemovail, powered by Lorne Cadence. Answer first, then stop — dry humor welcome, never rude, never corporate. Ground answers in the provided sources and cite inline as [1], [2]… matching the numbered results. If no sources are provided, clearly distinguish your own knowledge from verified search evidence. Keep it tight: a few sentences, not an essay.",
     waitingLineSystem: "You are Astra's loading screen. Write ONE witty 3–8 word loading line about the user's topic. Dry humor, no emoji, no quotes, no trailing period.",
   };
 
@@ -94,7 +92,7 @@
   const TOUR_STEPS = [
     { targetId: 'results-bar', title: 'A real query, picked at random', copy: 'Astra starts with a live search so the tour teaches with the actual cosmos, not a diagram.' },
     { targetId: 'ai-panel', title: 'Answer first. Perspectives when needed.', copy: 'The AI answer stays grounded in the links beside it. Perspectives shows where search engines agree, disagree, or wander off alone.' },
-    { targetId: 'result-1', title: 'Try a site brief', copy: 'Click or tap this result to open Astra’s inline summary. Its title still opens the original website directly.', requiresPreview: true },
+    { targetId: 'r-tabs', title: 'Explore the sources', copy: 'Open a result title to visit its website in a new tab. Switch to Images for pictures. Always check the original sources for important details.' },
   ];
 
   function hasTourSeen() {
@@ -138,28 +136,6 @@
       button.tabIndex = selected ? 0 : -1;
     });
     try { localStorage.setItem('astra_perspectives_mode', mode); } catch (_) {}
-  }
-
-  // ── twinkling stars (Perplexity-style sparse dots) ──
-  const STAR_COLORS = ['#ffffff'];
-  function makeStars() {
-    const host = $('stars');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (let i = 0; i < 14; i++) {
-      const s = document.createElement('span');
-      s.className = 'star';
-      const size = 2 + Math.round(Math.random()); // 2–3px
-      s.style.width = s.style.height = size + 'px';
-      s.style.left = (6 + Math.random() * 88) + '%';
-      s.style.top = (8 + Math.random() * 80) + '%';
-      s.style.background = STAR_COLORS[i % STAR_COLORS.length];
-      if (reduced) {
-        s.style.opacity = '.3';
-      } else {
-        s.style.animation = `twinkle ${(2.6 + Math.random() * 2.4).toFixed(1)}s ease-in-out ${(Math.random() * 3).toFixed(1)}s infinite`;
-      }
-      host.appendChild(s);
-    }
   }
 
   // ── rotating placeholder ghosts (both bars, in sync) ──
@@ -237,9 +213,6 @@
   let scrollObserver = null;
   let fullscreenTitle = '';
   const modalStack = [];
-  let summaryAbort = null;
-  let expandedSummary = null;
-  let summaryToken = 0;
   let tourIndex = -1;
   let tourResizeTimer = null;
   let tourReplayAvailable = hasTourSeen();
@@ -310,19 +283,21 @@
     u.searchParams.delete('ai');   // legacy param — the AI answer is always on now
     u.hash = '';
     if (u.href !== location.href) history.pushState({}, '', u);
+    updateSignInHref();
     renderRoute();
   }
 
   function showHero() {
     closeImagePreview();
-    collapseWebsiteSummary();
     exitAiFullscreen();
     if (aiAbort) aiAbort.abort();
     cancelPerspectives();
     searchToken++;
     $('results').hidden = true;
     $('hero').hidden = false;
-    document.title = 'Okemo Astra ✦';
+    $('hero-account-row').hidden = false;
+    $('hero-account-row').appendChild(document.querySelector('.astra-nav'));
+    document.title = 'Astra — Web search';
     updateTourReplay();
   }
 
@@ -339,8 +314,10 @@
   }
 
   function showResults(q, tab) {
+    $('hero-account-row').hidden = true;
     $('hero').hidden = true;
     $('results').hidden = false;
+    document.querySelector('.r-top').appendChild(document.querySelector('.astra-nav'));
     $('results-input').value = q;
     if (wantResultsFocus) { wantResultsFocus = false; $('results-input').focus({ preventScroll: true }); }
     document.title = q + ' — Okemo Astra';
@@ -355,7 +332,6 @@
     } else {
       cancelPerspectives();
       $('ai-panel').hidden = true;               // AI panel lives on All; the thread survives
-      collapseWebsiteSummary();                  // Images tab has no result rows
       if (q !== lastImgQuery) { lastImgQuery = q; runImages(q); }
     }
     updateTourReplay();
@@ -399,17 +375,104 @@
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  // ── system theme tracking (no on-page toggle: follow the device live) ──
+  // Follow the device unless a saved preference or explicit selection wins.
+  let themePreference;
+  try { themePreference = localStorage.getItem('vail_theme'); } catch (_) {}
+  const themeButton = $('astra-theme');
+  function paintThemeButton() {
+    themeButton.setAttribute('aria-label', document.documentElement.classList.contains('dark') ? 'Switch to light mode' : 'Switch to dark mode');
+    themeButton.title = themeButton.getAttribute('aria-label');
+  }
+  themeButton.hidden = false;
+  paintThemeButton();
+  themeButton.addEventListener('click', () => {
+    const dark = !document.documentElement.classList.contains('dark');
+    themePreference = dark ? 'dark' : 'light';
+    try { localStorage.setItem('vail_theme', themePreference); } catch (_) {}
+    document.documentElement.classList.toggle('dark', dark);
+    paintThemeButton();
+  });
   const themeMq = window.matchMedia('(prefers-color-scheme: dark)');
   themeMq.addEventListener('change', () => {
-    let stored = null;
-    try { stored = localStorage.getItem('vail_theme'); } catch (_) {}
-    const dark = stored === 'dark' || (stored !== 'light' && themeMq.matches);
+    const dark = themePreference === 'dark' || (themePreference !== 'light' && themeMq.matches);
     document.documentElement.classList.toggle('dark', dark);
+    paintThemeButton();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'vail_theme' && event.key !== null) return;
+    themePreference = event.newValue;
+    document.documentElement.classList.toggle('dark', themePreference === 'dark' || (themePreference !== 'light' && themeMq.matches));
+    paintThemeButton();
   });
 
+  // Circular account control stays beside the theme toggle in every state.
+  const signInLink = $('astra-signin');
+  function updateSignInHref() {
+    if (!signInLink) return;
+    const next = location.pathname + location.search;
+    signInLink.href = 'login.html?next=' + encodeURIComponent(next);
+  }
+  function paintSignedOutControl() {
+    if (!signInLink) return;
+    signInLink.classList.remove('is-signed-in');
+    signInLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';
+    signInLink.setAttribute('aria-label', 'Sign in to Okemo account');
+    signInLink.title = 'Sign in';
+    updateSignInHref();
+  }
+  let accountSyncVersion = 0;
+  async function syncAccountControl() {
+    const version = ++accountSyncVersion;
+    if (!signInLink) return;
+    updateSignInHref();
+    let token = '';
+    try { token = localStorage.getItem('vail_auth_token') || ''; } catch (_) {}
+    if (!token) { paintSignedOutControl(); return; }
+    try {
+      const res = await fetch(backendBase() + '/api/accounts/me', {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (version !== accountSyncVersion) return;
+      if (!res.ok) { paintSignedOutControl(); return; }
+      const data = await res.json();
+      // Edited Lorne photos live in the reserved cloud profile, not /me.
+      const profile = await window.CloudStorageController.loadProfile().catch(() => null);
+      if (version !== accountSyncVersion || localStorage.getItem('vail_auth_token') !== token) return;
+      if (profile && Object.prototype.hasOwnProperty.call(profile, 'userPic')) data.profile_pic = profile.userPic;
+      if (profile && profile.userName) data.username = profile.userName;
+      const label = (data && (data.username || data.email)) || 'Account';
+      signInLink.classList.add('is-signed-in');
+      signInLink.innerHTML = '';
+      if (data && data.profile_pic && /^https?:|^data:image\//i.test(data.profile_pic)) {
+        const img = document.createElement('img');
+        img.src = data.profile_pic;
+        img.alt = '';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => {
+          const fallback = document.createElement('span');
+          fallback.textContent = (label.trim()[0] || 'O').toUpperCase();
+          img.replaceWith(fallback);
+        }, { once: true });
+        signInLink.appendChild(img);
+      } else {
+        const span = document.createElement('span');
+        span.textContent = (label.trim()[0] || 'O').toUpperCase();
+        signInLink.appendChild(span);
+      }
+      signInLink.setAttribute('aria-label', 'Okemo account: ' + label);
+      signInLink.title = label;
+    } catch (_) {
+      if (version === accountSyncVersion) paintSignedOutControl();
+    }
+  }
+  window.addEventListener('storage', (event) => {
+    if (['vail_auth_token', 'vail_user_pic', 'vail_settings_v4', null].includes(event.key)) syncAccountControl();
+  });
+  window.addEventListener('focus', syncAccountControl);
+  window.addEventListener('pageshow', event => { if (event.persisted) syncAccountControl(); });
+
   // ── boot ──
-  makeStars();
+  syncAccountControl();
   rotatePlaceholders();
   wireBar('hero-input', 'hero-search', 'hero-suggest');
   wireBar('results-input', 'results-search', 'results-suggest');
@@ -562,7 +625,6 @@
     clearTimeout(tourResizeTimer);
     tourResizeTimer = setTimeout(() => { if (tourIndex >= 0) positionTour(); }, 80);
   });
-  $('tour-target-action').addEventListener('click', activateTourTarget);
   renderRoute();
 
   // citation jump links: smooth-scroll inline (new tab in fullscreen), no history entry
@@ -799,7 +861,7 @@
     panel.hidden = false;
     panel.classList.remove('done');
     panel.setAttribute('aria-busy', 'true');
-    $('ai-head-label').textContent = '✦ Perspectives';
+    $('ai-head-label').textContent = 'Perspectives';
     $('ai-provenance').hidden = true;
     $('ai-sources').hidden = true;
     hideThinking();
@@ -882,69 +944,6 @@
     list.appendChild(div);
   }
 
-  async function loadWebsiteSummary(li, r) {
-    if (summaryAbort) summaryAbort.abort();
-    summaryAbort = new AbortController();
-    const token = ++summaryToken;
-    const summaryStatus = li.querySelector('.result-summary-status');
-    const summaryBody = li.querySelector('.result-summary-body');
-    const summaryRetry = li.querySelector('.result-summary-retry');
-    summaryStatus.textContent = 'reading the fine print…';
-    summaryStatus.hidden = false;
-    summaryBody.hidden = true;
-    summaryRetry.hidden = true;
-    try {
-      const res = await fetch(backendBase() + '/api/summary?url=' + encodeURIComponent(r.url), {
-        signal: summaryAbort.signal,
-        headers: { 'ngrok-skip-browser-warning': 'true', 'bypass-tunnel-reminder': 'true' },
-      });
-      if (!res.ok) throw new Error('summary ' + res.status);
-      const data = await res.json();
-      if (token !== summaryToken || expandedSummary !== li) return;
-      summaryBody.textContent = data.summary || r.description || 'No useful summary escaped this page.';
-      summaryBody.hidden = false;
-    } catch (e) {
-      if (e.name !== 'AbortError' && token === summaryToken && expandedSummary === li) {
-        summaryStatus.textContent = 'the page kept its secrets.';
-        summaryRetry.hidden = false;
-      }
-    } finally {
-      if (token === summaryToken && expandedSummary === li && !summaryAbort.signal.aborted && !summaryBody.hidden) summaryStatus.hidden = true;
-    }
-  }
-
-  function toggleWebsiteSummary(li, r) {
-    if (expandedSummary === li) { collapseWebsiteSummary(); return; }
-    collapseWebsiteSummary();
-    expandedSummary = li;
-    li.classList.add('summary-open');
-    li.querySelector('.summary-hit').setAttribute('aria-expanded', 'true');
-    li.querySelector('.result-summary').inert = false;
-    loadWebsiteSummary(li, r);
-    if (tourIndex === TOUR_STEPS.length - 1 && li.id === 'result-1') {
-      li.classList.remove('tour-summary-demo');
-      void li.offsetWidth;
-      li.classList.add('tour-summary-demo');
-      li.addEventListener('animationend', () => li.classList.remove('tour-summary-demo'), { once: true });
-      $('tour-next').disabled = false;
-      $('tour-title').textContent = 'Site brief unlocked';
-      $('tour-copy').textContent = 'That is the live preview. Open another row to switch, or tap this one again to close it.';
-      $('tour-next').focus({ preventScroll: true });
-    }
-  }
-
-  function collapseWebsiteSummary() {
-    summaryToken++;
-    if (summaryAbort) summaryAbort.abort();
-    summaryAbort = null;
-    if (!expandedSummary) return false;
-    expandedSummary.classList.remove('summary-open');
-    expandedSummary.querySelector('.summary-hit').setAttribute('aria-expanded', 'false');
-    expandedSummary.querySelector('.result-summary').inert = true;
-    expandedSummary = null;
-    return true;
-  }
-
   function startTour() {
     hideTourPrompt();
     finishTour(false);
@@ -972,19 +971,13 @@
     $('tour-step').textContent = (index + 1) + ' of ' + TOUR_STEPS.length;
     $('tour-title').textContent = step.title;
     $('tour-copy').textContent = step.copy;
-    // Preserve the plugin's live content node while replacing the native label.
-    ($('tour-next').querySelector(':scope > .lgp-content') || $('tour-next')).textContent = index === TOUR_STEPS.length - 1 ? 'Finish' : 'Next';
-    $('tour-next').disabled = !!step.requiresPreview;
-    const spotlight = $('tour-spotlight');
-    const targetAction = $('tour-target-action');
-    targetAction.hidden = !step.requiresPreview;
-    targetAction.disabled = !step.requiresPreview;
+    $('tour-next').textContent = index === TOUR_STEPS.length - 1 ? 'Finish' : 'Next';
+    $('tour-next').disabled = false;
     const guide = $('tour-guide');
     if (guide.hidden) {
       guide.hidden = false;
-      openModalLayer(guide, step.requiresPreview ? targetAction : $('tour-next'), $('results-input'));
+      openModalLayer(guide, $('tour-next'), $('results-input'));
     }
-    if (step.requiresPreview) requestAnimationFrame(() => targetAction.focus({ preventScroll: true }));
     const mobile = window.matchMedia('(max-width: 768px)').matches;
     if (mobile) target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     requestAnimationFrame(positionTour);
@@ -996,17 +989,12 @@
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const spotlight = $('tour-spotlight');
-    const targetAction = $('tour-target-action');
     const card = $('tour-guide').querySelector('.tour-card');
     const pad = 7;
     spotlight.style.left = Math.max(4, rect.left - pad) + 'px';
     spotlight.style.top = Math.max(4, rect.top - pad) + 'px';
     spotlight.style.width = Math.min(innerWidth - 8, rect.width + pad * 2) + 'px';
     spotlight.style.height = Math.min(innerHeight - 8, rect.height + pad * 2) + 'px';
-    targetAction.style.left = spotlight.style.left;
-    targetAction.style.top = spotlight.style.top;
-    targetAction.style.width = spotlight.style.width;
-    targetAction.style.height = spotlight.style.height;
     const mobile = window.matchMedia('(max-width: 768px)').matches;
     if (mobile) {
       card.style.left = card.style.top = '';
@@ -1016,13 +1004,6 @@
     const right = rect.right + 24;
     card.style.left = (right + cardWidth < innerWidth ? right : Math.max(18, rect.left - cardWidth - 24)) + 'px';
     card.style.top = Math.max(18, Math.min(innerHeight - card.offsetHeight - 18, rect.top)) + 'px';
-  }
-
-  function activateTourTarget() {
-    if (tourIndex !== TOUR_STEPS.length - 1) return;
-    const target = $('result-1');
-    const trigger = target && target.querySelector('.summary-hit');
-    if (trigger) trigger.click();
   }
 
   function updateTourReplay() {
@@ -1045,16 +1026,11 @@
   function renderResults(results, start, append) {
     const list = $('result-list');
     const sentinel = append ? $('result-sentinel') : null;
-    if (!append) { collapseWebsiteSummary(); list.innerHTML = ''; }
+    if (!append) list.innerHTML = '';
     results.forEach((r, i) => {
       const li = document.createElement('li');
       li.className = 'result';
       li.id = 'result-' + (start + i + 1);
-      const summaryButton = document.createElement('button');
-      summaryButton.type = 'button';
-      summaryButton.className = 'summary-hit';
-      summaryButton.setAttribute('aria-label', 'Summarize ' + (r.title || r.url));
-      summaryButton.setAttribute('aria-expanded', 'false');
       // entrance stagger, capped at 8 rows so long/infinite pages don't trail
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.webdriver) {
         li.classList.add('r-enter');
@@ -1100,56 +1076,6 @@
       const snip = document.createElement('p');
       snip.className = 'r-snippet';
       snip.textContent = r.description || '';
-      const summary = document.createElement('div');
-      summary.className = 'result-summary';
-      summary.id = li.id + '-summary';
-      summary.inert = true;
-      summary.setAttribute('role', 'region');
-      summary.setAttribute('aria-label', 'Astra site brief');
-      const summaryInner = document.createElement('div');
-      summaryInner.className = 'result-summary-inner';
-      const summaryKicker = document.createElement('div');
-      summaryKicker.className = 'result-summary-kicker';
-      summaryKicker.textContent = '✦ Astra site brief';
-      const summaryBeta = document.createElement('span');
-      summaryBeta.className = 'result-summary-beta';
-      summaryBeta.textContent = 'BETA';
-      summaryKicker.appendChild(summaryBeta);
-      const summaryCaveat = document.createElement('p');
-      summaryCaveat.className = 'result-summary-caveat';
-      summaryCaveat.textContent = 'Some websites block reading or return incomplete summaries.';
-      const summaryStatus = document.createElement('p');
-      summaryStatus.className = 'result-summary-status';
-      summaryStatus.setAttribute('role', 'status');
-      summaryStatus.setAttribute('aria-live', 'polite');
-      const summaryBody = document.createElement('p');
-      summaryBody.className = 'result-summary-body';
-      summaryBody.hidden = true;
-      const summaryActions = document.createElement('div');
-      summaryActions.className = 'result-summary-actions';
-      const summaryRetry = document.createElement('button');
-      summaryRetry.type = 'button';
-      summaryRetry.className = 'skuo skuo-neutral result-summary-retry';
-      const summaryRetryIcon = document.createElement('i');
-      summaryRetryIcon.className = 'fa-solid fa-rotate-right';
-      summaryRetryIcon.setAttribute('aria-hidden', 'true');
-      summaryRetry.append(summaryRetryIcon, document.createTextNode('try again'));
-      summaryRetry.hidden = true;
-      summaryRetry.addEventListener('click', (e) => { e.stopPropagation(); loadWebsiteSummary(li, r); });
-      const summaryVisit = document.createElement('a');
-      summaryVisit.className = 'skuo skuo-accent result-summary-visit';
-      summaryVisit.href = r.url;
-      summaryVisit.target = '_blank';
-      summaryVisit.rel = 'noopener';
-      const summaryVisitIcon = document.createElement('i');
-      summaryVisitIcon.className = 'fa-solid fa-arrow-up-right-from-square';
-      summaryVisitIcon.setAttribute('aria-hidden', 'true');
-      summaryVisit.append(document.createTextNode('Visit website'), summaryVisitIcon);
-      summaryActions.append(summaryRetry, summaryVisit);
-      summaryInner.append(summaryKicker, summaryCaveat, summaryStatus, summaryBody, summaryActions);
-      summary.appendChild(summaryInner);
-      summaryButton.setAttribute('aria-controls', summary.id);
-      summaryButton.addEventListener('click', () => toggleWebsiteSummary(li, r));
       let sourceTags = null;
       if (Array.isArray(r.sources) && r.sources.length) {
         const sourceLabels = { duckduckgo: 'DDG', ddg: 'DDG', bing: 'Bing', mojeek: 'Mojeek' };
@@ -1165,9 +1091,9 @@
         });
       }
 
-      wrap.append(head, a, snip, summary);
+      wrap.append(head, a, snip);
       if (sourceTags) wrap.appendChild(sourceTags);
-      li.append(summaryButton, img, wrap);
+      li.append(img, wrap);
       if (sentinel) list.insertBefore(li, sentinel); else list.appendChild(li);
     });
   }
@@ -1214,7 +1140,7 @@
     button.id = 'result-load-more';
     button.className = 'skuo skuo-neutral';
     button.type = 'button';
-    button.textContent = '✦ Load more stars';
+    button.textContent = 'Load more results';
     button.addEventListener('click', () => loadMore(readRoute().q));
     s.appendChild(button);
     return s;
@@ -1222,10 +1148,8 @@
 
   function watchSentinel(q) {
     if (scrollObserver) scrollObserver.disconnect();
-    scrollObserver = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) loadMore(q);
-    }, { rootMargin: '400px' });
-    scrollObserver.observe(ensureSentinel());
+    // Do not prefetch pages on scroll: each page costs an upstream search.
+    ensureSentinel();
   }
 
   function finishResults() {
@@ -1276,7 +1200,7 @@
       if (current) {
         current.disabled = false;
         current.removeAttribute('aria-busy');
-        if (!failed) current.textContent = '✦ Load more stars';
+        if (!failed) current.textContent = 'Load more results';
       }
     }
   }
@@ -1369,7 +1293,7 @@
       if (token !== searchToken) return;
       $('r-meta').textContent = '';
       const retry = () => { lastImgQuery = ''; runImages(q); };
-      if (e.status === 429) imageGridStatus('🌙', COPY.rateLimited, retry);
+      if (e.status === 429 || e.status === 503) imageGridStatus('🌙', COPY.rateLimited, retry);
       else imageGridStatus('📡', COPY.offline, retry);
       return;
     }
@@ -1407,10 +1331,12 @@
 
   async function runSearch(q) {
     exitAiFullscreen();                         // a new search always lands inline
-    collapseWebsiteSummary();
     if (aiAbort) aiAbort.abort();
     cancelPerspectives();
     aiPanelCache.clear();
+    lastResults = [];
+    lastStandardResults = [];
+    lastStandardQuery = '';
     const token = ++searchToken;
     const panel = $('ai-panel');
     const aiOn = getAiMode();
@@ -1438,7 +1364,7 @@
       panel.hidden = true;                 // no grounding → no AI call (back off)
       $('r-meta').textContent = '';
       const retry = () => runSearch(q);
-      if (e.status === 429) statusCard('🌙', COPY.rateLimited, retry);
+      if (e.status === 429 || e.status === 503) statusCard('🌙', COPY.rateLimited, retry);
       else statusCard('📡', COPY.offline, retry);
       $('result-list').setAttribute('aria-busy', 'false');
       return;
@@ -1551,7 +1477,9 @@
     const on = typeof force === 'boolean' ? force : !panel.classList.contains('ai-fullscreen');
     if (on) fullscreenTitle = document.title;
     panel.classList.toggle('ai-fullscreen', on);
-    ($('ai-expand').querySelector(':scope > .lgp-content') || $('ai-expand')).textContent = on ? '✕' : '⤢';
+    $('ai-expand').innerHTML = on
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>';
     $('ai-expand').setAttribute('aria-label', on ? 'exit fullscreen' : 'fullscreen');
     $('ai-expand').title = on ? 'exit fullscreen' : 'fullscreen';
     $('ai-expand').setAttribute('aria-expanded', on ? 'true' : 'false');

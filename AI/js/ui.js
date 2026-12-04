@@ -11,12 +11,13 @@ window.updateUI = () => {
     const VOICE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>';
 
     const voiceReady = !window.isGenerating
+        && !window.uploadedFile
         && !(input && input.value.trim().length > 0)
         && !!(window.VoiceMode && window.VoiceMode.isSupported && window.VoiceMode.isSupported());
 
     if (sendBtn) {
         const hasText = input && input.value.trim().length > 0;
-        const shouldEnable = window.isGenerating || hasText || voiceReady;
+        const shouldEnable = window.isGenerating || hasText || !!window.uploadedFile || voiceReady;
         const composer = document.querySelector('.input-box-wrap');
         if (composer) {
             composer.dataset.generating = String(!!window.isGenerating);
@@ -25,7 +26,7 @@ window.updateUI = () => {
         }
 
         const isDarkSend = document.documentElement.classList.contains('dark');
-        const sendActive = window.isGenerating || hasText;
+        const sendActive = window.isGenerating || hasText || !!window.uploadedFile;
         sendBtn.setAttribute('aria-label', window.isGenerating ? 'Stop response' : voiceReady ? 'Start voice conversation' : 'Send message');
         sendBtn.style.setProperty('--liquid-design-tint', sendActive ? 'color-mix(in srgb, var(--accent-color) 65%, transparent)' : 'transparent');
         sendBtn.style.color = sendActive ? 'var(--accent-contrast)' : (isDarkSend ? '#e9e9ec' : '#52525b');
@@ -42,7 +43,7 @@ window.updateUI = () => {
             sendBtn.classList.remove('opacity-100', 'cursor-pointer', 'hover:opacity-90');
         }
 
-        if (window.isGenerating || hasText) {
+        if (window.isGenerating || hasText || window.uploadedFile) {
             sendBtn.onclick = () => window.handleAction();
         } else if (voiceReady) {
             sendBtn.onclick = () => window.VoiceMode.start();
@@ -72,11 +73,11 @@ window.updateUI = () => {
     if (window.chatHistory.length === 0) {
         document.body.classList.add("chat-empty");
         if (window.els.welcome) window.els.welcome.style.display = 'flex';
-        if (window.els.input) window.els.input.placeholder = window.getT('input_placeholder', { model: window.currentModel.name });
+        if (window.els.input) window.els.input.placeholder = window.getT('input_placeholder', { model: window.ASSISTANT_NAME });
     } else {
         document.body.classList.remove("chat-empty");
         if (window.els.welcome) window.els.welcome.style.display = 'none';
-        if (window.els.input) window.els.input.placeholder = window.getT('reply_placeholder', { model: window.currentModel.name });
+        if (window.els.input) window.els.input.placeholder = window.getT('reply_placeholder', { model: window.ASSISTANT_NAME });
     }
 
     // 3. Search button
@@ -90,6 +91,7 @@ window.updateUI = () => {
     const activeColor = isDark ? '#ffffff' : 'var(--accent-color)';
 
     if (window.els.searchBtn) {
+        window.els.searchBtn.setAttribute('aria-checked', String(!!window.isWebSearch));
         if (window.isWebSearch) {
             window.els.searchBtn.classList.add('active');
             window.els.searchBtn.style.color = activeColor;
@@ -123,11 +125,11 @@ window.updateUI = () => {
     if (modeDot) modeDot.style.background = window.isThinkingEnabled ? 'var(--accent-color)' : 'var(--text-tertiary)';
 
     if (canvasToggleBtn) {
-        if (window.canvasEnabled) {
+        if (window.ChatCodeWorkspace?.context()) {
             canvasToggleBtn.classList.add('active');
             canvasToggleBtn.style.color = activeColor;
             canvasToggleBtn.style.background = 'var(--accent-glow)';
-            if (plusCanvasIndicator) plusCanvasIndicator.style.display = 'flex';
+            if (plusCanvasIndicator) plusCanvasIndicator.style.display = 'none';
         } else {
             canvasToggleBtn.classList.remove('active');
             canvasToggleBtn.style.color = '';
@@ -139,14 +141,16 @@ window.updateUI = () => {
     if (plusActiveIcon) {
         // Thinking has no indicator here (the model trigger shows it); an empty
         // flex span still adds the button's gap and pushes "+" off centre.
-        plusActiveIcon.style.display = (window.isWebSearch || window.isDeepResearch || window.canvasEnabled) ? 'flex' : 'none';
+        plusActiveIcon.style.display = window.isWebSearch ? 'flex' : 'none';
     }
+
+    window.refreshInputLayout?.();
 
     // 4. Placeholder
     if (window.els.input) {
         const dict = window.translations[window.settings.lang || 'en'];
         const placeholder = (window.chatHistory && window.chatHistory.length > 0) ? dict.reply_placeholder : dict.input_placeholder;
-        window.els.input.placeholder = placeholder.replace('{{model}}', window.currentModel.name);
+        window.els.input.placeholder = placeholder.replace('{{model}}', window.ASSISTANT_NAME);
     }
 
     // 6. Favicon
@@ -178,17 +182,16 @@ window.toggleDeepResearch = () => {
 };
 
 window.toggleThinking = () => {
-    window.setThinkingEffort(window.isThinkingEnabled ? 'none' : 'medium');
+    window.setThinkingEffort(window.isThinkingEnabled ? 'off' : 'auto');
 };
 
 window.setThinkingMode = (on) => {
-    window.setThinkingEffort(on ? (window.thinkingEffort === 'none' ? 'medium' : window.thinkingEffort) : 'none');
+    window.setThinkingEffort(on ? (window.thinkingEffort === 'off' ? 'auto' : window.thinkingEffort) : 'off');
 };
 
 window.setThinkingEffort = (effort) => {
-    const efforts = ['none', 'low', 'medium', 'high', 'ultra'];
-    window.thinkingEffort = efforts.includes(effort) ? effort : 'none';
-    window.isThinkingEnabled = window.thinkingEffort !== 'none';
+    window.thinkingEffort = window.normalizeThinkingEffort(effort);
+    window.isThinkingEnabled = window.thinkingEffort !== 'off';
     window.updateUI();
     if (window.chatHistory && window.chatHistory.length > 0 && typeof window.save === 'function') {
         window.save();

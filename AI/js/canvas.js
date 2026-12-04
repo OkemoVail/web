@@ -1,6 +1,7 @@
 // js/canvas.js
 window.canvasEnabled = localStorage.getItem('oaky_canvas_enabled') !== 'false';
 window.currentCanvasCode = '';
+window.currentCanvasLang = 'plaintext';
 window.monacoEditorInstance = null;
 
 function toggleCanvasSetting() {
@@ -28,7 +29,7 @@ function initMonacoEditor() {
         require(['vs/editor/editor.main'], function () {
             window.monacoEditorInstance = monaco.editor.create(document.getElementById('monaco-editor'), {
                 value: window.currentCanvasCode,
-                language: 'html',
+                language: window.currentCanvasLang || 'plaintext',
                 theme: document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs',
                 automaticLayout: true,
                 minimap: { enabled: false },
@@ -38,17 +39,20 @@ function initMonacoEditor() {
             // Update iframe when code changes
             window.monacoEditorInstance.onDidChangeModelContent(() => {
                 window.currentCanvasCode = window.monacoEditorInstance.getValue();
-                updateCanvasPreview();
+                if (window.ChatCodeWorkspace) window.ChatCodeWorkspace.edited();
+                else updateCanvasPreview();
             });
+            window.ChatCodeWorkspace?.editorReady();
         });
     }
 }
 
 function openCanvas(code, passedLang) {
+    if (window.ChatCodeWorkspace) return window.ChatCodeWorkspace.open(code, passedLang);
     if (!window.canvasEnabled) return;
 
     window.currentCanvasCode = code;
-    const lang = passedLang || window.currentCanvasLang || 'html';
+    const lang = passedLang || window.currentCanvasLang || 'plaintext';
 
     const container = document.getElementById('canvas-container');
     container.classList.remove('hidden');
@@ -81,6 +85,7 @@ function openCanvas(code, passedLang) {
 }
 
 function closeCanvas() {
+    if (window.ChatCodeWorkspace) return window.ChatCodeWorkspace.close();
     const container = document.getElementById('canvas-container');
     container.classList.add('hidden');
     container.classList.remove('flex');
@@ -140,7 +145,7 @@ function _withCanvasThemeSync(html) {
   apply(${isDark ? 'true' : 'false'});
   // Listen for parent theme changes pushed via postMessage.
   window.addEventListener('message', function (ev) {
-    if (ev && ev.data && ev.data.__canvasTheme) apply(!!ev.data.dark);
+    if (ev.source === parent && ev.data && ev.data.__canvasTheme) apply(!!ev.data.dark);
   });
 })();
 <\/script>`;
@@ -155,12 +160,29 @@ function _withCanvasThemeSync(html) {
 }
 
 function updateCanvasPreview() {
+    if (window.ChatCodeWorkspace && !window.ChatCodeWorkspace.context()) return;
     const iframe = document.getElementById('canvas-preview');
-    const lang = window.currentCanvasLang || 'html';
-    const isDoc = lang === 'document' || lang === 'markdown' || lang === 'text' || lang === 'word';
+    if (!iframe) return;
+    const lang = window.currentCanvasLang || 'plaintext';
+    const code = String(window.currentCanvasCode || '');
+    const signature = JSON.stringify([lang, code]);
+    if (iframe.dataset.previewSignature === signature) return;
+    iframe.dataset.previewSignature = signature;
+    const escape = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const isMarkdown = ['markdown', 'md', 'document', 'word'].includes(lang);
+    // A fresh .txt draft can contain a complete web page without changing its file format.
+    const isHTML = lang === 'html' || (['plaintext', 'text', 'txt'].includes(lang) && /^\s*(?:<!doctype html|<html\b)/i.test(code));
+    const kind = document.getElementById('canvas-preview-kind');
+    if (kind) kind.textContent = isHTML ? 'HTML' : isMarkdown ? 'Markdown' : ['plaintext', 'text', 'txt'].includes(lang) ? 'Text' : 'Source · not executed';
+    // Opaque-origin sandbox plus CSP: no parent storage, API connections, forms or popups.
+    const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' https:; style-src \'unsafe-inline\' https:; img-src https: data: blob:; font-src https: data:; media-src https: data: blob:; connect-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'none\'">';
+    const withPolicy = html => {
+        const themed = _withCanvasThemeSync(html);
+        return /<head[^>]*>/i.test(themed) ? themed.replace(/<head[^>]*>/i, m => m + policy) : policy + themed;
+    };
 
-    if (isDoc) {
-        const htmlContent = window.marked ? window.marked.parse(window.currentCanvasCode) : `<pre style="white-space:pre-wrap;font-family:sans-serif;">${window.currentCanvasCode}</pre>`;
+    if (!isHTML) {
+        const htmlContent = isMarkdown && window.marked ? window.marked.parse(code) : `<pre class="plain-text">${escape(code)}</pre>`;
         const styledDoc = `<!DOCTYPE html>
 <html>
 <head>
@@ -174,6 +196,10 @@ function updateCanvasPreview() {
         ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1rem; }
         pre { background: #1e1e1e; color: #fff; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem; }
         code { font-family: monospace; }
+        html { background: #fff; overflow-wrap: anywhere; }
+        .plain-text { white-space: pre-wrap; background: transparent; color: inherit; padding: 0; font: 400 15px/1.6 system-ui, sans-serif; }
+        .dark { background: #1e1e1e; }
+        .dark .plain-text { background: transparent; }
         .dark body { background: #1e1e1e; color: #e4e4e7; }
         .dark pre { background: #000; }
     </style>
@@ -183,10 +209,10 @@ function updateCanvasPreview() {
 </body>
 </html>`;
         iframe.removeAttribute('src'); // clear any lingering word iframe
-        iframe.srcdoc = _withCanvasThemeSync(styledDoc);
+        iframe.srcdoc = withPolicy(styledDoc);
     } else {
         iframe.removeAttribute('src'); // Ensure we clear the word iframe
-        iframe.srcdoc = _withCanvasThemeSync(window.currentCanvasCode);
+        iframe.srcdoc = withPolicy(code);
     }
 }
 
@@ -216,6 +242,9 @@ function _pushCanvasTheme() {
 }
 
 function switchCanvasTab(tab) {
+    if (window.ChatCodeWorkspace) return;
+    window.ChatCodeWorkspace?.tab(tab);
+    if (window.ChatCodeWorkspace && tab === 'preview') updateCanvasPreview();
     const previewTab = document.getElementById('canvas-tab-preview');
     const codeTab = document.getElementById('canvas-tab-code');
     const previewContainer = document.getElementById('canvas-preview');
@@ -246,11 +275,12 @@ function switchCanvasTab(tab) {
 }
 
 function downloadCanvasCode() {
-    const blob = new Blob([window.currentCanvasCode], { type: 'text/html' });
+    const blob = new Blob([window.currentCanvasCode], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'website.html';
+    const extensions = {html:'html',css:'css',javascript:'js',typescript:'ts',python:'py',json:'json',markdown:'md'};
+    a.download = 'canvas.' + (extensions[window.currentCanvasLang] || 'txt');
     a.click();
     URL.revokeObjectURL(url);
 }

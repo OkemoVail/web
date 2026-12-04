@@ -1,15 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="../src/glass-navigation.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Okemo Astra ✦</title>
-<meta name="description" content="Okemo Astra — your tiny telescope for the internet.">
+<title>Astra — Web search</title>
+<meta name="description" content="Astra — a little direction for the internet.">
 <script>
   // Anti-FOUC theme (same pattern as Themes/Themes.html) — do not remove.
   (function () {
-    const stored = localStorage.getItem('vail_theme');
+    let stored; try { stored = localStorage.getItem('vail_theme'); } catch (_) {}
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (stored === 'dark' || (stored !== 'light' && prefersDark)) {
       document.documentElement.classList.add('dark');
@@ -17,62 +16,62 @@
   })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔭</text></svg>">
-<link rel="stylesheet" href="../src/site.css?v=20261022-no-scroll-tint">
-<link rel="stylesheet" href="../liquid-design/liquid-design.css?v=20261024-clear-visible">
-<style>
-  .r-source-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-  .r-source-tag { padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text-secondary); font-size: .62rem; line-height: 1.35; }
-  /* The full-row hit target must stay beneath direct titles and brief actions,
-     even while the glass plugin raises its focused/pressed native host. */
-  [data-page="search"] .summary-hit[data-lg-site] { --z-chrome: 1; }
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23143b38' stroke-width='1.6'/%3E%3Cpath d='m16 8-2.5 5.5L8 16l2.5-5.5Z' fill='none' stroke='%23143b38' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../src/site.css?v=20261204-astra-home-account-top-9">
 
 </head>
 <body data-page="search">
-<div id="stars" aria-hidden="true"></div>
+<template id="astra-account-template">
+<div class="astra-nav" aria-label="Appearance and account">
+  <div class="astra-nav-actions">
+    <button class="skuo skuo-icon" id="astra-theme" type="button" aria-label="Switch to dark mode" hidden>
+      <svg class="astra-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg>
+      <svg class="astra-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+    </button>
+    <a class="skuo skuo-icon astra-signin" id="astra-signin" href="login.html" aria-label="Sign in to Okemo account" title="Sign in">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+    </a>
+  </div>
+</div>
+</template>
+<header id="hero-account-row" class="astra-home-header" aria-label="Astra account and appearance"></header>
 
 <!-- ═══ HERO ═══ -->
 <main id="hero" class="hero">
-  <svg class="constellation" viewBox="0 0 52 34" fill="none" aria-hidden="true">
-    <path d="M4 26 L18 14 L30 20 L46 6" stroke="currentColor" stroke-width=".6" opacity=".5"/>
-    <circle cx="4" cy="26" r="2" fill="currentColor"/><circle cx="18" cy="14" r="2.4" fill="currentColor"/>
-    <circle cx="30" cy="20" r="1.8" fill="currentColor"/><circle cx="46" cy="6" r="2.4" fill="currentColor"/>
-  </svg>
   <div>
-    <h1 class="wordmark"><svg class="astra-boat" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18l-3 5H6z"/><path d="M11 4v10"/><path d="M11 5l6 7h-6z"/></svg> Okemo Astra</h1>
-    <p class="tagline">your tiny telescope for the internet</p>
+    <h1 class="wordmark"><svg class="astra-compass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg> Astra</h1>
   </div>
-  <div class="bar" id="hero-bar" data-liquid-design="surface" data-liquid-design-independent>
-    <span class="bar-icon">🔭</span>
+  <div class="astra-search-row" id="hero-search-row">
+  <div class="bar" id="hero-bar">
+    <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
     <span class="ph-wrap"><input id="hero-input" type="text" role="combobox" aria-autocomplete="list" aria-controls="hero-suggest" aria-expanded="false" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="Search the web" placeholder="search the web…"><span class="ph-ghost" id="hero-ghost" aria-hidden="true"></span></span>
     <div class="suggest" id="hero-suggest" role="listbox" hidden></div>
   </div>
+  </div>
   <div class="hero-btns">
-    <button class="skuo skuo-neutral hero-action" id="hero-search" aria-label="search" data-liquid-design data-liquid-design-independent><svg class="hero-action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg><span class="lbl">search the cosmos</span></button>
+    <button class="skuo skuo-neutral hero-action" id="hero-search" aria-label="Search the web"><svg class="hero-action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg><span class="lbl">Search</span></button>
     <button class="skuo hero-action hero-action-cosmic" id="hero-cosmic" aria-label="i'm feeling cosmic"><svg class="hero-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.5 4.8 3.2 7.5 8 8-4.8.5-7.5 3.2-8 8-.5-4.8-3.2-7.5-8-8 4.8-.5 7.5-3.2 8-8Z"/></svg><span class="lbl">i'm feeling cosmic</span></button>
   </div>
   <section id="first-tour-prompt" class="first-tour-prompt" aria-label="First time guide" hidden>
-    <p class="first-tour-copy"><strong>Hey, I noticed it’s your first time using Astra.</strong> Would you like a tour of our special features?</p>
+    <p class="first-tour-copy"><strong>New to Astra?</strong> Take a quick look at search, answers, and perspectives.</p>
     <div class="first-tour-actions">
       <button class="skuo skuo-accent" id="tour-sure" type="button">Sure</button>
       <button class="skuo skuo-neutral" id="tour-later" type="button">Next time</button>
       <button class="skuo skuo-neutral" id="tour-no" type="button">No</button>
     </div>
   </section>
-  <p class="hint">enter = search · no wrong questions</p>
   <button class="skuo skuo-neutral tour-replay" id="tour-replay" type="button" aria-label="Replay Astra tour" hidden>Replay tour</button>
-  <footer class="foot">made of stardust · <a href="../index.html">okemo</a> ✦</footer>
+  <footer class="foot">Astra by <a href="../index.html">Okemo</a></footer>
 </main>
 
 <!-- ═══ RESULTS ═══ -->
 <main id="results" class="results" hidden>
   <header class="r-top">
-    <a class="r-logo" href="./" id="logo-home"><svg class="astra-boat" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18l-3 5H6z"/><path d="M11 4v10"/><path d="M11 5l6 7h-6z"/></svg> Astra</a>
-    <div class="bar" id="results-bar" data-liquid-design="surface" data-liquid-design-independent>
-      <span class="bar-icon">🔭</span>
+    <h1 class="r-brand"><a class="r-logo" href="./" id="logo-home"><svg class="astra-compass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg> Astra</a></h1>
+    <div class="bar" id="results-bar">
+      <svg class="bar-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
       <span class="ph-wrap"><input id="results-input" type="text" role="combobox" aria-autocomplete="list" aria-controls="results-suggest" aria-expanded="false" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="Search the web" placeholder="search the web…"><span class="ph-ghost" id="results-ghost" aria-hidden="true"></span></span>
-      <button class="skuo skuo-neutral" id="results-search" aria-label="search" data-liquid-design data-liquid-design-independent>🔍 <span class="lbl">Search</span></button>
+      <button class="skuo skuo-neutral" id="results-search" aria-label="Search the web"><svg class="hero-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><span class="lbl">Search</span></button>
       <div class="suggest" id="results-suggest" role="listbox" hidden></div>
     </div>
   </header>
@@ -84,30 +83,30 @@
     <div class="result-primary">
       <div class="r-meta-row">
         <p class="r-meta" id="r-meta" role="status" aria-live="polite"></p>
-        <button class="skuo skuo-icon" id="ai-toggle" aria-pressed="true" aria-label="Hide AI answer">✦ AI</button>
+        <button class="skuo skuo-icon" id="ai-toggle" aria-pressed="true" aria-label="Hide AI answer">Astra answer</button>
       </div>
       <ol id="result-list" role="tabpanel" aria-labelledby="tab-all" aria-busy="false"></ol>
       <div id="image-grid" role="tabpanel" aria-labelledby="tab-images" hidden></div>
     </div>
     <section id="ai-panel" class="ai-panel" aria-busy="false" hidden>
       <div class="ai-head">
-        <span id="ai-head-label">✦ Astra Answer</span>
-        <div class="ai-mode-toggle" id="ai-mode-toggle" role="radiogroup" aria-label="AI panel mode" data-liquid-design="surface" data-liquid-design-independent>
+        <span id="ai-head-label">Astra Answer</span>
+        <div class="ai-mode-toggle" id="ai-mode-toggle" role="radiogroup" aria-label="AI panel mode">
           <span class="ai-mode-highlight" aria-hidden="true"></span>
           <button class="ai-mode-btn on" id="ai-mode-answer" role="radio" aria-checked="true" tabindex="0" type="button">Answer</button>
           <button class="ai-mode-btn" id="ai-mode-perspectives" role="radio" aria-checked="false" tabindex="-1" type="button">Perspectives</button>
         </div>
-        <button class="skuo skuo-icon" id="ai-expand" aria-label="fullscreen" aria-expanded="false" aria-controls="ai-panel" title="fullscreen">⤢</button>
+        <button class="skuo skuo-icon" id="ai-expand" aria-label="fullscreen" aria-expanded="false" aria-controls="ai-panel" title="fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
       </div>
-      <p class="ai-provenance" id="ai-provenance">AI-generated, grounded in the first five results. It can still be confidently wrong.</p>
+      <p class="ai-provenance" id="ai-provenance">An AI answer from the first five results. Check the sources for important details.</p>
       <div class="ai-sources" id="ai-sources" aria-label="Grounding sources"></div>
       <div class="ai-thinking" id="ai-thinking" role="status" aria-live="polite" hidden><span class="ai-orb"></span><span class="ai-thinking-line" id="ai-thinking-line"></span></div>
       <div class="ai-body" id="ai-body"></div>
       <div class="ai-error" id="ai-error" role="status" aria-live="polite" hidden></div>
       <div class="ai-follow" id="ai-follow" hidden>
         <input id="ai-follow-input" type="text" enterkeyhint="send" autocomplete="off" spellcheck="false" aria-label="Ask a follow-up" placeholder="ask more…">
-        <button class="skuo skuo-accent" id="ai-follow-send" aria-label="ask follow-up">→</button>
-        <button class="skuo skuo-neutral" id="ai-stop" aria-label="stop generating" title="stop" hidden>⏹</button>
+        <button class="skuo skuo-accent" id="ai-follow-send" aria-label="ask follow-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+        <button class="skuo skuo-neutral" id="ai-stop" aria-label="stop generating" title="stop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
       </div>
     </section>
   </div>
@@ -116,7 +115,7 @@
 <aside id="ig-preview" role="dialog" aria-modal="true" aria-labelledby="igp-title" hidden>
   <div class="igp-scrim" id="igp-scrim"></div>
   <div class="igp-panel card">
-    <button class="skuo skuo-icon igp-close" id="igp-close" aria-label="close preview">✕</button>
+    <button class="skuo skuo-icon igp-close" id="igp-close" aria-label="close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     <div class="igp-imgwrap"><img id="igp-img" alt=""></div>
     <div class="igp-title" id="igp-title"></div>
     <div class="igp-host" id="igp-host"></div>
@@ -130,7 +129,6 @@
 <aside id="tour-guide" role="dialog" aria-modal="true" aria-labelledby="tour-title" hidden>
   <div class="tour-scrim" aria-hidden="true"></div>
   <div class="tour-spotlight" id="tour-spotlight" aria-hidden="true"></div>
-  <button class="tour-target-action" id="tour-target-action" type="button" aria-label="Open the first result site brief" hidden disabled></button>
   <div class="tour-card card">
     <span class="tour-step" id="tour-step"></span>
     <h2 id="tour-title"></h2>
@@ -143,9 +141,8 @@
 </aside>
 
 <script src="../src/motion.js"></script>
-<script src="astra-helpers.js"></script>
-<script src="astra.js"></script>
-<script defer src="../liquid-design/liquid-design.js?v=20261024-adapt-fast"></script>
-<script defer src="../src/liquid-design-site.js?v=20261007-api-audit"></script>
+<script src="astra-helpers.js?v=20261204-astra-google-auth-4"></script>
+<script src="../AI/js/cloud-storage.js?v=20261204-astra-profile-sync-8"></script>
+<script src="astra.js?v=20261204-astra-home-account-top-9"></script>
 </body>
 </html>

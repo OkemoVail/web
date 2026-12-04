@@ -1,6 +1,9 @@
 // ─── Theme & Accent ────────────────────────────────────────────
 
 window.updateAccent = (color) => {
+    // Carry the retired built-in rose accents forward without touching other
+    // custom colours or any unrelated saved settings.
+    if (['#c96478', '#d97790'].includes(String(color).toLowerCase())) color = '#85ced1';
     let isAuto = color === 'auto', isDark = document.documentElement.classList.contains('dark');
     let finalColor = isAuto ? (isDark ? '#EBE9DD' : '#524738') : color;
     window.settings.accent = color;
@@ -61,12 +64,9 @@ window.updateThemeButtons = (mode) => {
     const darkBtn = document.getElementById('btn-theme-dark');
     const systemBtn = document.getElementById('btn-theme-system');
 
-    const resetClass = "min-h-[36px] px-3 rounded-lg text-xs font-bold transition-all text-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-800";
-    const activeClass = "min-h-[36px] px-3 rounded-lg text-xs font-bold transition-all skuomorphic-btn bg-white dark:bg-zinc-700 text-zinc-900 dark:text-white";
-
-    if (lightBtn) lightBtn.className = mode === 'light' ? activeClass : resetClass;
-    if (darkBtn) darkBtn.className = mode === 'dark' ? activeClass : resetClass;
-    if (systemBtn) systemBtn.className = mode === 'system' ? activeClass : resetClass;
+    [[lightBtn, 'light'], [systemBtn, 'system'], [darkBtn, 'dark']].forEach(([button, value]) => {
+        button?.setAttribute('aria-pressed', String(mode === value));
+    });
 };
 
 window.toggleTheme = () => {
@@ -173,7 +173,7 @@ window.renderThemes = () => {
     const PETAL_ICON = `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6.5" r="3"/><circle cx="6.8" cy="10.3" r="3"/><circle cx="17.2" cy="10.3" r="3"/><circle cx="8.8" cy="16.2" r="3"/><circle cx="15.2" cy="16.2" r="3"/><circle cx="12" cy="12" r="1.8" fill="rgba(255,255,255,0.55)"/></svg>`;
 
     const PRESETS = [
-        { color: '#c96478', name: 'Velvet Petal', desc: 'Warm & rosy', iconSvg: PETAL_ICON, iconBg: 'linear-gradient(135deg, #c96478, #d97790)', glowColor: '#c96478' },
+        { color: '#85ced1', name: 'Aqua Splash', desc: 'Soft aqua teal', iconSvg: PETAL_ICON, iconBg: '#85ced1', glowColor: '#85ced1' },
         { color: 'auto', name: 'Ghost', desc: 'Clean & minimal (default)', isAuto: true, iconBg: 'linear-gradient(135deg, #EBE9DD, #524738)', glowColor: '#524738' },
         { color: '#3b82f6', name: 'Midnight in Paris', desc: 'Deep & electric', iconBg: 'linear-gradient(135deg, #1d4ed8, #60a5fa)', glowColor: '#3b82f6' },
         { color: '#a855f7', name: 'Electric Lemonade', desc: 'Vivid & playful', iconBg: 'linear-gradient(135deg, #7c3aed, #c084fc)', glowColor: '#a855f7' },

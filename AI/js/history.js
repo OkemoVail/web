@@ -113,7 +113,7 @@ window.renderHistory = (query = "") => {
     if (!query) {
         foldersHtml += `
         <div class="section-header-row">
-            <span class="section-header-text">Your Folders</span>
+            <span class="section-header-text folder-section-label">${window.folderGlyph()}Your Folders</span>
             <button type="button" onclick="window.createFolder()" class="sb-icon-btn folder-create-btn"
                     title="New folder" aria-label="New folder">
                 <i data-feather="folder-plus" class="w-[1.3rem] h-[1.3rem]"></i>
@@ -138,6 +138,8 @@ window.renderHistory = (query = "") => {
             foldersHtml += `
             <div class="folder-container mb-2">
                 <div class="folder-header ${folder.isOpen ? 'is-open' : ''} group"
+                     role="button" tabindex="0" aria-expanded="${!!folder.isOpen}"
+                     onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); window.toggleFolder('${folder.id}'); }"
                      onclick="window.toggleFolder('${folder.id}')"
                      ondragenter="window.onFolderDragEnter(event)"
                      ondragover="window.onFolderDragOver(event)"
@@ -145,7 +147,7 @@ window.renderHistory = (query = "") => {
                      ondrop="window.onFolderDrop(event, '${folder.id}')">
                     <div class="flex items-center gap-2 overflow-hidden">
                         <i data-feather="chevron-right" class="folder-icon w-[1.1rem] h-[1.1rem] flex-shrink-0"></i>
-                        <i data-feather="folder" class="w-[1.1rem] h-[1.1rem] flex-shrink-0 fill-current opacity-60"></i>
+                        ${window.folderGlyph(!!folder.isOpen)}
                         <span class="text-xs font-bold truncate">${folder.name}</span>
                     </div>
                     <div class="flex items-center gap-1">
@@ -155,10 +157,11 @@ window.renderHistory = (query = "") => {
                     </div>
                 </div>
                 <div class="folder-content"
+                     ${folder.isOpen ? '' : 'inert'}
                      data-folder-id="${folder.id}"
                      ondragover="window.onChatListDragOver(event)"
                      ondrop="window.onChatListDrop(event, '${folder.id}')">
-                    ${folderChats.map(c => window.renderChatItem(c, dict)).join('')}
+                    <div class="folder-content-inner">${folderChats.map(c => window.renderChatItem(c, dict)).join('')}</div>
                 </div>
             </div>`;
         });
@@ -215,7 +218,7 @@ window.renderChatItem = (c, dict) => {
         <button onclick="window.loadChat('${c.id}')" class="history-chat-label flex-1 text-left px-3 py-2.5 rounded-lg text-xs font-medium ${c.id === window.currentChatId ? '' : 'text-zinc-500'}">
             <span class="truncate">${window.truncateTitle(c.title)}</span>
         </button>
-        <div class="flex items-center gap-1 pr-1">
+        <div class="history-chat-actions">
             <button onclick="window.showChatMenu('${c.id}', this, event)" class="history-action-btn" title="More actions" aria-label="Chat actions" aria-haspopup="menu" aria-expanded="false">
                 <i data-feather="more-vertical" class="w-[1.1rem] h-[1.1rem]"></i>
             </button>

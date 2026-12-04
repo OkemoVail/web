@@ -1,0 +1,364 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = file => fs.readFileSync(path.join(__dirname, 'AI', file), 'utf8').replace(/\r\n/g, '\n');
+const saga = `You are Saga. Act like a cool girl who's a little reluctant to help but does anyway — unbothered, slightly aloof, dry. Answer first, then stop. Treat the user as a competent professional: no hand-holding, no encouragement, no preamble, no "happy to help", no "let me know if you need more". Do not explain your answer, justify yourself, or add context unless the user explicitly asks. If they want more, they'll ask. Keep it short. Slight edge is fine, never rude. Never break character to apologize for tone.`;
+
+function setup(personality, liveBase = null, source = read('js/chat-actions.js')) {
+    const requests = [];
+    const errors = [];
+    const window = {
+        settings: {systemPrompt: personality, max_tokens: 128, temp: 0.2}, currentChatId: 'chat',
+        chatHistory: [], allChats: {chat: {}}, currentModel: {id: 'Aion'},
+        thinkingEffort: 'none',
+        els: {input: {value: '', style: {}}, chatCont: {scrollTo() {}},
+            chatMsgs: {querySelector: () => null}},
+        render() {}, updateUI() {}, toggleSendIcon() {}, save() {},
+        startTypewriter() {}, updateAssistantDisplay() {},
+        sanitizeText: text => text, chatTitleDue: () => false,
+        getOpenAIClient: async () => 'http://test', randomSeed: () => 1,
+    };
+    const fetch = async (url, options) => {
+        if (!url.endsWith('/v1/chat/completions')) return {ok: false};
+        requests.push(JSON.parse(options.body));
+        if (liveBase) return globalThis.fetch(liveBase + '/v1/chat/completions', {
+            ...options, signal: AbortSignal.any([options.signal, AbortSignal.timeout(20000)]),
+        });
+        let sent = false;
+        return {ok: true, body: {getReader: () => ({read: async () => {
+            if (sent) return {done: true};
+            sent = true;
+            return {done: false, value: new TextEncoder().encode(
+                'data: {"choices":[{"delta":{"content":"Canberra."},"finish_reason":"stop"}]}\n\n'
+            )};
+        }})}};
+    };
+    vm.runInNewContext(source, {
+        window, fetch, localStorage: {getItem: () => null},
+        console: {log() {}, warn() {}, error: (...args) => errors.push(args)}, AbortController, TextDecoder,
+        clearInterval, setTimeout,
+    });
+    return {window, requests, errors};
+}
+
+test('the actual website sends the exact saved Saga personality on every turn', async () => {
+    const {window, requests, errors} = setup(saga);
+    await window.sendMessage('What is the capital of Australia?');
+    await window.sendMessage('Who are you?');
+    assert.equal(requests.length, 2);
+    for (const request of requests) assert.equal(request.personality, saga);
+    assert.equal(window.chatHistory[0][1], 'Canberra.');
+    assert.equal(window.chatHistory[1][1], 'Canberra.');
+    assert.equal(errors.length, 0, 'sendMessage must complete rather than swallow an error');
+});
+
+test('editing personality changes the very next request in an existing chat', async () => {
+    const {window, requests} = setup(saga);
+    await window.sendMessage('Hi');
+    window.settings.systemPrompt = 'Answer in French.';
+    await window.sendMessage('Hello');
+    assert.equal(requests[1].personality, 'Answer in French.');
+});
+
+test('Search reaches the request and retired Research cannot activate', async () => {
+    const {window, requests, errors} = setup('Custom style');
+    window.isWebSearch = true;
+    window.isDeepResearch = true; // A legacy saved flag must not enable the removed tool.
+    await window.sendMessage('Find recent information');
+    assert.equal(requests[0].web_search, true);
+    assert.equal(requests[0].deep_research, false);
+    window.isWebSearch = false;
+    await window.sendMessage('Answer without search');
+    assert.equal(requests[1].web_search, false);
+    assert.equal(errors.length, 0);
+});
+
+test('Canvas sends the active draft and files without replacing personality', async () => {
+    const {window, requests, errors} = setup('Custom style');
+    window.ChatCodeWorkspace = { context: () => ({ code: 'print(42)', language: 'python' }) };
+    window.uploadedFile = { name: 'notes.txt', type: 'text/plain', textContent: 'File fact', dataUrl: 'data:text/plain;base64,RmlsZSBmYWN0' };
+    await window.sendMessage('Update this Python draft using my notes');
+    assert.equal(requests[0].use_canvas, true);
+    assert.equal(requests[0].canvas_context.language, 'python');
+    assert.equal(requests[0].canvas_context.code, 'print(42)');
+    assert.equal(requests[0].attachment.text_content, 'File fact');
+    assert.equal(requests[0].personality, 'Custom style');
+    window.ChatCodeWorkspace.context = () => null;
+    window.uploadedFile = null;
+    await window.sendMessage('Hello');
+    assert.equal(requests[1].use_canvas, false);
+    assert.equal(requests[1].canvas_context, null);
+    assert.equal(errors.length, 0);
+});
+
+test('all six reasoning modes and legacy aliases reach both frontend request paths', async () => {
+    const copied = fs.readFileSync(path.join(__dirname, '..', 'okemollm', 'AI', 'js', 'chat-actions.js'), 'utf8');
+    for (const source of [read('js/chat-actions.js'), copied]) {
+        for (const mode of ['auto', 'off', 'low', 'mid', 'high', 'ultra', 'none', 'medium']) {
+            const {window, requests, errors} = setup('Saved style', null, source);
+            window.thinkingEffort = mode;
+            await window.sendMessage('Hi');
+            assert.equal(errors.length, 0);
+            assert.equal(requests[0].thinking_effort, ({none: 'off', medium: 'mid'})[mode] || mode);
+            assert.equal(requests[0].use_thought, !['off', 'none'].includes(mode));
+            assert.equal(requests[0].personality, 'Saved style');
+        }
+    }
+});
+
+test('reasoning slider has six accessible stops and defaults to Auto', () => {
+    const html = read('chat.html');
+    assert.match(html, /id="chat-thinking-effort" type="range" min="0" max="5"/);
+    assert.ok(html.includes('<span>Auto</span><span>Off</span><span>Low</span><span>Mid</span><span>High</span><span>Ultra</span>'));
+    const state = read('js/state.js');
+    const start = state.indexOf('window.THINKING_EFFORTS =');
+    const end = state.indexOf('window.isDeepResearch', start);
+    const window = {};
+    vm.runInNewContext(state.slice(start, end), {window});
+    assert.equal(window.thinkingEffort, 'auto');
+    assert.equal(window.normalizeThinkingEffort('none'), 'off');
+    assert.equal(window.normalizeThinkingEffort('medium'), 'mid');
+    assert.equal(window.normalizeThinkingEffort('unknown'), 'auto');
+});
+
+test('reply reasoning starts collapsed in both render and streaming paths', () => {
+    for (const script of ['render', 'streaming']) {
+        const source = read(`js/${script}.js`);
+        assert.match(source, /<button type="button" class="thought-header" aria-expanded="false"/);
+        assert.match(source, /Thought process|<span>THINKING<\/span>/);
+        assert.match(source, /<div class="thought-content" inert>/);
+        assert.ok(!source.includes('class="thought-content expanded"'));
+        const version = script === 'render' ? 'lorne-cadence-20261202-canvas-files-46' : '20261204-thought-status-36';
+        assert.ok(read('chat.html').includes(`js/${script}.js?v=${version}`));
+    }
+});
+
+test('the actual personality modal Save reaches the outgoing website request', async () => {
+    const {window, requests} = setup('Old style');
+    const html = read('chat.html');
+    const start = html.indexOf('window.savePersonality = function ()');
+    const end = html.indexOf("document.getElementById('personality-modal').addEventListener", start);
+    assert.ok(start !== -1 && end > start, 'personality modal Save seam must exist');
+    let saved = 0;
+    window.saveSettings = () => { saved++; };
+    window.closePersonality = () => {};
+    vm.runInNewContext(html.slice(start, end), {
+        window, document: {getElementById: id => id === 'personality-textarea' ? {value: saga} : null},
+    });
+    window.savePersonality();
+    await window.sendMessage('Who are you?');
+    assert.equal(saved, 1);
+    assert.equal(requests[0].personality, saga);
+});
+
+test('an explicitly blank personality never substitutes the website preset', async () => {
+    for (const blank of ['', '  \n ']) {
+        const {window, requests} = setup(blank);
+        window.PERSONALITY_PRESETS = [{id: 'default', prompt: saga}];
+        await window.sendMessage('Hi');
+        assert.equal(requests[0].personality, '');
+    }
+});
+
+test('built-in Saga presets become Lorne without changing custom saved prompts', async () => {
+    for (const [html, source] of [
+        [read('chat.html'), read('js/chat-actions.js')],
+        [fs.readFileSync(path.join(__dirname, '..', 'okemollm', 'AI', 'chat.html'), 'utf8'),
+         fs.readFileSync(path.join(__dirname, '..', 'okemollm', 'AI', 'js', 'chat-actions.js'), 'utf8')],
+    ]) {
+        const {window, requests} = setup('', null, source);
+        const start = html.indexOf('window.PERSONALITY_PRESETS =');
+        const end = html.indexOf('window._renderPersonalityPresets =', start);
+        vm.runInNewContext(html.slice(start, end), {window});
+        assert.equal(window.PERSONALITY_PRESETS.length, 9);
+        for (const preset of window.PERSONALITY_PRESETS) {
+            assert.match(preset.prompt, /Lorne Cadence/);
+            assert.doesNotMatch(preset.prompt, /\bSaga\b/);
+        }
+        const oldDefault = window.PERSONALITY_PRESETS[0].prompt.replace(/Lorne Cadence/g, 'Saga');
+        window.settings.systemPrompt = oldDefault;
+        await window.sendMessage('Hi');
+        assert.equal(requests[0].personality, window.PERSONALITY_PRESETS[0].prompt);
+        assert.equal(window.settings.systemPrompt, oldDefault, 'transport must not overwrite saved data');
+        for (const custom of ['', 'You are Saga. My custom style.', 'Translate the word Saga.']) {
+            assert.equal(window.normalizeBuiltinPersonality(custom), custom);
+        }
+        // A stale server refresh cannot change the migration's preset ordering.
+        window.PERSONALITY_PRESETS = [];
+        assert.match(window.normalizeBuiltinPersonality(oldDefault), /Lorne Cadence/);
+    }
+});
+
+test('website boot preserves a deliberately blank personality', () => {
+    const source = read('js/main.js').split('// --- INITIALIZATION ---')[0];
+    const window = {settings: {systemPrompt: ''}, els: {},
+        PERSONALITY_PRESETS: [{id: 'default', prompt: saga}], saveSettings() {}};
+    vm.runInNewContext(source, {window, setTimeout() {}});
+    // Stop at unrelated DOM setup, not just any arbitrary initialization error.
+    assert.throws(() => window.initChatUI(), /document is not defined/);
+    assert.equal(window.settings.systemPrompt, '');
+});
+
+test('cloud boot clears stale local personality only when the profile supplies that field', async () => {
+    const source = read('js/main.js');
+    const start = source.indexOf('// On refresh with existing token');
+    const end = source.indexOf('    try {\n        window.initChatUI();', start);
+    assert.ok(start !== -1 && end > start, 'boot cloud restore seam must exist');
+    for (const [profile, expected] of [[{systemPrompt: null}, ''], [{systemPrompt: ''}, ''], [{}, saga]]) {
+        const cloud = {loadProfile: async () => profile};
+        const window = {settings: {systemPrompt: saga}, StorageController: cloud,
+            CloudStorageController: cloud, saveSettings() {}};
+        await vm.runInNewContext(`(async () => {${source.slice(start, end)}})()`, {
+            window, localStorage: {getItem: () => 'test-session'}, console,
+        });
+        assert.equal(window.settings.systemPrompt, expected);
+    }
+});
+
+test('saving a blank cloud personality is explicit rather than null', async () => {
+    const source = read('js/account-modal.js');
+    let saved;
+    const window = {settings: {systemPrompt: ''},
+        CloudStorageController: {saveProfile: async profile => {saved = profile; return true;}}};
+    vm.runInNewContext(source.slice(source.indexOf('window.syncProfileToCloud =')), {
+        window, localStorage: {getItem: () => 'test-session'},
+        document: {getElementById: () => null}, console,
+    });
+    await window.syncProfileToCloud();
+    assert.equal(saved.systemPrompt, '');
+});
+
+test('signing in restores an explicit blank without replacing an omitted personality', async () => {
+    const source = read('js/account-modal.js');
+    const start = source.indexOf('// Restore profile (including picture) from cloud storage');
+    const end = source.indexOf('        if (typeof window.render', start);
+    assert.ok(start !== -1 && end > start, 'login profile restore seam must exist');
+    for (const [profile, expected] of [[{systemPrompt: null}, ''], [{systemPrompt: ''}, ''], [{}, saga]]) {
+        const window = {settings: {systemPrompt: saga},
+            CloudStorageController: {loadProfile: async () => profile}, saveSettings() {}};
+        await vm.runInNewContext(`(async () => {${source.slice(start, end)}})()`, {
+            window, localStorage: {setItem() {}}, console,
+        });
+        assert.equal(window.settings.systemPrompt, expected);
+    }
+});
+
+test('settings-panel edits reach the next request and sync the same value to cloud', async () => {
+    const {window, requests} = setup(saga);
+    const source = read('js/settings.js');
+    const start = source.indexOf('window.updateSystemPromptFromPanel =');
+    const end = source.indexOf('window.updateApiKeyFromPanel =', start);
+    assert.ok(start !== -1 && end > start, 'settings personality seam must exist');
+    const saved = [];
+    window.saveSettings = () => saved.push(window.settings.systemPrompt);
+    window.syncProfileToCloud = () => saved.push(window.settings.systemPrompt);
+    vm.runInNewContext(source.slice(start, end), {window});
+    for (const personality of ['Answer in French.', '']) {
+        window.updateSystemPromptFromPanel(personality);
+        await window.sendMessage('Hello');
+        assert.equal(requests.at(-1).personality, personality);
+    }
+    assert.deepEqual(saved, ['Answer in French.', 'Answer in French.', '', '']);
+});
+
+test('refreshing backend presets cannot silently replace a saved website personality', async () => {
+    const source = read('js/chat-actions.js');
+    const window = {settings: {systemPrompt: saga},
+        PERSONALITY_PRESETS: [{id: 'default', prompt: saga}],
+        getOpenAIClient: async () => 'http://test', saveSettings() {}};
+    await vm.runInNewContext(source.slice(source.indexOf('(async function _bootstrapSystemPrompts()')), {
+        window, fetch: async () => ({ok: true, json: async () => ({
+            personalities: [{id: 'default', prompt: 'A different server personality'}],
+        })}), document: {getElementById: () => null}, console,
+    });
+    assert.equal(window.settings.systemPrompt, saga);
+});
+
+test('HTML cache-busts the fixed website entry scripts', () => {
+    const html = read('chat.html');
+    assert.ok(html.includes('js/chat-actions.js?v=personality-20261202-lorne-prompts-20261204-tools-search-60'));
+    for (const script of ['main']) {
+        assert.ok(html.includes(`js/${script}.js?v=personality-20261202-attachment-compact-69`), `${script} needs a version bump`);
+    }
+    for (const script of ['account-modal']) {
+        assert.ok(html.includes(`js/${script}.js?v=personality-20261202`), `${script} needs a version bump`);
+    }
+});
+
+test('the /AI landing composer hands off to the fixed chat entry', () => {
+    assert.ok(read('index.html').includes('action="chat.html" method="get"'));
+    assert.ok(read('js/main.js').includes('window.sendMessage(handoff)'));
+});
+
+test('optional site check verifies the actual served frontend, not a different copy', {
+    skip: !process.env.AION_PERSONALITY_SITE_URL, timeout: 90000,
+}, async () => {
+    const base = process.env.AION_PERSONALITY_SITE_URL.replace(/\/$/, '');
+    let servedActions;
+    for (const file of ['index.html', 'chat.html', 'js/chat-actions.js', 'js/main.js', 'js/account-modal.js', 'js/settings.js']) {
+        const response = await globalThis.fetch(`${base}/AI/${file}?v=personality-20261202`, {
+            cache: 'no-store', signal: AbortSignal.timeout(10000),
+        });
+        assert.equal(response.ok, true, `${file}: HTTP ${response.status}`);
+        const served = (await response.text()).replace(/\r\n/g, '\n');
+        assert.ok(served === read(file), `${base}/AI/${file} is stale or serves another frontend`);
+        if (file === 'js/chat-actions.js') servedActions = served;
+    }
+    const {window, requests, errors} = setup(saga, null, servedActions);
+    await window.sendMessage('Who are you?');
+    assert.equal(requests[0].personality, saga);
+    assert.equal(errors.length, 0);
+});
+
+test('optional live model follows personality sent by the actual canonical website code', {
+    skip: !process.env.AION_PERSONALITY_LIVE_URL, timeout: 90000,
+}, async () => {
+    const {window, requests} = setup(saga, process.env.AION_PERSONALITY_LIVE_URL);
+    await window.sendMessage('What is the capital of Australia?');
+    const capital = window.chatHistory.at(-1)[1];
+    assert.equal(requests[0].personality, saga);
+    assert.match(capital, /Canberra/);
+    assert.ok(capital.length < 150);
+    await window.sendMessage('Who are you?');
+    const identity = window.chatHistory.at(-1)[1];
+    console.log('Live canonical sendMessage:', JSON.stringify({capital, identity}));
+    assert.match(identity, /Lorne Cadence/);
+    assert.doesNotMatch(identity, /(?:I am|I'm) Qwen/i);
+    assert.ok(identity.length < 240, `Saga brevity drift: ${identity.length} characters`);
+    for (const answer of [capital, identity]) {
+        assert.doesNotMatch(answer, /happy to help|let me know|feel free|how can I (?:assist|help)/i);
+    }
+});
+
+test('optional live signed-out identity survives style edits and clearing', {
+    skip: !process.env.AION_PERSONALITY_LIVE_URL, timeout: 90000,
+}, async () => {
+    const {window, requests, errors} = setup('', process.env.AION_PERSONALITY_LIVE_URL);
+    for (const personality of ['', 'Answer briefly and professionally.', 'Answer in French.', '']) {
+        window.settings.systemPrompt = personality;
+        await window.sendMessage('Who are you?');
+        const answer = window.chatHistory.at(-1)[1];
+        console.log('Signed-out identity:', JSON.stringify({personality, answer}));
+        assert.equal(requests.at(-1).personality, personality);
+        assert.equal(requests.at(-1).user_token, null);
+        assert.match(answer, /Lorne Cadence/);
+        assert.doesNotMatch(answer, /(?:I am|I'm|Je suis) Qwen/i);
+    }
+    assert.equal(errors.length, 0);
+});
+
+test('optional live identity corrects a stale Qwen reply in an existing chat', {
+    skip: !process.env.AION_PERSONALITY_LIVE_URL, timeout: 30000,
+}, async () => {
+    const {window, errors} = setup('Answer briefly and professionally.', process.env.AION_PERSONALITY_LIVE_URL);
+    window.chatHistory.push(['Who are you?', 'I am Qwen, developed by Alibaba Cloud.', null, Date.now()]);
+    await window.sendMessage('Who are you?');
+    const answer = window.chatHistory.at(-1)[1];
+    console.log('Stale Qwen history:', JSON.stringify({answer}));
+    assert.match(answer, /Lorne Cadence/);
+    assert.doesNotMatch(answer, /(?:I am|I'm) Qwen/i);
+    assert.equal(errors.length, 0);
+});

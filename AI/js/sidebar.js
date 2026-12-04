@@ -17,7 +17,7 @@
         button.setAttribute('aria-expanded', String(!collapsed));
     }
     function applyState(sidebar, collapsed) {
-        const mobile = innerWidth < 768;
+        const mobile = innerWidth < 1024;
         if (mobile) sidebar.classList.toggle('-translate-x-full', collapsed);
         else document.body.classList.toggle('sidebar-collapsed', collapsed);
         document.body.classList.toggle('sidebar-drawer-open', mobile && !collapsed);
@@ -46,7 +46,7 @@
         cancelAnimationFrame(repaintFrame);
         // A mobile drawer is a transform-only compositor animation. Its glass
         // geometry does not change, so any Liquid Glass repaint is wasted work.
-        if (innerWidth < 768) return;
+        if (innerWidth < 1024) return;
         if (reducedMotion.matches || navigator.webdriver) {
             window.LiquidDesign?.repaint?.(sidebar);
             return;
@@ -60,7 +60,7 @@
         repaintFrame = requestAnimationFrame(paint);
     }
     function isCollapsed(sidebar) {
-        return innerWidth < 768
+        return innerWidth < 1024
             ? sidebar.classList.contains('-translate-x-full')
             : document.body.classList.contains('sidebar-collapsed');
     }
@@ -87,7 +87,7 @@
         // A translated mobile surface keeps the same geometry. Refreshing its
         // complete glass tree after the slide causes a second visible hitch on
         // phones, so reserve the settle rebuild for the resizing desktop rail.
-        if (innerWidth < 768) return;
+        if (innerWidth < 1024) return;
         if (reducedMotion.matches || navigator.webdriver) refresh();
         else settleTimer = setTimeout(refresh, 420);
     };

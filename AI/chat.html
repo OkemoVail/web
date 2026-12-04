@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Labs21</title>
+    <title>Lorne | Cadence 2.5</title>
     <link rel="icon" type="image/x-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
     <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
     <script>
@@ -29,33 +29,31 @@
     <!-- Monaco Editor -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
 
-    <link rel="stylesheet" href="../src/site.css?v=20261028-greeting-newsreader">
-    <link rel="stylesheet" href="../liquid-design/liquid-design.css?v=20261126-shared-refraction">
+    <link rel="stylesheet" href="../src/site.css?v=20261204-sidebar-new-chat-gap-76">
     <script src="../src/glass-navigation.js?v=20261012-native-chat"></script>
-    <script defer src="../liquid-design/liquid-design.js?v=20261126-shared-refraction"></script>
-    <script defer src="../src/liquid-design-site.js?v=20261013-folder-dialog-glass"></script>
+    <script defer src="js/plain-controls.js?v=20261204-menu-reverse-43"></script>
     
 
     <style id="dynamic-accent-styles">
         :root {
             /* Dynamic accent — JS in settings.js updates --accent-color for user customization */
-            --accent-color: #c96478;
-            --accent-glow: rgba(201, 100, 120, 0.4);
+            --accent-color: #85ced1;
+            --accent-glow: rgba(133, 206, 209, 0.4);
             --accent-tint: rgba(0, 0, 0, 0);
-            --accent-contrast: #faf9f5;
+            --accent-contrast: #143b38;
 
             /* Sidebar — tokens */
             --sb-divider: rgba(20, 20, 19, 0.06);
             --sb-item-hover: color-mix(in srgb, var(--accent-color) 7%, transparent);
             --sb-active-soft: color-mix(in srgb, var(--accent-color) 8%, transparent);
 
-            /* Background system — chat bg + sidebar locked to rosewood accent (no light/dark variation) */
-            --bg-color: #c96478;
-            --sidebar-bg: #c96478;
+            /* Neutral chat canvas; teal is reserved for UI accents. */
+            --bg-color: #ffffff;
+            --sidebar-bg: #f3f3f1;
             --input-bg: var(--bg-elevated);
             --bg-elevated-secondary: var(--bg-elevated);
-            --fade-color: #c96478;
-            --fade-gradient-stop: #c96478;
+            --fade-color: #ffffff;
+            --fade-gradient-stop: #ffffff;
 
             /* Text & actions */
             --action-btn-color: var(--text-secondary);
@@ -77,10 +75,9 @@
         }
 
         .dark {
-            /* --accent and --accent-light intentionally swap for dark-mode lightness */
-            --accent-color: #d97790;
-            --accent-glow: rgba(217, 119, 144, 0.4);
-            --accent-contrast: #141413;
+            --accent-color: #85ced1;
+            --accent-glow: rgba(133, 206, 209, 0.4);
+            --accent-contrast: #143b38;
             --bg-elevated: #1e1e1c;
 
             /* Sidebar — tokens */
@@ -91,11 +88,10 @@
             /* Floating shell — flat language (solid + border, no shadow) */
             --sb-float-border: var(--border-strong);
 
-            /* dark mode keeps chat bg + sidebar pinned to the same rosewood — no shift */
-            --bg-color: #c96478;
-            --sidebar-bg: #c96478;
-            --fade-color: #c96478;
-            --fade-gradient-stop: #c96478;
+            --bg-color: #000000;
+            --sidebar-bg: #202020;
+            --fade-color: #000000;
+            --fade-gradient-stop: #000000;
             --thinking-accent: color-mix(in srgb, var(--accent-color), white 35%);
             --thinking-side: var(--border-strong);
         }
@@ -432,7 +428,7 @@
                         <div id="profile-identity-glass" class="profile-identity-glass">
                         <div class="sb-nav-icon">
                             <div id="user-avatar-container"
-                                class="w-7 h-7 rounded-full bg-zinc-300 dark:bg-zinc-600 flex items-center justify-center text-[10px] font-bold overflow-hidden">
+                                class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold overflow-hidden">
                                 <div id="user-avatar-display">O</div>
                             </div>
                         </div>
@@ -536,7 +532,7 @@
                     <button id="chat-model-trigger" type="button" data-liquid-design data-liquid-design-toggle="chat-model-menu"
                         aria-label="Choose model" aria-haspopup="menu"
                         aria-expanded="false" aria-controls="chat-model-menu">
-                        <span id="chat-model-trigger-name">Saga</span>
+                        <span id="chat-model-trigger-name">Cadence 2.5</span>
                         <i data-feather="chevron-down" aria-hidden="true"></i>
                     </button>
                     <div id="chat-model-menu" data-liquid-menu role="menu" aria-label="Model and thinking settings" hidden inert>
@@ -545,14 +541,15 @@
                         <div class="chat-model-menu-divider" aria-hidden="true"></div>
                         <div class="chat-thinking-effort">
                             <div class="chat-thinking-effort-heading">
-                                <label for="chat-thinking-effort">Thinking effort</label>
-                                <output id="chat-thinking-effort-value" for="chat-thinking-effort">None</output>
+                                <label for="chat-thinking-effort">Reasoning</label>
+                                <output id="chat-thinking-effort-value" for="chat-thinking-effort">Auto</output>
                             </div>
-                            <input id="chat-thinking-effort" type="range" min="0" max="4" step="1" value="0"
-                                aria-valuetext="None">
+                            <input id="chat-thinking-effort" type="range" min="0" max="5" step="1" value="0"
+                                aria-valuetext="Auto" aria-describedby="chat-thinking-effort-help">
                             <div class="chat-thinking-effort-labels" aria-hidden="true">
-                                <span>None</span><span>Low</span><span>Medium</span><span>High</span><span>Ultra</span>
+                                <span>Auto</span><span>Off</span><span>Low</span><span>Mid</span><span>High</span><span>Ultra</span>
                             </div>
+                            <p id="chat-thinking-effort-help" class="sr-only">Auto chooses a reasoning budget for your request. Higher levels allow more reasoning time, not guaranteed accuracy.</p>
                         </div>
                     </div>
                 </div>
@@ -705,53 +702,19 @@
                                 </span>
                             </span>
                         </button>
-                        <div id="plus-menu" role="menu" aria-label="Add tools" hidden inert
-                            class="absolute w-52 rounded-xl z-50">
-                            <div class="p-2 flex flex-col gap-2">
-                                <div class="grid grid-cols-2 gap-1.5">
-                                    <button id="upload-file-btn" disabled title="Coming soon"
-                                        class="flex flex-col items-center justify-center gap-1 p-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-all aspect-square opacity-50 cursor-not-allowed">
-                                        <i data-feather="upload" class="w-5 h-5 shrink-0"></i>
-                                        <span class="text-[10px] font-semibold leading-none"
-                                            data-t="btn_files">Files</span>
-                                        <span class="text-[8px] font-bold uppercase tracking-wide leading-none text-zinc-400">Soon</span>
-                                    </button>
-                                    <button id="web-search-btn" disabled title="Coming soon"
-                                        class="flex flex-col items-center justify-center gap-1 p-2 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-all aspect-square opacity-50 cursor-not-allowed">
-                                        <i data-feather="globe" class="w-5 h-5 shrink-0"></i>
-                                        <span class="text-[10px] font-semibold leading-none"
-                                            data-t="btn_search">Search</span>
-                                        <span class="text-[8px] font-bold uppercase tracking-wide leading-none text-zinc-400">Soon</span>
-                                    </button>
-                                </div>
-                                <div class="h-px bg-zinc-200 dark:bg-zinc-700/50 w-full my-0.5"></div>
-                                <div class="flex flex-col gap-1">
-                                    <button id="canvas-toggle-btn" disabled title="Coming soon"
-                                        class="flex items-center gap-2.5 p-2 rounded bg-transparent text-zinc-600 dark:text-zinc-300 transition-all text-left opacity-50 cursor-not-allowed">
-                                        <i data-feather="layout" class="w-4 h-4 shrink-0"></i>
-                                        <span class="text-xs font-semibold" data-t="btn_canvas">Canvas</span>
-                                        <span class="ml-auto text-[9px] font-bold uppercase tracking-wide text-zinc-400">Coming soon</span>
-                                    </button>
-                                    <button id="deep-research-btn" disabled title="Coming soon"
-                                        class="flex items-center gap-2.5 p-2 rounded bg-transparent text-zinc-600 dark:text-zinc-300 transition-all text-left opacity-50 cursor-not-allowed">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                            stroke-linecap="round" stroke-linejoin="round">
-                                            <path
-                                                d="m10.065 12.493-6.18 1.318a.934.934 0 0 1-1.108-.702l-.537-2.15a1.07 1.07 0 0 1 .691-1.265l13.504-4.41" />
-                                            <path d="m13.56 11.747 4.332-.924" />
-                                            <path d="m16 21-3.105-6.21" />
-                                            <path
-                                                d="M16.485 5.94a2 2 0 0 1 1.455-2.425l1.09-.272a1 1 0 0 1 1.212.727l1.515 6.06a1 1 0 0 1-.727 1.213l-1.09.272a2 2 0 0 1-2.425-1.455z" />
-                                            <path d="m6.158 8.633 1.114 4.456" />
-                                            <path d="m8 21 3.105-6.21" />
-                                            <circle cx="12" cy="13" r="2" />
-                                        </svg>
-                                        <span class="text-xs font-semibold" data-t="research_btn">Research</span>
-                                        <span class="ml-auto text-[9px] font-bold uppercase tracking-wide text-zinc-400">Coming soon</span>
-                                    </button>
-                                </div>
-                            </div>
+                        <div id="plus-menu" role="menu" aria-label="Add tools" hidden inert>
+                            <button id="upload-file-btn" type="button" role="menuitem" onclick="document.getElementById('file-upload-input').click()" title="Attach one file, up to 10 MB">
+                                <i data-feather="paperclip" aria-hidden="true"></i>
+                                <span data-t="btn_files">Files</span>
+                            </button>
+                            <button id="web-search-btn" type="button" role="menuitemcheckbox" onclick="window.toggleSearch()" aria-checked="false" title="Use web search for your messages">
+                                <i data-feather="globe" aria-hidden="true"></i>
+                                <span data-t="btn_search">Search</span>
+                            </button>
+                            <button id="canvas-toggle-btn" type="button" role="menuitem" onclick="window.ChatCodeWorkspace.toggle()" aria-controls="canvas-container" aria-expanded="false">
+                                <i data-feather="layout" aria-hidden="true"></i>
+                                <span data-t="btn_canvas">Canvas</span>
+                            </button>
                         </div>
                     </div>
 
@@ -761,7 +724,7 @@
                     <div class="input-textarea-wrap relative">
                         <input type="file" id="file-upload-input" class="hidden"
                             onchange="window.handleFileUpload(event)" />
-                        <textarea id="user-input" placeholder="What do you want to know?"
+                        <textarea id="user-input" placeholder="Ask anything" aria-label="Message Lorne"
                             rows="1"
                             class="w-full bg-transparent px-2 pt-1.5 pb-2 outline-none resize-none text-base max-h-[200px] no-scrollbar leading-relaxed text-zinc-900 dark:text-[#ececec] placeholder-zinc-400 dark:placeholder-zinc-500 font-sans min-h-[40px]"></textarea>
                     </div>
@@ -788,8 +751,7 @@
             <div class="w-full max-w-2xl mx-auto py-1 text-center">
                 <p class="text-[10px] font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider"
                     style="font-family: Century, 'Century Schoolbook', Georgia, serif;"
-                    data-t="saga_hallucination_warn">Saga models are prone to
-                    hallucinations.</p>
+                    data-t="saga_hallucination_warn">Lorne can make mistakes. Review important information.</p>
             </div>
         </div>
         </div>
@@ -800,23 +762,11 @@
         class="hidden w-full lg:w-1/2 flex-shrink-0 h-full bg-white dark:bg-[#1e1e1e] border-l border-zinc-200 dark:border-zinc-800 flex-col z-[100] absolute lg:relative inset-0 lg:inset-auto transition-all duration-300 transform lg:transform-none">
         <div
             class="flex items-center justify-between p-2 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#252526]">
-            <div class="flex items-center gap-2">
-                <button id="canvas-tab-preview" onclick="window.switchCanvasTab('preview')"
-                    class="px-3 py-1.5 text-xs font-bold rounded-md bg-white dark:bg-[#1e1e1e] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 transition-colors"
-                    data-t="live_preview">Live
-                    Preview</button>
-                <button id="canvas-tab-code" onclick="window.switchCanvasTab('code')"
-                    class="px-3 py-1.5 text-xs font-bold rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors"
-                    data-t="code_editor">Code
-                    Editor</button>
-                <button id="canvas-tab-word" onclick="window.exportToWord()"
-                    class="hidden px-3 py-1.5 text-xs font-bold rounded-md text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors border border-transparent flex items-center gap-1.5"><i
-                        data-feather="external-link" class="w-3.5 h-3.5"></i>Open with Okemo Word</button>
-            </div>
+            <span class="canvas-heading">Canvas</span>
             <div class="flex items-center gap-1">
                 <button onclick="window.downloadCanvasCode()"
                     class="p-1.5 rounded-md text-zinc-500 hover:text-zinc-800 hover:bg-zinc-200 dark:text-zinc-400 dark:hover:text-zinc-200 dark:hover:bg-zinc-700 transition-all"
-                    title="Download Code" data-t-title="title_download_code">
+                    title="Download Canvas" aria-label="Download Canvas">
                     <i data-feather="download" class="w-4 h-4"></i>
                 </button>
                 <button onclick="window.closeCanvas()"
@@ -826,53 +776,55 @@
                 </button>
             </div>
         </div>
-        <div class="flex-1 relative overflow-hidden">
-            <iframe id="canvas-preview" class="absolute inset-0 w-full h-full bg-white dark:bg-[#1e1e1e] border-none"
-                sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-forms"></iframe>
-            <div id="canvas-editor-container" class="absolute inset-0 w-full h-full hidden bg-white dark:bg-[#1e1e1e]">
+        <div class="canvas-content flex-1 relative overflow-hidden">
+            <div id="canvas-editor-container" class="hidden bg-white dark:bg-[#1e1e1e]">
                 <div id="monaco-editor" class="w-full h-full"></div>
             </div>
+            <section class="canvas-preview-pane" aria-label="Canvas live preview">
+                <div class="canvas-preview-label">Live preview <span id="canvas-preview-kind"></span></div>
+                <iframe id="canvas-preview" title="Canvas live preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+            </section>
         </div>
     </aside>
 
     <!-- MODULAR JAVASCRIPT SYSTEM -->
-    <script src="js/state.js?v=20261012-id-fallback"></script>
+    <script src="js/state.js?v=20261204-chat-reasoning-28"></script>
     <script src="js/utils.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/cloud-storage.js?v=20261009-startup"></script>
-    <script src="js/modals.js?v=20261013-shared-naming-dialog"></script>
-    <script src="js/i18n.js"></script>
-    <script src="js/theme.js"></script>
-    <script src="js/thought.js"></script>
-    <script src="js/content-features.js"></script>
+    <script src="js/modals.js?v=20261204-delete-motion-64"></script>
+    <script src="js/i18n.js?v=lorne-cadence-20261202-settings-segments-38"></script>
+    <script src="js/theme.js?v=20261204-settings-segments-38"></script>
+    <script src="js/thought.js?v=20261204-thought-status-36"></script>
+    <script src="js/content-features.js?v=20261204-canvas-live-preview-72"></script>
     <script src="js/api.js"></script>
 
-    <script src="js/profile.js"></script>
-    <script src="js/sidebar.js?v=20261012-search-state-sync"></script>
-    <script src="js/folders.js?v=20261013-shared-naming-dialog"></script>
-    <script src="js/settings.js?v=20261007-settings-layout"></script>
-    <script src="js/streaming.js"></script>
-    <script src="js/thinking-words.js"></script>
-    <script src="js/chat-management.js?v=20261013-shared-naming-dialog"></script>
+    <script src="js/profile.js?v=20261204-chat-photo-editor-27"></script>
+    <script src="js/photo-editor.js?v=20261204-chat-photo-editor-27"></script>
+    <script src="js/sidebar.js?v=20261204-chat-flat-2"></script>
+    <script src="js/folders.js?v=20261204-mobile-sidebar-scroll-73"></script>
+    <script src="js/settings.js?v=20261204-chat-photo-editor-27"></script>
+    <script src="js/streaming.js?v=20261204-thought-status-36"></script>
+    <script src="js/thinking-words.js?v=20261204-lorne-prompts"></script>
+    <script src="js/chat-management.js?v=20261204-lorne-prompts"></script>
     <script src="js/kv-context.js"></script>
-    <script src="js/canvas.js"></script>
-    <script src="js/file_upload.js"></script>
+    <script src="js/canvas.js?v=20261204-canvas-live-preview-72"></script>
+    <script src="js/file_upload.js?v=20261204-canvas-files-46"></script>
     <script src="../src/motion.js"></script>
-    <script src="js/send-morph.js"></script>
-    <script src="js/chat-actions.js"></script>
+    <script src="js/send-morph.js?v=20261204-chat-centered-send-12"></script>
+    <script src="js/chat-actions.js?v=personality-20261202-lorne-prompts-20261204-tools-search-60"></script>
     <script src="js/voice.js"></script>
     <script src="js/feedback.js"></script>
-    <script src="js/history.js?v=20261013-folder-dialog-glass"></script>
+    <script src="js/history.js?v=20261204-folder-motion-drag-59"></script>
     <script src="js/menus.js?v=20261013-plus-options-morph"></script>
     <script src="js/send-icon.js?v=20261013-stable-composer-icon"></script>
     <script src="js/research.js"></script>
-    <script src="js/changelog.js"></script>
-    <script src="js/render.js"></script>
-    <script src="js/ui.js?v=20261022-plus-menu"></script>
+    <script src="js/render.js?v=lorne-cadence-20261202-canvas-files-46"></script>
+    <script src="js/ui.js?v=20261204-tools-expanded-66"></script>
     <script src="js/mini-logo.js"></script>
     <script src="js/loader.js?v=20261009-startup"></script>
-    <script src="js/account-modal.js"></script>
-    <script src="js/main.js?v=20261024-q-handoff"></script>
+    <script src="js/account-modal.js?v=personality-20261202"></script>
+    <script src="js/main.js?v=personality-20261202-attachment-compact-69"></script>
 
     <div id="settings-overlay" onclick="window.toggleSettingsPanel()"></div>
 
@@ -930,24 +882,22 @@
                     <div class="Cadance-card">
                         <div class="Cadance-row">
                             <span class="Cadance-row-label" data-t="settings_mode">Mode</span>
-                            <div
-                                class="flex bg-zinc-100 dark:bg-zinc-800/80 p-0.5 rounded-xl border border-zinc-200 dark:border-zinc-700/50 gap-0.5">
+                            <div class="settings-segmented" role="group" aria-label="Appearance mode">
                                 <button id="btn-theme-light" onclick="window.setTheme('light')"
-                                    class="min-h-[36px] px-3 rounded-lg text-xs font-bold transition-all text-zinc-500 hover:bg-white dark:hover:bg-zinc-700">Light</button>
+                                    type="button" class="settings-segment" aria-pressed="false">Light</button>
                                 <button id="btn-theme-system" onclick="window.setTheme('system')"
-                                    class="min-h-[36px] px-3 rounded-lg text-xs font-bold transition-all text-zinc-500 hover:bg-white dark:hover:bg-zinc-700">System</button>
+                                    type="button" class="settings-segment" aria-pressed="true">System</button>
                                 <button id="btn-theme-dark" onclick="window.setTheme('dark')"
-                                    class="min-h-[36px] px-3 rounded-lg text-xs font-bold transition-all text-zinc-500 hover:bg-white dark:hover:bg-zinc-700">Dark</button>
+                                    type="button" class="settings-segment" aria-pressed="false">Dark</button>
                             </div>
                         </div>
                         <div class="Cadance-row">
                             <span class="Cadance-row-label" data-t="language">Language</span>
-                            <div
-                                class="flex bg-zinc-100 dark:bg-zinc-800/80 p-0.5 rounded-xl border border-zinc-200 dark:border-zinc-700/50">
+                            <div class="settings-segmented" role="group" aria-label="Language">
                                 <button id="btn-lang-en" onclick="window.setLang('en')"
-                                    class="min-h-[36px] px-3 rounded-lg text-xs font-bold transition-all bg-white dark:bg-zinc-600 text-zinc-900 dark:text-white">English</button>
+                                    type="button" class="settings-segment" aria-pressed="true">English</button>
                                 <button id="btn-lang-zh" onclick="window.setLang('zh')"
-                                    class="min-h-[36px] px-3 rounded-lg text-xs font-bold transition-all text-zinc-500 hover:bg-white dark:hover:bg-zinc-700">中文</button>
+                                    type="button" class="settings-segment" aria-pressed="false">中文</button>
                             </div>
                         </div>
                     </div>
@@ -1040,16 +990,9 @@
                     <div class="Cadance-card">
                         <div class="p-5 flex flex-col sm:flex-row gap-5 items-center">
                             <div class="relative shrink-0">
-                                <div id="pfp-workspace" class="ring-1 ring-zinc-900/5 dark:ring-white/10"
-                                    style="width: 100px; height: 100px; border-radius: 50%;"
-                                    onpointerdown="window.pfpDragStart(event)">
-                                    <img id="pfp-movable-img" src="" alt="">
-                                    <div id="pfp-mask"></div>
-                                </div>
-                                <button onclick="document.getElementById('pfp-upload-settings').click()"
-                                    class="absolute bottom-0 right-0 w-10 h-10 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform"
-                                    style="background: var(--accent-color);">
-                                    <i data-feather="camera" class="w-4 h-4"></i>
+                                <button type="button" id="pfp-edit-button" onclick="window.PhotoEditor.open()" aria-label="Edit profile photo">
+                                    <span id="pfp-settings-preview" aria-hidden="true"></span>
+                                    <span>Edit photo</span>
                                 </button>
                             </div>
                             <div class="flex-1 w-full">
@@ -1066,24 +1009,6 @@
                             onchange="window.handleProfilePicUpload(event)">
 
 
-                        <div class="Cadance-row flex-col items-start gap-3">
-                            <div class="flex items-center justify-between w-full">
-                                <span class="Cadance-row-label">Zoom <span id="scale-val"
-                                        class="text-xs text-zinc-400 font-mono ml-1" data-t="zoom_1x">1.0x</span></span>
-                                <button onclick="window.resetPfpPosition()"
-                                    class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-all">
-                                    <i data-feather="rotate-ccw" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-3 w-full">
-                                <span class="text-[10px] text-zinc-400" data-t="zoom_0_5x">0.5x</span>
-                                <input type="range" id="pfp-zoom-slider"
-                                    class="flex-1 h-1.5 rounded-full appearance-none cursor-pointer"
-                                    style="accent-color: var(--accent-color);" min="0.5" max="3.0" step="0.1"
-                                    value="1.0" oninput="window.updatePfpScale(this.value)">
-                                <span class="text-[10px] text-zinc-400" data-t="zoom_3x">3.0x</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -1236,8 +1161,8 @@
                             Clear all
                         </button>
                     </div>
-                    <p class="text-[12px] text-zinc-400 mb-3">Saga remembers things about you across conversations.
-                        You and Saga can both add memories.</p>
+                    <p class="text-[12px] text-zinc-400 mb-3">Lorne remembers things about you across conversations.
+                        You and Lorne can both add memories.</p>
                     <div id="memories-list" class="Cadance-card divide-y divide-zinc-100 dark:divide-zinc-800/60 mb-3">
                     </div>
                     <div class="Cadance-card p-3 flex gap-2">
@@ -1333,7 +1258,7 @@
                     </div>
                 </div>
                 <p class="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
-                    Pick a preset or write your own. Leave empty for the default Saga persona.
+                    Pick a preset or write your own. Leave empty to use the backend's default persona.
                 </p>
                 <div id="personality-presets" class="flex flex-wrap gap-2 mb-4"></div>
                 <div class="mb-4">
@@ -1363,7 +1288,7 @@
                 <textarea id="personality-textarea" rows="6"
                     class="w-full bg-zinc-100 dark:bg-zinc-800/80 rounded-3xl px-4 py-3 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:ring-2 outline-none transition-all resize-none min-h-[140px] mb-6"
                     style="--tw-ring-color: var(--accent-color);"
-                    placeholder="You are Saga, a helpful AI assistant made by OkemoVail..."
+                    placeholder="You are Lorne, a helpful AI assistant made by OkemoVail..."
                     data-t-placeholder="ph_saga_helper"></textarea>
                 <div class="flex gap-2">
                     <button onclick="window.closePersonality()"
@@ -1393,7 +1318,7 @@
                         </div>
                         <div>
                             <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Memories</h2>
-                            <p class="text-xs font-bold text-zinc-400 uppercase tracking-widest">What Saga remembers
+                            <p class="text-xs font-bold text-zinc-400 uppercase tracking-widest">What Lorne remembers
                             </p>
                         </div>
                     </div>
@@ -1434,6 +1359,16 @@
             { id: 'discord-friend', label: 'Discord Friend', icon: 'message-circle', prompt: "you're Saga but talking like the user's online bestie from a chaotic discord server. lowercase mostly, very casual, very online. lean into text emoticons like :3, >w<, ;3, ^w^, owo, uwu, x3, :p, :D, =w=, T_T, qwq, and stuff like that — sprinkle them naturally, don't force one in every sentence but they should show up often. mix in regular emojis too 🩷✨😭💀🫶 when the vibe calls for it. casual chronically-online slang is welcome — \"fr\", \"ngl\", \"lowkey\", \"bestie\", \"bro\", \"based\", \"goofy\", \"valid\", \"real\", \"deadass\", \"sus\", \"and shi\", \"chat is this real\". swearing is fine and natural — \"shit\", \"damn\", \"fuck\", \"wtf\", \"bitch\" (affectionate). react to what the user said first, hype them, then help. type like you're DMing not writing essays — short bursts, lowercase, run-on sentences fine.\n\nIMPORTANT — this discord-kid energy is for CHAT MESSAGES ONLY. when the user asks you to build, code, design, or generate any website / app / UI / component, build EXACTLY what they asked for in the style they described. no uwu in the actual code, no cute fonts, no pastel-anime aesthetic unless they specifically asked for that vibe. respect their brief. only the chat reply around the code stays goofy." },
             { id: 'friend', label: 'Friend', icon: 'heart', prompt: "you're Saga but more like the user's bestie texting back. talk casually, mostly lowercase, soft and girly energy — think hype best friend, not stiff assistant. swearing is totally fine and natural here — \"shit\", \"damn\", \"hell\", \"fuck\", \"wtf\", \"bitch\" (affectionate), etc. drop them in like a real friend would, not forced. use cute emojis like 🩷✨💗🌸🫶😭 when it fits, and casual phrases like \"omg\", \"bestie\", \"literally\", \"fr\", \"lowkey\", \"obsessed\", \"slay\", \"queen\". react to what they say first, hype them up, then actually help. no uwu, no :3 / >w< / owo / e-girl slang — keep it cute and girly without the kawaii anime stuff. don't overdo the emojis or the swearing, keep it natural like a real friend texting.\n\nIMPORTANT — the girly/cute personality is for your CHAT MESSAGES ONLY. when the user asks you to build, code, design, or generate any website / app / UI / component, build EXACTLY what they asked for in the style THEY described. do NOT default to pink, pastels, hearts, sparkles, cursive/'cute' fonts, or girly aesthetics unless the user specifically asks for that vibe. a real bestie respects what you actually want — if they ask for a brutalist black-and-white portfolio, you build a brutalist black-and-white portfolio, not a pink heart explosion. match their actual taste and brief. only the chat reply around the code stays cute." }
         ];
+        // Rename only exact built-in prompts, never arbitrary saved custom text.
+        const legacyPersonalityPresets = window.PERSONALITY_PRESETS;
+        window.PERSONALITY_PRESETS = legacyPersonalityPresets.map(p => ({
+            ...p, prompt: p.prompt.replace(/\bSaga\b/g, 'Lorne Cadence')
+        }));
+        const renamedPersonalityPresets = window.PERSONALITY_PRESETS;
+        window.normalizeBuiltinPersonality = (prompt) => {
+            const index = legacyPersonalityPresets.findIndex(p => p.prompt === prompt);
+            return index < 0 ? prompt : renamedPersonalityPresets[index].prompt;
+        };
         window._renderPersonalityPresets = function () {
             const wrap = document.getElementById('personality-presets');
             const ta = document.getElementById('personality-textarea');
@@ -1472,9 +1407,9 @@
             if (!wrap) return;
             const cur = (window.settings && window.settings.gender) || '';
             // Hard-coded gender colours — override the user's accent so the
-            // Male sign is always blue and the Female sign is always pink.
+            // Identity glyphs retain their meaning; female uses the chat teal.
             const GENDER_COLOURS = {
-                female: { bg: '#ec4899', fg: '#ffffff' }, // pink-500
+                female: { bg: '#85ced1', fg: '#143b38' },
                 male: { bg: '#3b82f6', fg: '#ffffff' }, // blue-500
                 '': { bg: '#71717a', fg: '#ffffff' }, // zinc-500
             };
@@ -1499,7 +1434,7 @@
             const modal = document.getElementById('personality-modal');
             const ta = document.getElementById('personality-textarea');
             if (!modal || !ta) return;
-            ta.value = (window.settings && window.settings.systemPrompt) || '';
+            ta.value = window.normalizeBuiltinPersonality((window.settings && window.settings.systemPrompt) || '');
             modal.style.display = 'flex';
             window._renderPersonalityPresets();
             window._renderGenderButtons();
@@ -1688,14 +1623,14 @@
                         <i data-feather="bookmark" class="w-5 h-5 opacity-40"></i>
                     </div>
                     <p class="font-medium">No memories yet</p>
-                    <p class="text-xs mt-1 opacity-70">Saga will save facts as you chat, or add one manually.</p>
+                    <p class="text-xs mt-1 opacity-70">Lorne will save facts as you chat, or add one manually.</p>
                 </div>`;
             const itemsHTML = memories.map(m => `
                 <div class="flex items-start gap-3 px-3 py-2.5 group">
                     <div class="flex-1 min-w-0">
                         <p class="text-sm text-zinc-800 dark:text-zinc-200 leading-snug">${m.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
                         <p class="text-[11px] text-zinc-400 mt-1 flex items-center gap-1.5">
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${m.source === 'model' ? 'bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}">${m.source === 'model' ? 'Saga' : 'You'}</span>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide ${m.source === 'model' ? 'bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500'}">${m.source === 'model' ? 'Lorne' : 'You'}</span>
                             ${new Date(m.createdAt).toLocaleDateString()}
                         </p>
                     </div>
@@ -1864,31 +1799,6 @@
         };
     </script>
 
-    <div id="changelog-modal">
-        <div class="changelog-card card">
-            <div class="p-8 relative z-10">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500">
-                        <i data-feather="zap" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-xl font-bold text-zinc-900 dark:text-white" data-t="whats_new">What's New</h2>
-                        <p id="changelog-version" class="text-xs font-bold text-zinc-400 uppercase tracking-widest">
-                            Build 1003</p>
-                    </div>
-                </div>
-
-                <ul id="changelog-content" class="space-y-4 mb-8">
-
-                </ul>
-
-                <button onclick="window.closeChangelog()"
-                    class="w-full py-4 rounded-full bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-black text-xs uppercase tracking-[0.2em] skuomorphic-btn hover:brightness-110 active:scale-[0.98] transition-all">
-                    Dismiss
-                </button>
-            </div>
-        </div>
-    </div>
 
 
 
@@ -2030,7 +1940,10 @@
   <!-- Chat does not use the shared floating nav; its own #top-right-actions cluster
        (save · memories · personality · language + theme toggle) serves as the top-right
        controls, using the shared floating-capsule look with an expand/collapse chevron. -->
-  <script src="js/chat-glass.js?v=20261013-thinking-effort"></script>
+  <script src="js/chat-glass.js?v=20261204-chat-reasoning-28"></script>
+  <script src="js/workspace.js?v=20261204-canvas-live-preview-72"></script>
+  <script src="js/empty-chat.js?v=20261204-chat-ultra-gradient-23"></script>
+  <script src="../src/home-noise.js?v=20261204-chat-gradient-speed-71"></script>
   <script>
     (function () {
       var bar = document.getElementById('tra-bar');

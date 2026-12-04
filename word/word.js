@@ -531,7 +531,7 @@
                 }
             } catch (err) {
                 requestFailed = true;
-                accumulated = 'Could not reach Oaky — check your connection and try again.';
+                accumulated = 'Could not reach Lorne — check your connection and try again.';
             } finally {
                 isGenerating = false;
                 panel.setAttribute('aria-busy', 'false');
@@ -605,7 +605,7 @@
                 showToast('Selection replaced');
             } else if (replace) {
                 // Replace entire document
-                if (!confirm('Replace the entire document with Oaky\'s response?')) return;
+                if (!confirm('Replace the entire document with Lorne\'s response?')) return;
                 editor.innerText = text;
                 showToast('Document replaced');
             } else {
@@ -630,7 +630,7 @@
             <div class="ai-welcome-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
             <span class="ai-welcome-kicker">Writing partner</span>
             <h4>Work on this draft</h4>
-            <p>Select a passage for precise edits, or ask Oaky to help shape the whole document.</p>
+            <p>Select a passage for precise edits, or ask Lorne to help shape the whole document.</p>
         </div>`;
             responseMap = {};
             msgCounter = 0;

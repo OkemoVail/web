@@ -1,5 +1,2493 @@
 # CLAUDE.md
 
+Sidebar New chat spacing (2026-12-04): user requests smaller New chat bottom
+padding and less space from header controls. New chat wrapper now 5px top/
+bottom (was 12px top/0 bottom); Your Folders heading margin-top 24->5px removes
+the large effective lower gap. Horizontal 12px inset, 48px button target and
+5px header insets retained. CSS tag sidebar-new-chat-gap-76; local only.
+
+Sidebar header 5px correction (2026-12-04): user specifies 5px, superseding
+12px header padding above. Header now 5px all sides/58px height for 48px
+controls; expanded desktop toolbar top/right anchors also 5px. Collapsed
+rail-specific anchors retained. CSS tag sidebar-header-5px-75; local only.
+
+Sidebar header equal padding (2026-12-04): user requests equal header padding
+from sidebar capture. Existing header had 12px top/sides but zero bottom;
+now 12px on all four sides and 72px height accommodates its 48px controls.
+Toolbar stays anchored 12px top/right; collapsed rail rules unchanged. CSS
+tag sidebar-header-insets-74. Local only, no publication or saved-data change.
+
+Mobile sidebar scrolling/Canvas shortcut (2026-12-04): user requests removing
+mobile Canvas button and reports swipes moving chats into folders. Actual CDP
+touch swipe reproduces immediate chat drag ghost (6px shared pointer threshold).
+Touch now bypasses row drag; native pan-y scrolls sidebar/rows. Mouse/pen drag
+retained; touch folder moves remain through explicit row menu. Hide workspace
+Canvas shortcut below existing 1100px full-screen Canvas breakpoint, both chat
+and editor toolbar; Add Canvas/Open in editor and Close remain. Touch regression
+fails before and passes after: real swipe scrollTop >20, no ghost, no chat folder/
+pin mutations, hidden shortcut. Three-width live-preview/reply opening and npm
+18 pass/4 skips pass. Assets mobile-sidebar-scroll-73; local only, unpublished,
+no real saved-chat mutation or physical-device/Safari verification.
+
+Canvas live preview (2026-12-04): user supersedes earlier no-preview direction.
+Canvas now keeps editor above an automatically updating sandboxed preview, with
+180ms edit debounce and unchanged-source guard to avoid restarting interactive
+pages. HTML renders (including full HTML documents in txt drafts), Markdown
+renders as a document, other languages show escaped source without execution.
+Opaque-origin allow-scripts iframe excludes same-origin/account access; CSP
+blocks connections, nested frames, forms and base URL changes. Closing unloads
+preview; theme pushes do not reload. Existing Python Run/Verify controls retained,
+not newly validated. User also reports broken reply Open in editor button;
+exact click failure not reproduced locally. TextContent captures literal source,
+explicit button class/neutral rounded shape/aria-controls added. Real rendered
+reply opening, HTML interaction/isolation, live edits, theme, Markdown/text/source
+and geometry pass Chromium at 390/900/1440 with Monaco CDN blocked (fallback).
+Existing three-width Canvas/files regression passes; npm 18 pass/4 optional skips.
+Assets tagged canvas-live-preview-72. Local only, no publication/backend edits,
+real-user saved-data mutation or Safari/physical-device verification.
+
+Astra homepage copy removal (2026-12-04): user requests removing visible
+“A little direction for the internet.” tagline and “Web results. Source-backed
+answers. Your next rabbit hole.” hint. Removed both paragraphs only; search,
+account/theme header, tour and metadata retained. Local only, unpublished.
+
+Astra homepage account placement (2026-12-04): user supersedes homepage
+search-row placement only: theme/PFP now top-right in 76px desktop/68px phone
+header (24px/20px side inset). Existing same controls move into results header
+beside search and back without recreation; homepage search centred at <=680px.
+Asset tag astra-home-account-top-9. Ten targeted width/theme geometry/return
+identity cases, ten full Astra desk cases, profile-sync regression and Astra
+contracts pass. Phone dark/desktop light captures and matching user images
+reviewed. No saved-data changes, backend edits or publication; local only.
+
+Astra PFP sync repair (2026-12-04): Astra read only /accounts/me profile_pic,
+but Lorne saves edited userPic in __vail_profile__ cloud document. Search and
+login now load that same document through existing cloud-storage.js, with
+account-photo fallback when unavailable and explicit null photo respected.
+Refresh on focus, restored history and relevant storage events; version/token
+guards reject stale responses. Asset tag astra-profile-sync-8. Mocked browser
+regression fails before fix and passes both pages for cloud photo, replacement
+and removal; eight login CSS cases and Astra contracts pass. npm personality
+18 pass/4 optional skips before changes. No real account writes, backend edits
+or publication; actual cross-device/cloud-save success not verified.
+
+Astra search-row verification (2026-12-04): profile/theme centres match hero
+and results search box centres at 320/390/768/1000/1440px in both themes;
+all ten mocked browser cases and Astra helper/contracts pass. Removed top
+Lorne/Images links, retained Images results tab. Search assets refreshed to
+astra-search-row-7. Local only, unpublished. Background full-index pipeline
+reported exit 56; completion/expanded corpus coverage is NOT established.
+
+Astra login CSS repair (2026-12-04): stylesheet loads locally, but explicit
+flex layout overrode native hidden on signed-in/verification panels, showing
+all steps together. Added login-scoped hidden display guard and corrected
+accent selector specificity so Next/Verify/Continue retain aqua fill/dark ink.
+CSS tag astra-login-css-6. tests/astra-login-css.cjs fails before hidden fix,
+passes eight width/theme cases afterward including mocked verification/Back,
+hidden Resend, 48px fields, icon size and no overflow. Astra contracts pass;
+dark phone capture and matching user image show corrected page. Local only,
+no account mutation, backend change or publication; live login.html is 404.
+
+Astra search-row account correction (2026-12-04): user clarifies account/theme
+must share search box y-axis, and removes Lorne/Images header links. One account
+control group moves between hero search row and results header without recreating
+controls. Mobile results grid keeps logo above search and account/theme beside
+search; Images tab retained. Local only, no publication.
+
+Astra profile header (2026-12-04): user requests PFP at far right and light/dark
+beside it. Replaced signed-out Sign in pill with circular accessible account
+icon linked to existing login page; authenticated photo/initial uses the same
+44px target, with initial fallback if photo fails. Theme remains directly left,
+navigation gap 8px. Satoshi, teal, search/auth routing and saved data retained.
+Asset tag astra-profile-bar-5. Local only, no publication.
+
+Free search/index discussion (2026-12-04): user wants free provider or own
+index, mentions 5TB storage. Official Brave pricing checked: Search $5/1000,
+$5 monthly credit (~1000 searches), prepaid and credit card required; not
+unlimited free. Common Crawl offers free corpus access, not ready-made keyword
+search; full corpus petabytes. Recommend small curated local text index first,
+bounded disk budget and explicit corpus scope. 5TB may refer to protected
+Passport backups: no access/write/download authorized, clarify storage target
+and actual free space before any index ingestion. No signup/billing/API key,
+index build or downloads performed.
+
+Astra rate-limit handling (2026-12-04): user asks to fix frequent limits.
+Backend previously mapped provider 202/403 challenges to user 429 and retried
+after 2s; now reports provider-unavailable 503, skips repeat challenge requests
+for >=60s and respects numeric/date Retry-After. Identical concurrent search
+requests share shielded work; existing warm result cache remains first.
+Frontend no longer prefetches result pages on scroll: explicit Load more only,
+and busy-provider copy does not blame user. Asset tag astra-request-care-3.
+25 backend tests, Astra contracts and ten width/theme mocked browser cases
+pass, including zero automatic extra-page requests. Serving-only restart;
+public Sun repro now 503/Retry-After 60 (1.26s, repeat .41s), NOT restored
+relevant results. Official search API recommended for reliable provider access;
+none configured/purchased. Local website only, no publication or training restart.
+
+Astra briefs/compass/relevance follow-up (2026-12-04): user reports broken
+site brief and unrelated results; requested removal and compass-like logo.
+Removed result disclosures/summary fetches and tour dependency, leaving direct
+new-tab titles. Both logos/favicon now share an outlined compass, asset tag
+20261204-astra-compass-2. Ten isolated mocked width/theme browser cases and
+Astra contracts pass, including no brief requests and no AI request on search
+failure. Clear previous source state when a new query starts. Exact live Sun
+query returned Speedtest pages; fresh upstream Bing also returned unrelated
+SERPs, DDG/Mojeek blocked. Backend rejects clearly off-topic ASCII pages before
+caching and tries next source; public repro now returns 429 instead of bad
+sources. This is a safety fix, NOT restored reliable search relevance. Serving
+service alone restarted; training untouched. Website local/unpublished.
+
+Astra search desk (2026-12-04): user approved full local redesign. Search now
+uses neutral light/dark surfaces, Satoshi, compact aqua actions and plain SVG
+branding, without loading Liquid Glass or decorative stars/gradient lettering.
+Web results lead; Answer/Perspectives is beside them at >=1000px and below on
+smaller screens. Theme control preserves vail_theme and follows device/cross-tab
+changes; other saved settings are untouched. Functional IDs, suggestions, routing,
+site briefs, Images preview, follow-ups, Stop, fullscreen and tour retained.
+Assets tagged 20261204-astra-desk-1. Updated obsolete frontend design contracts;
+new ignored tests/astra-desk.cjs uses isolated storage and mocked APIs at
+320/390/768/1000/1440px in both themes. All ten browser cases pass, including
+Stop on a held request; contracts and three-width chat Canvas/files regression
+pass. npm personality contracts also pass (18 pass/4 optional skips).
+Start-page design inspector reports no findings; populated/narrow/dark
+screens reviewed separately. Not live search-quality, physical-device, Safari
+or all-page accessibility proof. No staging, commit, push or publication.
+
+Chat gradient faster (2026-12-04): user requests faster background motion.
+Chat host advances noise time at 2x; homepage/Labs remain 1x. Frame cadence,
+buffer limits, Pause/reduced-motion and palette unchanged. Chat runtime tag
+chat-gradient-speed-71. Local only, no publication.
+
+Search backend fixed (2026-12-04): follow-up to live relevance failure. Backend
+now focuses chat search commands into topic queries and explicitly sets Bing
+English market for ASCII queries; non-ASCII regional behavior unchanged.
+19 backend search/Perspectives tests pass. Serving-only restart loaded fix;
+original public chat request now retrieves official docs.python.org and answers
+with correct source [6]. No frontend change/publication or training-job restart;
+verified repro, not a guarantee that every query returns relevant sources.
+
+Live Search verification (2026-12-04): user asks whether Search works. Public
+API GET /api/search returned HTTP 200/results; actual signed-out chat POST
+with web_search=true returned HTTP 200 and six sources, proving retrieval is
+injected into model context. Quality failure: request to find official Python
+documentation returned unrelated results about the word Find; model correctly
+noted sources did not support docs.python.org URL. Search plumbing works, but
+relevance is not reliable; do not claim fully working grounded search. No fix,
+backend restart, user-chat mutation or publication performed by this check.
+
+Attachment text inset (2026-12-04): user requests Ask anything move right.
+Restored attached textarea 12px horizontal padding only; document stays at
+12px outer inset and one-line compact height remains. Text now starts 24px
+inside shell (25px including border). CSS tag attachment-text-inset-70.
+Local only; no saved-data or publication change.
+
+Attachment compact correction (2026-12-04): user wants document further left
+and less unused height for one line. Visible attachment top/side inset reduced
+24->12px; attached textarea horizontal padding zero so card/text align at 13px
+including border. Attached writing height follows actual copy rather than the
+tool-selected 88px floor (one line 48px); Search/Canvas without file keep their
+expanded floor, bottom controls unchanged. CSS/main tags attachment-compact-69.
+Real upload phone/desktop verifies aligned 13px inset, 48px one-line field and
+growth with four lines; npm 18 pass/4 skips and three-width tools suite pass.
+Local only, no publication or saved-data change.
+
+Attachment flow/insets (2026-12-04): user requests content shift to make room,
+not awkward placeholder padding. Expanded text retains 16px Satoshi and equal
+top/left insets when no attachment. Visible upload row now uses 24px top/side
+insets in normal flow; attached writing area removes duplicate outer top inset,
+leaving 12px card-to-text gap. File card/text share left edge, bottom controls
+retain 12px insets; existing native upload/removal/draft behavior unchanged.
+CSS tag attachment-flow-68. Real HTML upload at 390/1440 verifies identical
+card/text left bounds and 12px gap; phone capture reviewed. Local only.
+
+Selected-tool expanded composer (2026-12-04): user asks photo understanding
+and reference larger Shift+Enter-like writing palette when tools selected.
+Explained current Qwen3-4B text-only image limitation; no vision/OCR install or
+model switch. Composer reuses existing multiline layout when Search/file/open
+Canvas active, min 88px writing field with existing bottom controls. updateUI
+refreshes geometry; deselection returns compact if text fits, preserving draft
+and keyboard shortcuts. main/UI tags tools-expanded-66. Chromium phone/desktop
+Search/file expansion, deselection/draft retention and desktop capture pass;
+three-width Canvas/files suite passes; npm 18 pass/4 skips. Local only.
+
+Tools unavailable cursor (2026-12-04): user screenshot shows prohibited cursor
+over enabled Search. Legacy #plus-menu button CSS unconditionally sets cursor:
+not-allowed; changed enabled tools to pointer with neutral hover feedback,
+reserving prohibited cursor for :disabled only. CSS tag tools-pointer-65.
+Three-width real menu suite passes enabled/cursor for all tools, Search toggle
+on/off and Canvas/files behavior. Actual click failure not reproduced locally;
+this fixes the confirmed misleading unavailable cursor. Local/unpublished.
+
+Delete confirmation motion (2026-12-04): user requests delete animation match
+rename. Shared confirmation cards now have motion-only compact-dialog-motion:
+220ms .98/8px transform and 140ms scrim fade, matching naming; exit teardown
+220ms with inert overlay. Appearance/danger colours and callbacks unchanged.
+Reduced motion skips transitions. CSS/modals tag delete-motion-64. Chromium
+both-theme duration/inert Cancel/exit teardown checks pass, no chats deleted.
+Local only, no publication.
+
+Gradient frame restored (2026-12-04): user explicitly retains original border.
+Removed this task's empty-desktop bottom-padding/border/corner overrides;
+original 12px inset and rounded 1px pane border restored. Full-field desktop
+noise mode remains: colours continue to bottom inside the frame without fade.
+CSS tag chat-gradient-frame-63. Three-width Canvas/files/Search regression
+passes, desktop now asserts original bottom frame geometry. Local only.
+
+Desktop full-pattern correction (2026-12-04): user clarifies gradient fades
+toward bottom, not merely pane gap. Worker explicitly blends noise into palette
+base with vertical weight; prior geometry fix did not remove this. Scheduler
+now sends fullField only for desktop >=1100px chat host; worker uses weight=1
+there, preserving original homepage/Labs/mobile default pixels and bounded
+640px buffers/timing. Chat runtime and worker tags chat-full-field-62. Worker
+regression verifies varied bottom-row colours and exact original default after
+full-field request; existing fidelity/buffer tests pass. Actual live Chromium
+desktop request mode/capture reviewed and resize to mobile restores original
+mode. Static fallback artwork still has its original fade. Local/unpublished.
+
+Desktop gradient bottom (2026-12-04): user requests moving empty-chat gradient
+extend to very bottom. Desktop >=1100px empty chat with Canvas closed removes
+workspace bottom padding and main bottom border/corners so gradient reaches
+viewport edge, retaining sidebar spacing/top/side insets. Populated/Canvas-open
+and mobile layouts unchanged; noise runtime unchanged. CSS tag chat-gradient-
+bottom-61. Chromium 1100/1440 both themes bottom bounds equal viewport, desktop
+capture reviewed; three-width Canvas/files/Search suite passes. Persistent
+desktop gradient-bottom assertion added. Local only, no publication.
+
+Chat tools enabled (2026-12-04): user requests Files/Search/Canvas enabled,
+Research removed. Add menu now has three enabled actions; Search toggles existing
+web_search request routing with aria-checked and active indicator. Research row
+removed and outgoing deep_research forced false so old saved flags cannot
+reactivate it; saved chats/settings retained. Backend train.py already fetches
+web results without account JWT; corrected stale frontend comment, no backend
+edit/restart. UI/chat-actions tags tools-search-60. Three-width browser suite
+passes real menu Search on/off, Canvas opening and existing file picker/draft/
+download tests. npm 18 pass/4 optional skips, including search transport and
+retired Research regression. Live search retrieval/model grounding not tested
+in this change. Local only, no publication.
+
+Folder drag/motion (2026-12-04): user requests drag-target highlight and tiny
+open/close animations. Pointer drag path now marks nearest folder-header
+drag-over, clears on leaving/pin target/finish/cancel; existing native highlight
+retained. Folder toggle updates live DOM instead of rebuilding history, allowing
+220ms reversible grid-row reveal and chevron rotation; open/closed glyph updated.
+Closed contents inert; header Enter/Space and aria-expanded supported. Inner
+wrapper preserves min-height collapse; reorder target/indicator/last-row logic
+adapted to wrapper. Reduced motion skips transitions. Asset tags folder-motion-
+drag-59. Chromium actual intermediate open/close height and pointer highlight
+checks pass. Local only; no profile/chat content or publication change.
+
+Tiny folder icons (2026-12-04): user requests icons beside folder text and
+open/closed sidebar states. Shared inline 16px outlined folderGlyph in folders.js
+used for Your Folders heading, move picker names, and actual sidebar folders;
+folder.isOpen selects open versus closed geometry. Chevron retained separately.
+Picker current marker class scoped so name retains normal text size/alignment.
+CSS/folders/history tag folder-icons-58. Chromium DOM checks pass heading,
+picker and distinct open/closed paths. Local only; no saved-state/publication.
+
+Folder GUI/shared naming (2026-12-04): user requests graphical Move to folder,
+create prompt when empty, and New folder exact same styling as rename chat.
+Replaced native numbered prompt with compact root dialog: folder rows/current
+marker, no-folder Chats destination, Create folder mode, empty-folder name form
+and teal Create and move. Existing move persistence/unpin semantics retained;
+pending actions disable buttons, failure stays visible and retry reuses created
+folder to avoid duplicates. Compact naming CSS/class and retired-glass removal
+now shared by chat/folder dialogs (folder Rename/Create labels retained).
+Focus trap excludes hidden controls. CSS/modals/folders tag folder-picker-57.
+Chromium 390/1440 both themes empty-create/move/unpin/root move and New folder
+400px/44px/220ms parity pass; phone capture reviewed. npm 17 pass/4 skips.
+No real user-chat/profile edits or publication; local only.
+
+Rename quick/teal (2026-12-04): user requests faster pop-up and teal Save.
+Chat naming only: entrance transform reduced .92/30px -> .98/8px, duration
+500 -> token dur-2 220ms; overlay fade token dur-1 140ms, reduced-motion off.
+Save uses approved Aqua Splash #85ced1/dark teal #143b38, hover #9ed8da.
+CSS tag rename-quick-teal-56. Chromium light/dark computed duration/fill/ink
+checks pass. Folder dialogs and naming handlers unchanged; local/unpublished.
+
+Compact rename chat (2026-12-04): user approves changing supplied oversized
+rename screenshot. Chat-only naming card now <=400px/24px padding/18px corners,
+20px Satoshi heading, visible 44px outlined input, right-aligned 44px neutral
+Cancel and black/light Save. Removed retired glass attributes only for chat
+naming; folders untouched. Added Chat title accessible input label, existing
+selected title/Enter/Escape/focus trap/rename callback retained. High-specificity
+dark input reset needed shell-qualified selector to retain 44px field. CSS and
+modals tag rename-chat-55. Chromium phone/desktop both themes field/card bounds
+and Enter callback pass; settled phone capture reviewed. npm 17 pass/4 skips.
+Local only, no saved-chat edits in user profile or publication.
+
+Canvas txt-first (2026-12-04): user clarifies AI decides file format, new
+Canvas begins .txt. Explicit plaintext global/init fallback, preserving saved
+draft language; txt/md/document aliases normalized for editor/download. Backend
+current language now descriptive not binding; model chooses task-appropriate
+format unless user specifies. Asset tags canvas-txt-first-54. Three-width Canvas
+download/toggle/file tests and backend context test pass. Serving-only service
+restarted for instruction change; no training/data/website publication change.
+
+Canvas title inset correction (2026-12-04): user identifies title top gap
+larger than left. 20px title line centred in 44px toolbar targets adds 12px
+vertical space, absent horizontally. Added 12px title-only left padding so
+text starts 24px inside toolbar on both axes (25px including pane border).
+CSS tag canvas-title-inset-53. Chromium 390/900/1440 Canvas suite passes;
+desktop Range/text start versus title line-box top equality asserted. Glyph
+ink includes font ascender bearings; this is line-box geometry, not raster proof.
+No toolbar height, button target, theme, draft or publication change.
+
+Menu separation/Canvas type (2026-12-04): user reports history menu blending
+into sidebar and mismatched Canvas text. Root history menu now opaque white
+light/#303030 dark with existing shadow-float; bg-white token was also #202020
+like dark sidebar, so explicit page-local fill is necessary. Canvas heading
+and toggle share Satoshi 14px/500/20px line-height and normal tracking.
+CSS tag menu-canvas-type-52. Chromium 390/900/1440 history geometry/layer/
+both-theme distinct-fill/shadow and Canvas behavior/type parity pass. Local only.
+
+Canvas visible-inset follow-up (2026-12-04): equal button boxes missed
+inline SVG baseline offset; toolbar icon buttons now flex-centre 20px glyphs
+inside 44px targets. Broad icon-button width then squeezed mobile Canvas label
+into 44px, exposing left-edge overflow in user captures. Canvas toggle now
+explicit width:auto with 12px internal sides; icon-only actions stay 44px.
+CSS tag canvas-icon-insets-50. Chromium 390/900/1440 checks actual glyph
+top/right and mobile top/left equality, contained label, toggle/draft/download/
+upload behavior; all pass. Cleared-loader mobile capture reviewed. Local only.
+
+Canvas/files and true header spacing (2026-12-04): Code renamed Canvas;
+same button toggles open/close, remains reachable in mobile editor toolbar.
+User clarified no language dropdown, editor tabs or live preview: removed
+these; Canvas retains editing/local draft, Download and Close. Requested format
+comes from chat/code-fence language, plain text default. Opening alone never
+overwrites draft; model suggestions remain explicitly opened by user. Active
+draft is sent as canvas_context/use_canvas, closed Canvas sends neither.
+Backend no longer forces all Canvas requests to HTML. Files picker enabled,
+single <=10MB text/code/PDF/DOCX/image; attachment-only Send/voice routing fixed,
+file names escaped, stale reads guarded, unreadable-file notice. PDF/DOCX
+extractors installed; OCR package exists but tesseract binary absent, so current
+text-only Qwen cannot read image pixels or OCR locally. Image notice states limit.
+Hidden mobile header wrapper caused desktop extra gap; removed footprint and
+equalized outer desktop workspace/header/editor toolbar insets to 12px. Model
+button constrained to actual available width; existing theme/font preserved.
+Removed redundant Canvas composer indicator that overlapped placeholder.
+CSS/workspace/UI tags 48; other changed scripts 46. Chromium 390/900/1440
+real toggle/draft/download/picker/escaped filename and measured edge spacing
+passes; nine-width both-theme sidebar passes; npm 17 pass/4 optional skips.
+Backend Canvas/personality 16 pass; serving-only service restarted, training
+untouched. Live attachment+Canvas request answered MARIGOLD from text file,
+without HTML. Cleared-loader phone/desktop captures reviewed. Local frontend
+only/unpublished; backend updated for local site's existing API integration.
+
+Header equal insets (2026-12-04): user requests matching model/Code top
+and left/right padding. Workspace header now 12px on every side, replacing
+desktop 12px/20px and phone 8px/12px. Both control paddings remain matching.
+CSS tag header-insets-45. Chromium 390/900/1440 computed inset and button
+padding equality checks pass. Local only; no saved data/publication change.
+
+Composer icon/text gap (2026-12-04): user requests removing uneven space
+between Add and reply placeholder. Compact field inline padding now zero,
+column gap 4px; mirror chrome reserve updated 120->112px for narrower gaps.
+44px Add/Send targets and multiline padding retained. CSS tag composer-gap-44.
+Chromium 390/1440 computed compact padding/gap checks pass. Local only.
+
+Menu reverse animation (2026-12-04): plain Options marked settled at the
+start of close, causing history-menu observer to remove it before animation.
+Bridge now marks opening/closing until actual settlement; inert exit remains
+painted through reverse fade/slide. Plain-controls tag menu-reverse-43.
+Chromium with webdriver guard explicitly disabled verifies closing phase,
+live exit animation, inert panel and teardown after finish. Three-width
+history menu geometry/dismissal suite passes. Local only, no publication.
+
+History menu layering (2026-12-04): user screenshot shows dots above menu.
+Hidden retired duplicate trigger overlay; hit-test then reproduced mobile
+sidebar z-popover+2 above root menu z-popover. Menu anchor now z-popover+3
+to clear drawer while remaining below scrim/dialog. CSS tag history-menu-layer-42.
+Chromium 390/900/1440 tests verify actual topmost menu hit at source dots,
+hidden duplicate overlay, geometry and Escape. Local only, no publication.
+
+History menu anchor follow-up (2026-12-04): screenshot shows actual dots
+present but open actions clipped at viewport right. Legacy anchor/panel CSS
+requires data-lgp-component, absent with plain-controls; root cluster thus
+fell into normal flow and panel shrank to trigger width. Added plain scoped
+fixed anchor/absolute 200px panel with neutral fill, 18px radius and 44px rows.
+Existing controller viewport clamp and handlers retained. CSS tag
+history-menu-anchor-41. Chromium 390/900/1440 real row click now verifies
+panel width/viewport bounds/row anchor and Escape teardown, in addition to
+dot geometry. Local only; no saved data or publication change.
+
+Model highlight shape (2026-12-04): user requests squarish model-row
+highlight. Scoped model-menu option radius is now 8px, overriding legacy
+pill styling; checkmark, hover fill and menu layout unchanged. CSS tag
+model-highlight-40. Chromium phone light/dark actual open/hover computed
+radius checks pass. Local only, no publication or saved-setting change.
+
+Chat history dots (2026-12-04): user reports misplaced three-dot controls.
+Sidebar rows now reserve a 44px trailing action column beside minmax(0,1fr)
+titles; explicit centred button/SVG geometry replaces utility-wrapper padding.
+Existing menu/drag handlers and vertical glyph retained. CSS/history tag
+chat-dots-align-39. Chromium 390/900/1440 short/long title alignment checks
+pass; npm 16 pass/4 optional skips. Local only, no saved data/publication change.
+
+Settings Mode/Language controls (2026-12-04): user requests more pleasing
+buttons in Appearance. Replaced utility/accent-button styling with scoped
+neutral segmented tracks, 10px selected tiles, Satoshi 13px/500, 44px targets
+and no teal resting ring/shadow. Theme/language sync uses aria-pressed instead
+of replacing classes; existing handlers/persistence unchanged. Keyboard outline,
+reduced-motion and forced-color selection retained. CSS/theme/i18n tag
+settings-segments-38. Chromium phone/desktop both-theme actual selection and
+geometry tests pass; npm 16 pass/4 skips. Dark phone/light desktop captures
+reviewed. Unrelated dark accent-list ink remains outside this control task.
+Local only; no profile clearing or publication.
+
+Selected chat ink (2026-12-04): removed legacy accent-contrast !important
+from selected history label; existing sidebar theme-aware primary ink now wins,
+so dark selected titles are readable rather than black. Highlight/layout unchanged.
+CSS tag selected-chat-ink-37. Isolated Chromium light/dark selected-title tests
+pass; npm 16 pass/4 optional skips. Local only; no saved-chat or publication change.
+
+Topic-aware thinking status (2026-12-04): user rejected canned status phases;
+header now uses short excerpts from actual streamed reasoning, preferring latest
+complete sentence, capped at 80 characters. Not a separate model-generated
+summary; no extra inference. Active text subtly pulses, stops when reasoning
+closes; completion shows elapsed client-display time (not server compute time).
+Pointer outline removed, keyboard focus/reduced motion retained. New chats Auto.
+Suppress partial/redundant think delimiters in answer display. Asset tag
+thought-status-36. Chromium six width/theme cases and npm 16 contracts pass
+before final delimiter cleanup. Saved personalities/chats unchanged, local only.
+
+Reply thinking disclosure (2026-12-04): user clarified the requested THINKING
+chevron is the reply's reasoning UI, NOT an effort selector; new chats stay
+Auto. Removed this session's mistaken composer dropdown/default-Off changes.
+Completed and streamed reasoning now start collapsed behind native THINKING
+buttons with aria-expanded/inert, adjacent rotating chevron and reversible
+grid-row reveal; Satoshi/neutral ink replaces serif/left-rule treatment.
+Stream updates retain an explicitly opened section. Full render still defaults
+to collapsed. Rendered reasoning escapes HTML, streaming uses innerText.
+CSS/thought/streaming/render tag thought-disclosure-34. Chromium phone/tablet/
+desktop both-theme disclosure/keyboard/stream tests pass; phone dark capture
+reviewed. npm contracts pass; no live inference, saved-chat edits or publication.
+
+Header dark/alignment (2026-12-04): user screenshot shows pale hamburger in
+dark mode and model label below its centre. Removed legacy model-picker 10px
+translate; empty-chat dark hamburger now charcoal 84% fill/light ink instead
+of unconditional white fill. Gradient/model text colours unchanged. CSS tag
+20261204-header-dark-align-32. Chromium nine-width/both-theme sidebar suite
+passes header centres, dark button colours and prior motion/rounding checks;
+npm 15 pass/4 optional skips. Local only; no profile data or publication changes.
+
+Sidebar rounding/motion (2026-12-04): user requests rounded sidebar then
+reports missing animation. Expanded workspace radius now 24px, desktop rail
+30px. Reproduced tablet snap: >=768px desktop width transition overrides the
+phone-only transform transition; Tailwind independent translate also doubles
+the offscreen distance. All <1024px drawers now use one transform channel and
+360ms site easing, with reduced-motion opt-out. Desktop width morph unchanged.
+CSS tag 20261204-sidebar-motion-31. Chromium nine-width/both-theme regression
+passes actual opening/closing intermediate geometry, radius, hit targets and
+reopen; npm 15 pass/4 optional skips. Local only, no saved-data/publication change.
+
+Sidebar breakpoint repair (2026-12-04): reproduced model/hamburger overlap
+at 900px. Drawer header suppression/promotion stopped at 767px despite JS
+using <1024px; now covers tablets too. Separate workspace <=1099px rules
+also forced the desktop rail fixed and showed a hamburger at 1024–1099px,
+covering its Open button. Sidebar positioning/hamburger now use 1024px;
+the code-editor full-screen breakpoint remains 1100px. CSS tag
+20261204-sidebar-tablet-29. Isolated Chromium nine-width/both-theme real
+open/close/reopen checks pass, including 767/768/1023/1024/1099/1100 boundaries;
+tablet dark capture reviewed. npm served-site checks 16 pass/3 inference skips.
+No real profile/chat data edits, publication or physical-device/Safari claim.
+
+Greeting wording (2026-12-04): replaced "Cookie and Lorne time?" with
+"Lemonade and Lorne time?" so both words start with L. Main asset version
+refreshed; no greeting behavior or saved settings changed. Local only.
+
+Chat prompts (2026-12-04): built-in personality choices now expose Lorne Cadence
+instead of Saga, including exact legacy-preset matching in the modal and outgoing
+requests. Custom saved text and intentional blanks are untouched; no storage
+clearing. Identity fallback and title/thinking-label prompts use Lorne Cadence;
+stale server preset responses are normalized only when matching built-ins.
+Backend /api/system_prompts exposes renamed choices too. Frontend contract plus
+8771 served-byte check: 16 pass, 3 live-inference skips. Local only, unpublished.
+
+Profile photo editor (2026-12-04): user rejects inline scaling and selects an
+iOS-inspired Photo editor, not a Settings/workspace redesign. New chat-only
+photo-editor.js opens a root native dialog (full-screen phone/centred desktop)
+with fixed circular crop, drag, pinch/slider zoom, arrow-key position, Reset,
+Choose photo and explicit Save/Cancel/Escape. Drafts stay in memory; Save exports
+a 512px square PNG so sidebar/Settings share the same image. Legacy crop rendering
+remains for existing photos; only explicit Save resets those crop fields. Original
+image/crop can reopen during this page session; after reload editing starts from
+the saved square, not the original. Limits: 10MB file/40MP decoded image; positions
+clamp to prevent blank edges. Dialog clicks cannot dismiss underlying Settings.
+Failed local Save stays open and restores prior in-memory keys (including absent
+keys); exact prior storage values are restored where storage permits. Existing
+saveSettings quota fallback is checked rather than treated as success. Cloud sync
+is separate after local Save, with failure notice; actual sync unverified.
+Chromium/Firefox three-width both-theme tests pass draft isolation, Cancel/Save,
+synthetic pinch/cancellation, preview-export pixels, matching avatars, failed-save
+rollback, same-session reopening, reload baseline, Reset and edge clamping;
+Chromium additionally passes browser-injected touch pinch. Both engines' sidebar,
+Ultra-gradient and controls suites pass; npm 12 pass/4 optional skips. Phone light
+and desktop dark captures reviewed. Asset tag chat-photo-editor-27. Local only;
+no real-profile edits/data clearing, staging, publication, Safari/physical-device
+or live-inference claim. Inline tests/chat-avatar-crop.mjs is now historical.
+
+Avatar crop parity (2026-12-04): user reports sidebar PFP not matching Settings
+scale. Regression reproduces responsive mask versus hardcoded 280px mapping,
+plus placeholder padding retained when switching to a photo. Photo renderer now
+clears placeholder classes/padding and maps preview image/offsets using actual
+mask width. ResizeObserver refreshes visible preview geometry; zoom/drag saves
+pfpPreviewSize alongside existing crop values for local reload when mask hidden.
+No crop values reset or account/cloud contract changed; cross-device saved
+preview-size sync not claimed. Profile asset tag chat-avatar-crop-26.
+Chromium/Firefox phone/desktop tests compare normalized real Settings/sidebar
+image bounds, zoom, position, reset/rezoom, closed-settings rerender and reload;
+npm 12 pass/4 optional skips. Local only; no publication or real-profile edits.
+
+Avatar ring follow-up (2026-12-04): user still sees grey PFP surround.
+Actual DOM shows 32px avatar inside 40px container whose Tailwind bg-zinc-300/
+dark:bg-zinc-600 utilities override normal stylesheet background reset. Removed
+only those wrapper fill classes from live markup; image/icon and target sizes
+retained. Chrome/Firefox gradient/sidebar regression now asserts transparent
+avatar container; npm 12 pass/4 optional skips. Asset tag chat-avatar-ring-25.
+No profile data changes or publication.
+
+Model menu contrast (2026-12-04): user reports model trigger outline and dark
+dropdown unreadable text. Dropdown now owns theme-specific primary/secondary/
+tertiary ink instead of inheriting empty header's dark teal. Model option,
+effort heading/output and scale labels retain readable ink over blurred fill.
+Trigger has no resting/pointer outline, border or fill; keyboard-modality
+focus-visible retains 2px currentColor outline. CSS tag chat-model-contrast-24.
+Chromium/Firefox sidebar/menu tests pass exact dark option/effort/output ink
+and pointer outline absence; Chromium Ultra gradient regression still passes.
+Local only; no publication or saved-data changes.
+
+Ultra gradient correction (2026-12-04): user clarifies purple applies ONLY
+to the gradient, not session surfaces; supersedes solid-purple note below.
+Removed previous Ultra session tokens, neutralised retired main-only overrides
+and hue-rotated chat's existing empty field 100deg, keeping live noise, Pause
+and static fallback; populated chats remain neutral. Shared renderer unchanged.
+Removed sidebar search/collapse and profile resting fills plus avatar wrapper
+fill/border/shadow; actual avatar image and keyboard control focus retained.
+CSS/empty tags chat-ultra-gradient-23. Chromium/Firefox both-theme phone/desktop
+tests pass gradient-only filter, unchanged session colours, transparent controls,
+effort reversal and personality retention; final desktop capture reviewed.
+Local only; no publication or saved-data clearing.
+
+Ultra purple session (2026-12-04): user requests the entire chat background
+purple rather than teal when Ultra thinking is selected. Chat-only Ultra
+tokens now give body, sidebar and conversation the same solid lavender (light)
+or deep purple (dark), with readable themed controls and text. Hide the teal
+empty field and retired Ultra sky; suspend its worker motion and hide Pause
+while Ultra is active. Lower efforts restore existing empty teal/populated
+neutral styles without changing shared Home renderer or site accent. CSS/empty
+module tags chat-ultra-purple-22. Chromium/Firefox phone/desktop both-theme
+tests pass actual slider selection, empty/populated canvas colours, reversal
+and personality retention; npm 12 pass/3 optional skips. Matching captures
+reviewed; no live inference, publication or browser-data clearing.
+
+Sidebar/menu repairs (2026-12-04): user reports clipped Settings shortcuts,
+broken sidebar opening (collapse fine), centred message actions and transparent
+thinking-effort menu; requests left alignment and backdrop blur. Settings now
+explicit absolute 232px upward sheet, bounded height and 20px icons; message
+actions justify flex-start. Model menu overrides legacy transparent selector
+with themed 84% fill/12px backdrop blur, opaque accessibility/unsupported
+fallbacks and readable effort output. Desktop expanded min-width 228px was
+clamping opening width immediately; both animated endpoints now min-width 60px,
+collapse timing unchanged. Mobile workspace selector also overrode drawer width;
+drawer now 300px/viewport bounded and full-content 100% instead of legacy 366px.
+Chrome/Firefox regression passes actual Settings bounds, matching drawer/content
+widths, opening intermediate widths, message alignment and model surface/slider.
+Chromium controls and npm 12 pass/2 skips pass before final mobile width edits;
+final targeted suites pass afterward. Final phone captures reviewed; CSS tag
+chat-sidebar-menus-21. Declared Firefox blur verified, not raster parity.
+No data clearing, publication or unrelated rollback.
+
+Chat Add menu refinement (2026-12-04): user requests Claude-inspired tools
+menu without composer overlap. Replaced legacy square tiles with four compact
+44px icon/label rows, readable Soon status, neutral themed 18px surface and
+Satoshi; all existing IDs/translations and disabled tools retained. Placement
+uses the entire composer dock including consent notices: below empty invitation,
+above populated dock, 12px gap, viewport height limit and horizontal clamping.
+ResizeObserver follows multiline/notice changes; viewport/workspace events
+reposition and teardown removes listeners. Escape dismisses even with focus
+returned to typing. CSS/bridge tag chat-add-menu-20. Chromium/Firefox four-width
+both-theme empty/populated/multiline/dock-clearance/disabled/Escape/personality
+tests pass; Chromium controls and npm 12 pass/2 optional skips pass. Final phone
+dark/desktop light captures reviewed and user supplied matching screenshots.
+Local only, no publication. Existing response/consent overlap in desktop sample
+is separate from Add placement; no broader message-layout fix claimed.
+
+More menu subtle blur (2026-12-04): user requests a bit blurred. More alone
+uses 12px backdrop blur and 84% themed fill; text and 12px row highlights
+remain crisp. Unsupported CSS retains opaque surface; reduced transparency,
+more contrast and forced colors remove blur. CSS tag chat-menu-blur-19.
+Local only; no shared glass engine or publication.
+
+More highlight radius (2026-12-04): user screenshot shows pill highlight
+inside 18px menu. Removed legacy 999px row radius; rows now 12px, matching
+18px menu minus 6px inset. CSS tag chat-menu-highlight-18; local only.
+
+More menu surface/position fix (2026-12-04): screenshot exposes legacy
+high-specificity transparent menu rule and missing top offset after replacing
+glass controller. Actual #chat-more-glass #chat-title-menu now opaque themed
+surface/18px border radius and consumes existing header-height+8px offset.
+Chromium/Firefox phone/desktop both-theme tests verify nontransparent fill,
+menu below trigger and viewport bounds. CSS tag chat-more-surface-17; local only.
+
+Code foreground movement (2026-12-04): user reports Code items scale instead
+of moving. Removed whole-main scaleX FLIP; header buttons, greeting, composer
+and message surfaces now translate from prior centres into split layout with
+no scale, editor retains slide/fade. Workspace tag chat-code-motion-16.
+Chromium/Firefox desktop targeted animation keyframes assert real translate
+and no foreground scale, open/close pass. Local only; no publication.
+
+Chat two-line reverted (2026-12-04): user rejects latest two-line change.
+Restored rows=1, prior field/shell heights and one-line expansion threshold.
+Narrower 70% width, empty centring and send animation retained. CSS/main
+cache versions refreshed; no unrelated rollback or publication.
+
+Chat two-line composer (2026-12-04): user requests two lines after narrowing.
+Textarea rows=2, baseline field 72px/shell 88px; measurement honours configured
+baseline so two lines remain resting layout and longer copy expands. 70% width
+and empty centring retained. CSS tag chat-two-lines-14/main versioned.
+Chromium/Firefox phone/desktop baseline/third-line/clear reversal checks pass;
+npm 12 pass/2 optional skips. Local only; no publication or saved-state change.
+
+Chat composer narrower (2026-12-04): user selects narrower, not shorter.
+Composer uses centred 70% chat-pane width at >=768px in empty/populated states;
+phones retain existing side insets. Height, send and centre/bottom motion retained.
+CSS tag chat-composer-width-13; local only, no publication.
+
+Chat centred composer/send motion (2026-12-04): user requests middle composer
+when nothing is talking, interpreted as empty conversation, and iMessage-like
+send. Empty dock now centres in main with greeting above; first message uses
+360ms dock FLIP to bottom, empty reset returns to middle. Pause stays bottom-right.
+Send ghost now crisp composer-sized origin to bubble in 420ms with 2px settle,
+no old blur/large squash; rerender cleanup observes target removal and reduced
+motion cancels active ghost/dock. This is inspired motion, not native iOS parity.
+CSS/empty/send tag chat-centered-send-12. Chromium/Firefox four-width targeted
+centres/greeting separation/dock animation/bubble cleanup/retention checks pass;
+Chromium controls/empty-motion and npm 12 pass/2 skips pass. Local only; no
+live inference, physical-device, publication or saved-state change.
+
+Chat pointer composer outline removed (2026-12-04): user requests no outline
+when clicking bottom chat box. Textareas match focus-visible on pointer focus;
+plain-controls now tracks pointer/Tab modality in memory and outer composer
+outline applies only in keyboard modality. Typing after click stays outline-free;
+Tab indicator and Send/Add focus retained. CSS/bridge tag chat-input-focus-11.
+Chromium/Firefox both-theme pointer/type/Tab/pointer-reversal checks pass.
+No saved-state change or publication.
+
+Chat homepage-style Pause (2026-12-04): user requests Pause like home screen.
+Replaced text rectangle with matching 14px play/pause glyph, 32px frosted
+circle inside 44px target, 12px right edge/safe-area clearance above composer.
+Existing height tracking and memory-only Pause retained; accessible action
+label/title updates without replacing SVGs. CSS/module tag chat-pause-10.
+Chromium/Firefox empty-motion suites pass including icon reversal/44px target,
+actual Pause/resume, field layers, menu reversal and reduced motion. Local only.
+
+Chat greeting layer fix (2026-12-04): user reports flashing greeting after
+empty gradient. Regression finds field z-index:auto while content z-index:0:
+alternating noise canvases' z-index:1 can escape their host above greeting.
+Field now z-index:0/isolation:isolate; chat-container z-index:1 contains
+foreground above both buffers. Renderer/motion/text unchanged; CSS tag
+chat-greeting-layer-9. Layer assertion fails before fix; Chromium/Firefox live
+empty-motion suites pass after with contained field, menus/Pause/retention.
+User-browser visual confirmation pending; local only, no publication.
+
+Chat menu/empty motion (2026-12-04): user clarifies More needs nicer animation
+and requests existing moving gradient when conversation is empty. Plain Options
+now uses subtle 200ms enter/140ms exit fade/slide/scale, painted-state reversal,
+inert closing and immediate reduced-motion/webdriver settlement; no glass engine.
+Chat-only empty-chat.js reuses unchanged Home noise renderer/worker and teal
+artwork, stopping when messages exist, hidden/offscreen, code-only or constrained;
+memory-only Pause/resume and static reduced-motion/Save-Data/failure fallbacks.
+Empty header/greeting use dark teal over bright field in both themes; neutral
+conversation/editor retained. Pause tracks composer height to avoid multiline
+overlap. CSS/plain-controls/new module/Home renderer load tag chat-motion-8.
+Chromium/Firefox targeted motion suite passes live bounded frames, menu enter/
+exit/reversal, Pause/resume, populated removal, reduced motion and personality.
+Both-engine control suites, Chromium flat-chat/coding suites and npm 12 pass/
+2 optional skips pass. Phone dark capture reviewed; no physical-device/live
+inference/performance/publication claim, saved preferences or git staging change.
+
+Chat teal accents (2026-12-04): user clarifies pink-to-teal scope is chat and
+its settings, not the website. Default accent and Velvet Petal preset replaced
+with #85ced1 Aqua Splash; updateAccent maps only retired #c96478/#d97790
+selections (case-insensitive) to teal using existing settings persistence.
+Other custom colours/auto preset and personality prompts retained. Chat head
+fallbacks now teal/neutral, chat-only shared accent fallbacks teal; female
+identity badge uses teal/dark ink. Global site tokens and other pages untouched.
+CSS/state/theme cache tag chat-teal-7. npm 12 pass/2 optional skips; Chromium
+flat-chat functional and control suites pass. Chromium/Firefox targeted checks
+pass fresh/saved-rose/reload/settings preset and custom blue/personality retention.
+No artwork replacement, backend change, staging or publication.
+
+Chat greeting enlarged (2026-12-04): user requests larger Hi Guest text.
+Workspace greeting now clamp(36px, 4vw, 48px), previously 28px; existing
+Satoshi 350, theme ink, copy and layout retained. Chat CSS tag chat-greeting-6.
+Local only; no publication or saved-state change.
+
+Chat update popup removed (2026-12-04): user explicitly requests removing the
+update screen. Removed chat's changelog modal markup, changelog.js script load
+and main.js startup check; versioned main.js URL. Sign-in/onboarding unchanged,
+historical changelog module and other pages' updatenotes integrations retained.
+No saved-state clearing, backend changes or publication.
+
+Chat control refinement (2026-12-04): user reports header/composer look sloppy.
+Kept existing layout, Satoshi, neutral themes and aqua Send. Removed legacy
+New/More shared grey face and divider, made utility icons consistent 20px/1.6
+stroke with 44px targets, added code glyph to Code, and removed Add's separate
+filled circle/composer divider. Keyboard input focus now marks the outer shell,
+not an inner textarea box; native keyboard indication remains visible. User
+captures exposed 320px model/New overlap: narrow header has flexible model width
+and icon-only Code (accessible name retained), all actions remain reachable.
+Four-width both-theme Chrome/Firefox control tests pass real hit targets, center
+alignment, no overlap/inner outline, menus, multiline reversal, editor and
+personality retention. Six-width coding suites pass both engines before final
+focus/narrow fix and Chromium afterward; flat-chat mocked functional suite and
+npm tests pass afterward (12 pass/2 skips). Matching user screenshots reviewed.
+Full inspector still 5 FAIL/2 WARN on legacy onboarding/update surfaces, title
+and coverage; not an all-green audit. Latest screenshots show old auth artwork
+and stale release copy, not a confirmed new request to restyle those surfaces.
+No account/auth flow, release content, backend, publication or git-index change.
+Asset tag chat-controls-5; baseline /tmp/opencode/chat-controls-polish/.
+
+Chat coding desk (2026-12-04): user clarified coding rather than a writing
+document, requested nicer animation, chat on every initial visit, and removal
+of Lorne/Workspace bar and Chat/Document selectors. workspace.js now wraps the
+existing chat and canvas with no extra header; Code and code-reply Open in editor
+explicitly open the editor. All three legacy streaming/completion auto-open
+paths are guarded; generated replies cannot silently overwrite an open draft.
+Desktop chat/editor use the existing framed sheets; <1100px editor fills screen
+and Close returns to chat. Reversible chat FLIP/panel slide-fade is guarded for
+webdriver/reduced motion; root New/More placement updates after motion finishes.
+Fixed reproduced editor-toolbar overlap and mobile header pointer-events leak;
+code reply action is readable rather than clipped to an icon's width.
+Existing Monaco loads on demand, chooses actual language, saves edits locally;
+textarea fallback remains functional if CDN fails. One separate browser-local
+lorne_code_draft_v1; old lorne_workspace_document_v1 untouched. HTML-only explicit
+preview uses sandbox allow-scripts without same-origin/account storage access;
+other languages edit/download only, no pretend execution backend or terminal.
+Chrome/Firefox six-width both-theme suite passes default/reload, explicit reply
+opening, fallback save/download, sandbox HTML, language restrictions, motion and
+reduced motion, personality/old-draft retention. Real Chromium Monaco JavaScript
+load/edit/save separately verified. Previous Chromium flat-chat mocked send/
+settings/actions suite and npm personality 12 pass/2 optional skips. User matching
+captures reviewed; sample code is isolated test data. Inspector still has legacy
+onboarding/update-dialog typography/coverage findings, not an all-green audit.
+No Safari/physical-device/live inference claim, staging/commit/push/publication.
+Local asset tag chat-code-4; baseline /tmp/opencode/chat-code/.
+
+Lorne chat/document workspace (2026-12-04): user requests ground-up workspace,
+then selects editable document beside chat while keeping chat primary. Added
+chat-only workspace.js and framed-sheet layout (draw seed 2091505307), retaining
+Satoshi/neutral themes/aqua Send and existing chat machinery. Desktop chat and
+document share aligned panes; <1100px switches Chat/Document views instead of
+squeezing both. Plain-text title/draft saves under lorne_workspace_document_v1,
+one browser-local draft (not per-chat/account or cloud synced). Add latest reply
+appends explicitly with completed think blocks stripped; Ask Lorne stages the
+document in the native composer without sending or replacing typed copy;
+Download exports .txt. No automatic model editing, rich-text or backend change.
+Six-width both-theme Chrome/Firefox workspace suite passes save/reload, explicit
+context staging, append/download, pane alignment and personality retention.
+Chromium previous flat-chat suite passes mocked sending/settings/feedback and
+multiline reversal; npm test 12 pass/2 optional skips. Found/fixed global aside
+mobile positioning leaking onto document and hidden-pane layout overlap.
+Desktop/mobile final captures and user-supplied matching screenshots reviewed;
+test Release notes content is isolated test data, not the user's browser draft.
+Legacy onboarding/sidebar typography remains, no all-green design audit or
+physical-device/Safari/live inference claim. Staged diff unchanged; no staging,
+commit/push/publication. CSS/runtime tag chat-workspace-3; local 8771 only.
+
+Chat flat controls/tablet centering (2026-12-04): user selected matching
+Home/Labs21, then explicitly removed Liquid Glass and reported right alignment.
+Chat now has Satoshi, neutral white/black canvas, Ask anything / 有甚麼想問的？
+and 44px aqua rounded-square Send. No decorative hero field. Removed chat's
+Liquid Design CSS/runtime/adapter loads; chat-only plain-controls.js preserves
+existing dynamic Options callers with ordinary menus, keyboard/Escape/outside
+dismissal and viewport clamping, without material wrappers or stretch physics.
+Reproduced hidden tablet sidebar still reserving 292px at 768/966px; drawer CSS
+and sidebar/chat-control state now consistently use <1024px, matching boot and
+chat-management. Five-width both-theme Chrome/Firefox targeted checks pass zero
+materials, centered mobile/tablet composer, multiline reversal, draft/personality
+retention and mocked send/settings/message feedback. npm test: 12 pass, two
+optional skips; served personality check also passed before final drawer edits.
+Staged diff unchanged. Account onboarding retains legacy styling; its inspector
+findings are not an all-green workspace audit. No live inference, Stop-specific
+verification, physical-device/Safari or publication claim. Local preview:
+http://127.0.0.1:8771/AI/chat.html . Asset tag chat-flat-2; local only.
+
+Language selection animation anchor (2026-12-04): user reports intermittent
+broken animation mostly after changing language. Live mobile Labs selection
+reproduces Japanese header copy moving the globe anchor ~28px during collapse,
+while Options uses its captured original return path. Shared translator now
+queues selected copy until controller data-morph-phase=settled and expanded=false;
+MutationObserver follows actual settlement rather than a guessed timer. Latest
+selection/storage retained, no controller refresh or library change. Both-page
+script tag language-selection-motion-24. Repeated five-selection desktop/phone
+Home/Labs anchor/settled-globe/locale suite fails before and passes Chrome/Firefox;
+Chromium four-width both-theme Home/Labs language suites pass. User browser
+confirmation pending; local only, no publication.
+
+Home theme icon transition (2026-12-04): user reports button itself still
+does not transition smoothly. Prior flash guard disables descendant CSS
+transitions while the root snapshot crossfades, flattening icon motion into
+the page fade. Added a 22px hp-theme-icon wrapper named only during theme
+capture, with independent short outgoing/incoming rotate/scale/opacity motion;
+44px frosted button face remains in root capture and does not rotate. No
+permanent backdrop-root name, Labs/header-order or palette change. CSS tag
+home-theme-icon-23. Chromium targeted test asserts actual independent icon
+animation; Chrome/Firefox reversal/geometry/input/reduced-motion tests pass,
+and Chromium theme-flash/Home blur pixel regressions pass. User-browser
+appearance confirmation pending; local only, no publication.
+
+Home theme flash follow-up (2026-12-04): user reports flash and supplies
+transition captures. Regression finds eight independent colour transitions
+running during native theme capture; prior animation-presence checks missed
+this race. Scoped data-home-theme-transition disables host/descendant/pseudo
+CSS transitions only while the root snapshot owns the fade, capturing final
+theme colours instead of competing fades. Normal interactions and unsupported
+browser icon fade remain unchanged. CSS tag home-theme-flash-22. Chromium
+desktop/phone both-direction regression now has no colour-transition race and
+matching snapshot/settled search pixels; Chrome/Firefox smooth/reversal/input/
+reduced-motion tests pass, as do Chromium Home/Labs field and Home blur pixels.
+Local only, no publication; user's actual browser confirmation still pending.
+
+Home seamless theme switch (2026-12-04): user reports light/dark does not
+transform seamlessly. Reproduced instant display-swapped icons and no page
+animation. Home now uses a short native root crossfade with opaque outgoing
+snapshot, plus opacity-switched sun/moon in the same 44px control; unsupported
+browsers retain icon fading. Background Pause no longer disables that icon
+fade. Rapid clicks use desired theme rather than a pending captured DOM state;
+stale transition cleanup cannot remove the current transition marker. Reduced
+motion/forced colors/webdriver skip page animation; preference changes cancel
+it. CSS/runtime tag home-theme-smooth-21. Chrome/Firefox targeted desktop/phone
+tests pass actual fade, endpoints, geometry, reversal, input and reduced motion;
+Chromium Home languages/navigation/midpoint gradient regressions pass. Labs21
+unchanged; local only, no publication or physical-device/Safari claim.
+
+Home control order (2026-12-04): user requests theme, language, Labs21,
+GitHub left-to-right in Home header. Moved native markup/Tab order, kept Labs
+header untouched. Mobile Labs hide now targets href rather than first child;
+language panel left-aligned desktop/right-aligned phone to fit viewport.
+CSS tag home-control-order-20. Local only, no publication.
+
+Labs21 composer selected outline (2026-12-04): user requests removing selected
+outlines after composer changes. Removed textarea focus outline/shadow and
+focus-within border recolour; original neutral resting border stays. Send/link
+keyboard focus retained; forced-colors border override retained. CSS tag
+labs-input-focus-19. Local only, no publication.
+
+Labs21 input padding/model label (2026-12-04): user reports pull-tab resize
+handle and requests larger Ask anything padding and Cadence label. Native
+textarea resize:none removes handle; border-box 48px writing row with 10px/8px
+padding (was unpadded 36px). Cadence 2.5 label 13→16px, same weight. Native
+multiline editing/scroll and GET retained; no new expansion control.
+CSS tag labs-input-padding-18. Local only, no publication.
+
+Labs21 centered invitation (2026-12-04): user asks heading/composer nearer
+center with less space. Both now share centered 70% desktop / full phone frame;
+heading centered, obsolete split intro grid removed, vertical gap 24px instead
+of 48/32/28. Hero height/background/header, compact composer and native GET
+unchanged. CSS tag labs-centered-17. Local only, no publication.
+
+Labs21 squarish send (2026-12-04): user requests squarish send button.
+Only .lab-send changes circular radius to 12px rounded square; 44px target,
+aqua fill/arrow and theme/language circles unchanged. CSS tag labs-send-square-16.
+Local only, no publication.
+
+Labs21 composer width (2026-12-04): user requests roughly 70% width.
+Conversation wrapper now 70% of hero content frame at >=768px, retains left
+heading alignment; phones remain 100% for usable typing. Height/blur/input/GET
+unchanged. CSS tag labs-composer-width-15. Local only, no upload/publication.
+
+Labs21 compact composer/upload discussion (2026-12-04): user asks shorter
+box and clarifies uploading files to model. Reduced writing field 58→36px,
+padding 16→12px and gap 12→8px; retained 44px send, resize, blur and native GET.
+CSS tag labs-composer-compact-14. Existing chat processUploadFile supports
+single <=10MB attachments and sends attachment data_url/text_content; picker
+action is currently disabled Coming soon. Backend processing/file-type support
+not verified; no upload UI or file handoff added yet, no chat edits/publication.
+
+Labs21 inviting blurred composer (2026-12-04): user requests blur, consistent
+icon radius, Ask anything invitation. Placeholder now Ask anything / 有甚麼想問的？ /
+何でも聞いてください. Plain rounded writing-box layout retained with 12px backdrop
+blur, 78% white / 88% charcoal fill; opaque unsupported/accessibility fallbacks.
+Send/theme/language keep circular 44px controls with consistent 1.6px rounded
+SVG strokes. CSS/translation tag labs-composer-blur-13. Local only, no publication.
+
+Labs21 reference writing box (2026-12-04): user requests Japanese 紹介Lorne.,
+removes hero introduction and Continue in Lorne chat, and supplies plain rounded
+composer reference. Removed both paragraphs in all locales. Native two-row q
+textarea above compact Cadence 2.5/send row; 18px outlined plain white/charcoal
+box, no composer blur, 44px aqua arrow submit. Reference Opus/attachment/voice
+not copied as fake functionality. Existing native GET/Enter/Shift+Enter remain.
+Japanese heading prefix 紹介 (no colon). CSS/translation tag labs-composer-12.
+Local only, no chat redesign or publication.
+
+Language menu dark ink fix (2026-12-04): user screenshot shows dark text on
+charcoal menu. Reproduced on Home: menu inherits global --text-primary dark
+ink despite dark control fill; Labs21 already uses correct local ink. Home
+menu now uses --hp-control-ink like other frosted controls, including inherited
+checkmarks. CSS tag language-dark-ink-11 on both pages. Local only.
+
+Labs21 three languages + globe (2026-12-04): user expands translation scope
+to Labs21 and requests globe or translate mark. Both Home/Labs use 22px globe
+in existing 44px blurred/no-stretch Options control; shared vail_home_language
+persists English/HK Traditional Chinese/Japanese, without chat profile changes.
+src/labs21-language.js binds landing/notes/spec/footer copy and accessibility
+labels; shared translator handles language state. Native q GET retained; dynamic
+English notes cannot overwrite selected translations. Labs21 uses system CJK
+fallbacks (existing HK subset lacks new copy), no downloaded fonts/native review.
+Added Labs language snapshot pairing; 192px menu at <=350px avoids Japanese
+header-label overflow. Render review caught mixed English intro children and
+stale zero-opacity settled globe; intro binding and settled face rule fixed.
+Both-engine four-width/both-theme language suites pass reload/menu/input/GET/
+English restoration and actual face opacity. Home suites both engines pass;
+Chromium existing Labs functional, transition, midpoint pixels and Home blur
+pixels pass. Old Labs functional test now expects saved Chinese rather than
+English. Asset tags labs-languages-10. Local only; no publication, chat changes,
+whole-page performance, physical device or independently reviewed translation.
+
+Homepage lighter Japanese follow-up (2026-12-04): user requests lighter again.
+JA greeting and rotating phrases now weight 200 (previous 250/300); all other
+locales/menu/geometry unchanged. CSS tag home-japanese-light-9. System Japanese
+font face availability still limits rendered weight; no downloaded font or
+independent raster-thinning claim. Local only, no publication.
+
+Homepage thinner Japanese text (2026-12-04): user explicitly selects homepage
+Japanese greeting/search phrases, not menu labels. JA greeting weight 300→250,
+rotating phrases 350→300; sizes/copy/menu/English/HK unchanged. CSS tag
+home-japanese-thin-8. Japanese system font's available faces determine actual
+glyph weight; computed weights alone are not proof of a lighter CJK raster.
+Local only, no publication.
+
+Homepage constant language typography (2026-12-04): user reports changing
+font weight. Live morph clone .lgc-exit inherits body Satoshi/400/synthetic
+weights while actual trigger is Satoshi/HK/550/no synthesis. Scoped clone font
+now matches real 16px/550/family/no-synthesis exactly; menu stays 17px/500 and
+other page typography untouched. Live clone comparison fails before fix;
+tests/home-language-weight.mjs covers opening/closing and three locales/both
+themes. CSS tag home-language-weight-7. Local only, no publication.
+
+Homepage visible language blur (2026-12-04): user reports absent blur after
+transparent-control fix. Prior solid material hid backdrop; now neutral 78%
+fill retains a visible face while exposing 12px blur. Removed trigger's second
+background/backdrop filter (including interaction fills); shared material owns
+the frost. No optics/stretch/controller changes. Opaque accessibility fallbacks
+also set clear-fill token. Chromium actual stripe pixels verify closed/open in
+both themes: sharp variation ~26–28, blurred 0–.134; previous opaque/duplicate
+layers fail fixture visibility. Firefox raster blur remains unverified.
+CSS tag home-language-visible-blur-6. Local only, no publication.
+
+Homepage language transparent control fix (2026-12-04): user clarifies the
+language control is transparent. Reproduced closed material rgba(0,0,0,0),
+while open menu has neutral fill. Library clear-Options !important rule overrides
+normal background; homepage-only --lgp-clear-fill now uses --hp-control-fill.
+Keeps blur/choreography/no-stretch/no-optics; no shared library changes.
+Regression asserts exact neutral closed fill initially and after each selection
+in both themes, and fails before fix. CSS tag home-language-fill-5. Local only.
+
+Homepage language return snapshot + Japanese greeting (2026-12-04): user
+reports button gone during return animation and asks boku wa okemo desu.
+Japanese greeting now 僕はOkemoです. Language transition identity now names
+whole .hp-language-menu, not just trigger: controller paints separate sibling
+material, which root hero mask otherwise removes during navigation. Regression
+fails on old trigger-only capture, passes on complete control capture and settled
+visibility; Chromium three-width/both-theme history suite passes. Both-engine
+four-width language suites pass new greeting/reload/selection/keyboard. Tags
+home-language-return-4 for translator/transition scripts. Local only, no publication;
+settled disappearance was not reproduced locally, only missing capture layer.
+
+Homepage language no stretching (2026-12-04): user explicitly removes stretch.
+Language menu capture-phase pointerdown stops shared controller hold/pull gesture
+without preventing native clicks; click/keyboard opening/closing motion and blur
+remain. Language script tag home-language-no-stretch-3. Local only, no publication.
+
+Homepage language blur-only menu (2026-12-04): user requests no Liquid Glass
+appearance, only blur while retaining fancy animation. Keeps shared Options
+controller choreography/keyboard, scoped neutral 12px blur/fill removes refraction,
+adaptation, saturate/brightness boost, rim/outline, lens layer, touch glow and
+colour spill. Accessibility preferences restore opaque/system material. CSS tag
+home-language-blur-2. Chromium/Firefox four-width/both-theme language suites pass
+including blur-only computed filter and absent rim/lens, selection/reload/input/
+profile/keyboard/Escape/no-JS. Local only; no publication or pixel-blur parity claim.
+
+Homepage Japanese + Liquid Glass language menu (2026-12-04): user requests
+Japanese and actual Liquid Glass dropdown for Traditional Chinese/English/Japanese.
+Homepage loads unchanged portable Liquid Design CSS/JS; only language Options
+component is enhanced, no site adapter or other-page redesign. 44px trigger shows
+EN/繁/日; three native-language menuitemradio rows mark selected choice. Shared
+controller owns opening/reverse/keyboard/Escape/hold gestures; scoped geometry
+removes library demo padding/min-height and right-aligns 216px menu within phone.
+src/home-language.js adds full Japanese copy/50 phrases/metadata/control labels,
+saved ja startup, cross-tab and blocked-storage in-memory fallback. English fresh
+default and HK saved locale/font stay intact; Japanese uses system JP fallbacks,
+not a downloaded or independently native-reviewed font/copy. No model/profile
+language change. Existing input retained; trigger label updated inside engine
+wrapper. Theme updates refresh only menu material. CSS/language tag home-japanese-1.
+Chromium/Firefox four-width/both-theme actual material/menu bounds, three-language
+switch/reload/English restore/input/profile/keyboard/Escape/no-JS tests pass.
+Updated old startup test to choose menu rows; Chinese exact startup/toggle/locale
+normalization suites pass both engines. Cross-tab/blocked storage pass Chromium;
+Home/Labs transition and actual midpoint gradient pixels pass. Phone light/dark
+and menu captures plus supplied matching screenshots reviewed. No publication,
+staging/commit/push, device/performance/all-green claim. Previous two-language
+toggle-specific harnesses need adaptation, not claimed as run. Baseline
+/tmp/opencode/home-japanese/; existing staged work preserved.
+
+Home/Labs21 white transition fix (2026-12-04): user reports gradient still
+goes white; previous animation-settings tests did not catch rendered layering.
+New tests/home-labs-field-pixels.mjs reproduces 0% teal in upper hero at frozen
+280ms midpoint. Root snapshot's opaque body canvas covered extracted field.
+Mask root snapshot above measured hero bottom and extract hero intro/greeting,
+Pause and remaining Home header controls into separate snapshots; cleanup removes
+temporary bound. Actual desktop/phone midpoint pixel checks pass both themes;
+Chromium navigation/history/cleanup suite and Labs21 edges pass, Firefox fallback
+suite passes. Midpoint captures plus supplied matching captures retain gradient;
+overlapping text is transition crossfade, not claimed permanent settled appearance.
+CSS/script tags home-labs-field-layer-3. Served bytes and existing noise/page
+runtimes/staged diff verified; local only, no publication or device/all-green claim.
+
+Home/Labs21 gradient continuity (2026-12-04): user asks to transition the
+same gradient background. Outgoing field snapshot now stays fully opaque while
+incoming field fades over it, both filling the interpolated group height; avoids
+two-sided crossfade exposing the ground. Controls/content motion retained.
+CSS tag home-labs-field-2; no noise/runtime changes. Chromium three-width/both-
+theme navigation suite verifies no outgoing-field fade and incoming 0→1 fade,
+shared composer geometry, Back/Forward and reduced-motion cleanup. Firefox
+fallback navigation suite passes, not animated parity. Local only, no publication.
+
+Home/Labs21 native transition + desktop greeting (2026-12-04): user requests
+seamless Home ↔ Labs21 movement, buttons flowing and content moving down/expanding.
+New synchronous src/home-labs-transition.js pairs teal field, brand, theme,
+visible header action and Search/composer snapshots only during native navigation.
+Scoped 560ms geometry/content motion reverses on Back; resting names are removed
+so backdrop rendering stays unchanged. Reduced-motion/webdriver skip; unsupported
+browsers retain ordinary links, no iframe/fetch router or replaced inputs.
+User then requested desktop Hi, I’m Okemo. on one line after paragraph removal:
+>=768px greeting now uses its full existing frame; normal mobile layout unchanged,
+enlarged text can still wrap. CSS/script tag home-labs-transition-1.
+Chromium three-width/both-theme tests verify actual snapshot names/composer
+geometry animation, Back/Forward, cleanup, preferences and reduced motion;
+Firefox verifies fallback navigation/history, not animated parity. Both-engine
+Labs21 functional and home language-start suites pass; desktop greeting one-line
+geometry verified at 768/900/1024/1440px. Transition captures and supplied desktop
+greeting/mobile footer screenshots reviewed. No chat/noise runtime changes,
+publication, staging, commit/push or Safari/device/performance/all-green claim.
+Baseline /tmp/opencode/home-labs-transition/; prior staged work preserved.
+
+Labs21 aqua header Chat (2026-12-04): user explicitly requests aqua teal for
+top Chat too. Header Chat now matches Ask Lorne: #85ced1/#143b38, hover #9ed8da,
+both themes. Dark theme control and dark composer stay unchanged. Forced colors
+uses system button colours. CSS tag labs21-aqua-chat-9. Chromium/Firefox
+four-width both-theme header suites pass exact aqua fills/ink and 44px geometry.
+Local only; no runtime/other-page edits, staging/commit/push/deployment.
+
+Labs21 dark header controls (2026-12-04): user now explicitly requests top
+buttons dark too. Dark-mode theme and header Chat use #202020/#ededed, hover
+#333; light controls and aqua composer Ask Lorne unchanged. Forced colors
+restores ButtonFace/ButtonText. CSS tag labs21-dark-header-8; runtime unchanged.
+Chromium/Firefox four-width both-theme suites assert both header fills/ink and
+centred icons; five-size theme/reload/GET/no-JS/storage/enlarged-text suites pass.
+Local dark phone capture reviewed. User screenshot still shows pale theme face
+with light ink; user-browser refresh/appearance confirmation pending, not claimed
+matched or diagnosed as caching. Local only; no other-page changes or publication.
+
+Labs21 dark composer/button restoration (2026-12-04): user clarified white
+means the whole composer, not action buttons; explicitly selected restoring
+original button colours. Dark composer now #202020 with #ededed input ink and
+#b5b5b5 placeholder/support text. Ask Lorne remains Aqua Splash/dark teal ink
+and header Chat remains dark teal/white in both themes; removed prior dark-action
+overrides, retaining original hover states. Light composer unchanged. Forced
+colors restores system canvas/ink. CSS tag labs21-dark-composer-7. Chromium/
+Firefox four-width both-theme header/colour suites and five-size theme/reload/
+GET/storage/no-JS/enlarged-text suites pass. Dark phone capture and matching user
+screenshot reviewed. Preview server expired at its 24h timeout during checks;
+restarted same loopback-only 8771 static server. Baseline
+/tmp/opencode/labs21-dark-composer/. No runtime/other-page changes, staging,
+commit/push/deployment, Safari/device/performance or all-green claim.
+
+Labs21 dark action fills (2026-12-04): user requested chat buttons dark in
+dark mode. Header Chat and composer Ask Lorne now use #202020/white, #333
+hover only in dark mode; light mode retains header dark teal and composer Aqua
+Splash. Forced colors restores system ButtonFace/ButtonText. CSS cache tag
+labs21-dark-actions-6; runtime/form/hero/other pages unchanged. Chromium/Firefox
+four-width both-theme suites assert exact fills/ink; five-size theme/reload/GET/
+storage/no-JS/enlarged-text suites pass. Local dark phone capture reviewed.
+User screenshot still shows prior aqua composer button; actual user-browser
+refresh confirmation pending, not claimed matched. Baseline
+/tmp/opencode/labs21-dark-actions/. No staging/commit/push/deployment.
+
+Labs21 header contrast/icon alignment (2026-12-03): user screenshot shows Chat
+blending into teal and moon off-centre. Measured 24px SVG centre 3.8px above
+44px button centre from inline baseline layout. Theme button now flex-centres
+both icons with zero padding and explicit hidden-state rule. Header Chat only
+uses solid #143b38/white (hover #20514d), retaining its 44px height; composer
+Aqua Splash unchanged. Forced colors uses ButtonFace/ButtonText. CSS tag
+labs21-header-ink-5; runtime unchanged. Chromium/Firefox four-width/both-theme
+header suites assert exact icon centres and Chat ink/fill; five-size theme/GET/
+storage/no-JS/enlarged-text suites pass. Final phone capture and matching user
+screenshot reviewed; visible focus ring in capture is keyboard focus, not a new
+resting border. Baseline /tmp/opencode/labs21-header-ink/. No other-page/runtime,
+staging/commit/push/deployment or device/performance/all-green claims.
+
+Labs21 edges/header cleanup (2026-12-03): user reported odd edges/scrollbar,
+oversized top Chat, requested Labs21 header name and no top Research link.
+Header brand now Labs21 (root-home route retained); top Research removed only.
+Header theme/Chat use border-box 44px outer height; previous content-box sizing
+allowed padding to enlarge controls. Root scrollbar hidden only for Labs21,
+native document scrolling retained and forced colors restores visual chrome.
+Reproduced blurred host fringe below the wave and then at viewport sides;
+unfiltered clipped host with -24px overscanned blurred still/canvas layers removes
+both while preserving wave SVG/profile and bounded 640px worker buffers.
+CSS tag labs21-edges-4; runtime unchanged. Chromium/Firefox four-width/both-theme
+edge/header/scroll suites, five-size GET/theme/storage/enlarged-text suites and
+live Pause/resume/offscreen/reduced-motion suites pass. Desktop light/phone dark
+join captures and matching user screenshots reviewed; no further edits inferred.
+No full inspector rerun/all-green, Safari/device/performance or inference claim.
+Baseline /tmp/opencode/labs21-edges/. No staging/commit/push/deployment; homepage,
+chat, other page CSS/runtime and staged work preserved.
+
+Labs21 homepage-style adaptation (2026-12-03): user explicitly selected matching
+the homepage, superseding the restrained plain-white direction below. Labs21
+now has the same bright teal still/live noise field, frosted composer/compact
+header controls and six-cycle wave into neutral light/dark content. Existing
+copy, Satoshi, research specs and native chat.html?q= handoff remain. Reuses
+unchanged home-noise.js/worker; labs21.js owns memory-only Pause and visibility,
+off-screen, reduced-motion/forced-colors/Save-Data/failure lifecycle events.
+Fixed a reproduced reduced-motion/no-JS hidden-button CSS specificity leak with
+.lab-motion[hidden]. CSS/runtime tag labs21-home-style-3. Chromium/Firefox
+five-size/both-theme layout/GET/theme/storage/enlarged-text suites pass; motion
+suites pass live dual buffers/640px cap, Pause/theme frame retention, resume,
+offscreen and reduced-motion still fallback. npm test: 12 pass/2 optional skips.
+Six inspector sheets, dark paused phone and matching user screenshot reviewed.
+Inspector retains 3 FAIL/2 WARN (picture/motion floors, mobile research-link
+eyebrow heuristic, requested glass and no footage); guarded inspector motion is
+static, not evidence that live worker fails. No all-green audit, physical-device,
+Safari, whole-page performance or live inference claim. Homepage/runtime and
+non-Labs21 CSS plus staged diff preserved against /tmp/opencode/labs21-home-style/;
+served sources verified. Local only, no staging/commit/push/deployment. Screenshot
+alone does not authorize additional edits or publication.
+
+Labs21 sharper refinement (2026-12-03): user rejected the plain-document feel
+and selected Sharper and restrained, not the homepage flowing background.
+Kept neutral light/dark canvas, existing copy/routes and native query handoff.
+Hero now uses one-line larger thin/bold Meet Lorne. with adjacent introduction,
+full-width slim outlined native composer (two textarea rows), tighter model/note
+spacing and neutral research field with larger thin specifications. Aqua Splash
+stays on compact actions only. Composer label remains accessible but visually
+hidden; placeholder now What’s on your mind?. No runtime, film/imagery, new motion,
+chat/homepage/Astra/Word/font or data changes. CSS tag labs21-sharp-2; runtime tag
+unchanged. Chromium/Firefox five-size/both-theme Labs21 suites pass including
+immediate theme ink/reload, keyboard GET/newlines, no-JS, storage/data failures and
+enlarged text. All six inspector sheets and matching user captures reviewed.
+Inspector retains 3 FAIL/3 WARN: picture/motion floors, mobile research-link
+eyebrow heuristic, form-outline warning, no footage, ragged-ink off-centre warning;
+not all-green or independently proven futuristic acceptance. Equal frame remains
+120/120px at desktop. Baseline /tmp/opencode/labs21-sharp/. Local only, no staging,
+commit, push or deployment. User screenshots alone authorize no further edits.
+
+Labs21 content-first landing (2026-12-03): user explicitly selected replacing
+the /AI/ film with Simple, content-first, expanding the prior landing exclusion
+only; chat remains untouched. AI/index.html now has independent data-page=labs21,
+Satoshi thin/bold Meet Lorne., native GET chat.html?q= composer, compact Research /
+theme / Chat controls, model rows, two existing lab notes, Aqua Splash BDH research
+field/specs and native footer links. New src/labs21.js owns theme only via vail_theme,
+Enter submit / Shift+Enter newline and safe text-only existing blog loading; static
+notes and native button submission work without JS. No new model/API/backend,
+architecture capability, publication or performance claims. Existing research
+claims/specs retained and labelled research. Film assets/scripts and historical
+ai-home CSS retained on disk but not loaded. Homepage/Astra/Word/chat, fonts,
+AI assets/blog JSON and previous staged diff preserved against
+/tmp/opencode/labs21-flat/. CSS/runtime tag labs21-flat-1. Scope includes a Labs21
+body transition:none fix: inherited colour fade briefly mismatched dark composer;
+immediate theme ink now verified. Enlarged-text wrapping prevents 320px overflow.
+tests/labs21-flat.mjs passes Chromium/Firefox five sizes/both themes, immediate
+theme ink, reload/keyboard/profile isolation, native GET/Enter/newlines, no-JS,
+blocked storage/blog failure and doubled text. npm test passes 12 with two optional
+skips. All six final inspector sheets and dark phone plus matching user captures
+reviewed; screenshots alone do not authorize further edits or publication.
+Inspector retains 3 FAIL/1 WARN: picture/motion floors, mobile false-positive
+eyebrow on research link before numerical specs, no footage. Do not add filler
+or claim all-green audit; user chose no replacement imagery/decorative animation.
+Safari/physical-device/live inference and whole-page performance unverified.
+Local only; no staging, commit, push or deployment.
+
+Homepage refresh typography hardening (2026-12-03): user supplied oversized
+Chinese greeting/heavier glyph screenshot and confirmed http://127.0.0.1:8771/.
+Reproduced that visual failure by normalizing root lang from zh-Hant-HK to
+zh-Hant: exact-locale CSS fell back to 88px/350 greeting, 550 Search phrase
+and system CJK font. Actual user-browser attribute mutation remains unconfirmed;
+do not claim browser translation or cache was conclusively diagnosed. Added
+site-owned data-home-language in the head and translator and replaced homepage
+HK CSS selectors with that state, retaining semantic lang and all approved
+sizes/weights/ink. CSS/translator cache tags home-language-refresh-44. Fresh
+visits remain English, explicit saved Chinese remains Chinese. Regression in
+tests/home-language-start.mjs fails before fix and passes both engines after:
+lang normalization cannot change authored typography, reload matches toggle,
+four sizes/both themes. Nine-size language suites also pass both engines with
+GET/storage/enlarged-text/fallback/paused clocks. No font/artwork/motion/other-page
+changes, storage clearing, staging/commit/push/deploy. Task baseline at
+/tmp/opencode/home-language-refresh/. User-browser refresh confirmation pending.
+
+Homepage refresh follow-up (2026-12-03): user reports the styling still does
+not apply after refreshing. Re-ran tests/home-language-start.mjs in Chromium
+and Firefox; isolated local saved-Chinese reload/toggle parity still passes.
+This does not reproduce or resolve the user's actual browser failure. Existing
+Chrome has no accessible CDP endpoint and playwright-cli is unavailable; actual
+open-tab URL/cache/font state has not been inspected. Request exact address and
+post-refresh screenshot before another speculative edit. No new site changes,
+storage clearing, staging or publication for this follow-up.
+
+Homepage language startup parity (2026-12-03): user requested English-first
+defaults and saved Chinese startup matching toggled Chinese typography. Fresh
+visits remain English regardless of browser locale; explicit saved zh-Hant is
+still respected. Reproduced late locale setup by holding the deferred translator:
+root stayed en until it ran. Head bootstrap now sets zh-Hant-HK for that saved
+choice before CSS and preloads the exact existing HK font URL. Translator still
+owns copy and uses the same startup/toggle path; no font/CSS/weight/copy/storage
+write or runtime scheduler change. This addresses late Chinese styling/font
+setup; a distinct settled reversed-weight state was not reproduced locally.
+New ignored tests/home-language-start.mjs fails before fix, then passes Chromium
+and Firefox: early saved-HK locale/preload, English-first with zh-HK browser locale,
+exact settled startup/toggle font/weight/size/ink/tracking/geometry at four sizes
+and both themes, exact English restoration. Existing nine-size language suites
+also pass both engines including storage, native GET, fallback and paused clocks.
+Only site edit is additive index.html head bootstrap; local only, no staging,
+commit/push/deploy. Baseline/staged diff in /tmp/opencode/home-language-start/.
+No Safari/device, live backend or all-green inspector claim.
+
+Homepage Chinese Discover darker/thinner (2026-12-03): user requested rotating
+Chinese Discover text more black and lighter in weight. HK .hp-search-title now
+uses #383838 and weight 350 (was #505050 / 400), in both themes; English remains
+550 with original ink. Greeting remains smaller/300/original theme ink. CSS tag
+home-hk-discover-dark-light-43. Targeted eight-size and language nine-size suites
+pass Chromium/Firefox both themes, including geometry, exact English restore,
+native GET, enlarged text/font fallback and paused-word/canvas continuity.
+Final desktop/phone captures and matching user screenshots reviewed. Served CSS /
+HTML and staged diff verified; no staging/commit/push/deploy. No other text,
+runtime, font/artwork, saved-state or page changes. Previous inspector remains
+historical; no new all-green audit, physical-device or live-backend claim.
+
+Homepage Chinese typography correction (2026-12-03): user requested further
+reducing the whole Chinese greeting, then clarified grey belongs to Discover /
+發現 above Search, NOT the greeting, and requested that phrase's weight lighter.
+Supersedes the earlier grey-greeting direction. HK greeting keeps weight 300,
+original theme-aware near-black/light ink, and now 48px desktop, 38px tablet,
+30px at 601–767px, 26px phone / 24px <=350px, short split clamp(20px,2.8vw,38px).
+Chinese .hp-search-title (all rotating phrases) is #505050, weight 400 rather
+than 550 in both themes over the unchanged bright field. English phrase/greeting
+colour, weight and size unchanged. Supporting sentence remains removed.
+Stylesheet tag home-hk-discover-light-42. No runtime, font/artwork, clock/Search,
+Pause, wave, tools, saved-state, dependency or other-page changes.
+Chromium/Firefox eight-size both-theme targeted checks and nine-size language /
+state/native GET/enlarged-text/font-fallback/paused-clock suites pass. Targeted
+size tolerance is .02px for Firefox computed subpixel rounding, not a site change.
+Final HK desktop/mobile light/dark captures and matching user screenshots reviewed;
+no further written edit/publication request inferred from images. Served sources,
+unrelated asset hashes and staged diff preserved against prior task baseline.
+No staging/commit/push/deploy. Full inspector not rerun for this final correction;
+prior 4 FAIL/3 WARN remains historical, not an all-green audit. Safari/physical
+devices, Firefox actual frost and live backend remain unverified; pending adaptive
+Firefox status unchanged.
+
+Homepage greeting support removed (2026-12-03): user requested removing
+這裏集合了我開發的對話、搜尋及寫作工具. and its English counterpart.
+Removed the single visible greeting paragraph; both greeting headings remain,
+including the smaller grey/weight-300 HK version. Kept existing CSS/grid/waves /
+Search/Pause and tools unchanged; no hidden replacement paragraph. The same copy
+remains only in search/social description metadata, now bound to description
+rather than the removed visible intro key. Language tag greeting-copy-remove-39;
+stylesheet remains hk-greeting-grey-38. Chromium/Firefox language nine-size,
+HK greeting eight-size and fullscreen six-size/resize/enlarged-text/native GET
+suites pass after removal. HK desktop/mobile light/dark captures and matching
+user screenshots reviewed. No all-green design-audit or physical-device claim.
+Exact removal/meta-key-only script diff, served bytes, 377 unrelated asset hashes
+and staged diff preserved; no font/artwork/runtime/other-page/dependency changes.
+Baseline /tmp/opencode/home-greeting-copy-remove/. No staging/commit/push/deploy.
+Earlier inspector 4 FAIL/3 WARN remains historical; not rerun after this removal.
+Safari/physical-device, Firefox raster frost, live backend and pending adaptive
+Firefox verification limits remain unchanged.
+
+Homepage softer Chinese greeting (2026-12-03): user requested a smaller bottom
+Chinese greeting, slightly grey rather than black, then lighter font weight.
+HK-only #intro-title now uses weight 300 (English remains 350), 64px desktop,
+48px tablet, 36px at 601–767px, 32px phone / 28px <=350px and short split-layout
+clamp(24px,3.6vw,48px). Light ink #505050, dark ink #b5b5b5; both exceed 4.5:1
+against the existing white/black field. Forced colors explicitly keeps CanvasText.
+Exact 你好，我是Okemo. and inline phrase wrapping retained. Supporting copy,
+other Chinese text/weights, English, Search/clock/Pause, waves, tools join,
+fonts/artwork/runtime and other pages unchanged. Stylesheet tag
+home-hk-greeting-grey-38; language script unchanged. Existing variable font covers
+weight 300 without synthetic weights or font rebuild/dependency changes.
+New ignored tests/home-hk-greeting-grey.mjs passes Chromium/Firefox eight sizes /
+both themes for smaller HK size/weight/grey, contrast, intact 我是Okemo., geometry
+and exact English restoration; forced-colors checks run only in Chromium.
+Nine-size language/state/storage/enlarged text/native GET/font fallback and real
+paused-word/canvas continuity suites pass both engines after the weight change.
+All six final inspector sheets plus HK desktop/phone light/dark and user-supplied
+matching captures reviewed. Inspector retains 4 FAIL/3 WARN; source lint 0/0.
+No unrelated restyle/filler or all-green audit claim. Baseline/hashes/staged diff
+in /tmp/opencode/home-hk-greeting-grey/. No staging/commit/push/deploy. Safari /
+physical-device, Firefox actual frost and live backend remain unverified; pending
+adaptive Firefox status unchanged. Images alone authorize no further edits.
+
+Homepage tighter tools join (2026-12-03): user requested less space between the
+greeting and teal section, and removal of the paragraph beside What they’re here
+for. Removed the tools section's 80px desktop / 48px phone top margin; its wave
+now starts directly at the hero boundary. Kept the previous flow-root containment,
+both wave shapes/depths, hero geometry and tools' internal padding. Removed only
+the storyIntro paragraph and unused HK translation; made the remaining heading
+wrapper block-level/full-width and removed its unused two-column/gap/prose rules.
+Three product descriptions/links and greeting support copy remain unchanged.
+Stylesheet/language tags home-tools-spacing-37; no font rebuild needed because
+all remaining HK text is covered by the unchanged 221-character subset.
+Chromium/Firefox four-width both-theme/language join checks pass: zero section
+margin, direct boundary, absent intro paragraph and full-width neutral greeting
+edge pixels. Five-width teal/waves/contrast/keyboard/enlarged text, nine-size
+language/storage/GET/fallback, broad homepage and six-size fullscreen/resize/
+enlarged-text/no-JS suites pass both engines. All six final inspector sheets and
+user-supplied matching desktop/tablet/phone captures reviewed; images are not a
+new edit/publication request or independent physical-device verification.
+Inspector retains 4 FAIL/3 WARN; source HTML/runtime lint 0/0, HTML unslop 0.
+No unrelated filler/redesign to suppress retained findings. Task baseline and
+staged diff in /tmp/opencode/home-tools-spacing/. No renderer/clock/Search/Pause,
+theme/language state, artwork/font/dependency or other-page changes; no staging,
+commit/push/deploy. Astra remains selected but untouched. Pending adaptive Firefox
+status, Safari/physical-device, Firefox raster frost and live-backend limits stay
+unchanged; no new performance benchmark or all-green audit claim.
+
+Homepage middle strip fix (2026-12-03): user reported a large line between the
+greeting and tools, with desktop/phone screenshots. Reproduced an 80px desktop /
+48px phone body-teal strip: after removing the directory, the tools section's
+first-child top margin collapsed through .hp-bottom-content, moving its white /
+black pseudo background below the hero boundary. Added homepage-only display:
+flow-root to .hp-bottom-content. This contains that margin without moving the
+tools section, changing wave shape/spacing or adding borders/overflow clipping.
+Only site changes are that CSS rule/comment and stylesheet tag home-section-join-36.
+New ignored tests/home-section-join.mjs fails before fix at bottomTop 980 versus
+heroBottom 900, then passes Chromium/Firefox four widths/both themes/languages
+with entire gap-row pixels exactly white/black and retained section spacing.
+Both-engine teal/native links/contrast/enlarged text and fullscreen/resize/no-JS
+GET suites pass. All six final inspector sheets plus join captures and user's
+matching corrected screenshots reviewed. Inspector retains 4 FAIL/3 WARN, source
+HTML/runtime lint 0/0; no broader redesign to suppress audit findings.
+Baseline /tmp/opencode/home-section-line/ retains before sources/staged diff.
+No renderer, motion, Search, copy/font, other-page, dependency or saved-state change;
+no staging/commit/push/deploy. Existing adaptive Firefox pending status unchanged.
+Safari/physical-device, Firefox pixel frost and live backend remain unverified.
+Prevent recurrence by checking first-child margin containment and full-width
+paint at section joins when removing/reordering sections, not just text/links.
+
+Homepage single tools explanation (2026-12-03): user corrected the duplicated
+What they’re here for. headings, clarifying that one section should replace the
+other. Removed the short former Pick a tool. directory from index.html; retained
+the complete teal wave-led explanation with its heading, introduction, three
+product descriptions and native links. Removed only its four unused HK copy keys
+from home-language.js and bumped that script tag to home-tools-replace-35.
+No CSS/layout recipe, hero, Search, fifty-word clock, Pause/theme/language state,
+renderer, fonts/artwork, other-page or dependency changes. Existing spacing remains.
+Chromium/Firefox nine-size language/state/greeting/GET, broad homepage, six-size
+fullscreen/resize/enlarged-text and five-width teal/links/contrast suites pass.
+Updated local harnesses for one tool section; adaptive baseline comparison no
+longer requires the intentionally removed directory. Did not rerun that full
+adaptive suite here or resolve the previously pending Firefox run by assumption.
+All six final inspector sheets and user-supplied matching captures reviewed;
+one English/HK heading and one set of product headings remain. Inspector retains
+4 FAIL/3 WARN (size-count warning gone); source lint 0/0, HTML unslop 0. No filler
+or unrelated restyle to suppress remaining findings; not an all-green audit.
+Remaining HK copy has coverage in the unchanged 221-character font subset.
+Task baseline /tmp/opencode/home-tools-replace/ preserves original sources and
+staged diff. No staging/commit/push/deployment; Astra/Lorne pages untouched.
+Safari/physical-device, Firefox pixel frost, live backend and performance remain
+unverified. User images alone are not a new written edit or publication request.
+
+Homepage fifty phrases, clean Search and copy (2026-12-03): user confirmed fifty
+rotating Search phrases and exact HK greeting 你好，我是Okemo., then requested no
+Search outline on hover/click and corrected the greeting splitting 我/是.
+Fifty English/HK pairs share a 200s CSS clock: 1s fade-in, 2s hold, 1s fade-out
+per four-second slot. Stable accessible Discover/發現 and existing Pause/hidden/
+off-screen/reduced-motion/failure/native GET behavior retained, no phrase timers.
+Greeting uses two inline groups with a break opportunity after 你好，; 我是Okemo.
+stays together at normal tested sizes. HK-only sizing is 46px at 601–767px,
+32px <=350px and clamp(30px,4.7vw,60px) in <=750px-high split layouts to keep
+Search centred. Enlarged text can still wrap/grow rather than overflow or clip.
+Search border is transparent with its original space retained; hover only changes
+fill. A memory-only pointer/Tab modality flag suppresses the native input's pointer
+focus-visible ring; keyboard input and submit focus remain visibly outlined.
+No saved-state writes, scheduler/palette/artwork/renderer/dependency changes.
+User next requested replacing Pick a tool. with What they’re here for.; updated
+directory title and HK 這些工具的用途., leaving the existing teal-story heading
+unchanged (both sections now share that heading). No move/removal was requested.
+HK subset is 221 characters/71,576 bytes; coverage, 100–900 axis, embedded OFL
+and deterministic rebuild verified. CSS tag home-copy-wrap-33; language tag
+home-tools-heading-34; home-flat tag search-clean-30; font tag search-50-29.
+Chromium/Firefox tests pass all fifty English/HK opaque holds, genuine fades/200s
+wraparound, retained animation IDs, seven-size phrase geometry, nine-size language/
+greeting/storage/font/fallback, six-width clean Search/pointer/keyboard/native GET,
+and eleven-size both-language Pause. Chromium touch focus also passes, not device
+evidence. Broad homepage and Search frost suites pass both engines; actual raster
+frost is confirmed only in Chromium. Latest adaptive full-cover suite passes
+Chromium eleven sizes/Low/fallbacks; fresh full Firefox rerun was still pending
+when this note was written, not claimed complete. All six final inspector sheets
+plus English/HK narrow/dark captures reviewed; user sent matching captures without
+another written edit/approval. Inspector retains 4 FAIL/4 WARN; scoped critique
+capped 6.0, HTML/runtime lint 0/0 and HTML unslop 0. No filler to hide findings.
+Non-home CSS, 384 baseline asset hashes outside task scope, renderer/build source,
+served HTML/CSS/JS/font and complete staged diff verified against
+/tmp/opencode/home-50-phrases/. No staging/commit/push/deployment; Astra untouched.
+Safari/physical-device, Firefox pixel frost/paused-theme exact parity, live backend
+and new performance benchmarks remain unverified.
+
+Homepage dark palette rollback + adaptive map (2026-12-03): user rejected the
+dark-colour gradient and requested reverting it, then said the restored version
+looked good. Restored every site source, generator and historical dark artwork
+exactly from /tmp/opencode/home-dark-gradient/baseline.json and dark-art-before;
+rejected recolouring scheduler and asset preserved in its rollback/ folder.
+Bright teal field in both themes, Aqua Splash Search and tiny Pause retained.
+Broad Chromium/Firefox homepage and worker contracts pass after rollback;
+long bright-pixel reruns were user-interrupted, not recorded as complete.
+User next reported mobile field only filled the top half. Reproduced 390px-tall
+canvas on 390x844 phone; mobile width-sized square override was the cause.
+Moved .hp-background into the viewport-height .hp-curated-intro and kept its
+full-width 100cqw paint. User rejected the first stretched fill as compressed;
+final still background-size:cover / canvas object-fit:cover preserve equal-axis
+scale and crop rather than deform the square procedural map. Hero's existing
+100dvh/min-height flow owns current height, including short/enlarged text.
+Foreground local layers keep Search above paint and greeting/Pause above the
+Search balancing track. No renderer, timing, palette, artwork, font or dependency
+change. Stylesheet tag adaptive-cover-28; runtime tags remain pre-dark values.
+Chromium adaptive suite passes eleven live resizes/both themes, lower-region
+actual colour pixels, paused buffer/raster retention, resume, geometry, Low
+DPR3, reduced-motion/blocked-worker/no-JS fallback and native GET. Broad suites
+pass Chromium/Firefox; five-size both-language Pause passes Chromium. Firefox
+Pause rerun passed 390/320 before user interrupted it; earlier adaptive Firefox
+run was not final cover version and must not be called final-cover verification.
+All six final inspector sheets plus light/dark phones reviewed; unchanged
+4 FAIL/4 WARN retained, source HTML/runtime lint 0/0 and HTML unslop 0.
+User now explicitly says final appearance is perfect, not an all-green audit
+or deployment request. Current next change is fifty rotating Search phrases and
+Chinese greeting 你好，我是Okemo., clarified through two questions.
+No staging, commit, push or deployment; Astra remains selected but untouched.
+
+Homepage edge Pause + Aqua Splash (2026-12-03): user selected PANTONE 14-4812
+Aqua Splash as the site's main accent going forward, then clarified Pause should
+be a tiny play/pause control at the gradient's bottom-right. Pantone's official
+2027 palette article (December 1, 2026) confirms the Color of the Year name;
+#85CED1 is an sRGB web approximation, not a calibrated physical swatch.
+New --brand-accent/ink/hover tokens establish the direction without changing
+excluded Lorne/Aion or other pages. Only homepage Search consumes them so far,
+with dark #143b38 ink in both themes; existing noise palette/artwork, teal tools
+field and waves remain unchanged. Astra search is the user's selected next page
+(supersedes pending selection below); its redesign is not yet implemented.
+Moved the existing .hp-motion from footer into .hp-hero-greeting: 14px pause/play
+glyph, 32px frosted circular face within a 44px hit target, 12px right/above-wave
+clearance with safe-area support. It scrolls with the hero, not a fixed overlay.
+The runtime only switches translated aria-label/title updates instead of replacing
+button text, preserving both SVGs; aria-pressed remains the stable Pause toggle.
+No new timing, preference writes, dependencies or motion scheduler changes.
+Restored the Search balancing spacer; normal Search/header/greeting geometry
+matches task baseline exactly. <=600px wide/<=450px high live views reserve an
+extra 56px strip to avoid covering Search; already-short layouts may grow and
+require scrolling rather than clipping copy. CSS/home-flat tag pause-gradient-25.
+Ignored tests/home-pause-gradient.mjs passes Chromium/Firefox eleven sizes/both
+themes/languages, edge geometry, tiny face/44px target, icon reversal, keyboard,
+accent, enlarged greeting, reduced-motion reversal and no-JS native GET.
+Language/actual word-canvas continuity, fullscreen/resize, button-frost, bright
+smooth pixel and broad homepage suites pass both engines. Real pointer Pause/
+Play after language switching keeps scrollY=0 at 390x844; Playwright sometimes
+scrolls during its automated locator activation, so the pointer continuity test
+uses native mouse coordinates without adding any site scrolling workaround.
+All six final inspector sheets plus running desktop/mobile/dark HK/short-window
+captures reviewed; user supplied matching captures without new written edits or
+approval, not independent physical-device evidence. Inspector retains 4 FAIL/
+4 WARN; scoped critique capped at 6.0. HTML/JS lint 0/0 and HTML unslop 0;
+whole extracted homepage CSS lint retains 3 FAIL (existing input shadow resets)
+and 9 WARN, CSS unslop 6 (three deliberately selected pill geometries). These
+are not an all-green audit; no filler/redesign to silence retained findings.
+Syntax, task whitespace, served bytes, all unrelated assets/non-home CSS and
+complete staged diff preserved against /tmp/opencode/home-pause-gradient/.
+No staging, commit, push or deployment. Firefox actual backdrop raster and exact
+paused-theme pixel equality remain unverified (observed up to 3/255 variation);
+Safari/physical-device, GPU/battery/field-INP and live backend remain unverified.
+
+Website expansion follow-up (2026-12-03): user said the current homepage
+“looks good enough” and requested moving to other pages inside the website.
+This is acceptance of the current homepage appearance, not a new all-green
+audit or publication request. Next-page selection is pending; recommend Astra
+search, then Word, retaining task-appropriate app layouts with the approved
+typography, compact controls and light/dark direction. Do not automatically
+copy decorative homepage noise/waves into working screens. The previous
+Lorne/Aion exclusion remains unless the user explicitly includes those pages.
+No other-page edits, staging, commit, push or deployment yet.
+
+Homepage header control order (2026-12-03): user requested swapping light/dark
+with language, clarifying this means positions, not colour schemes or icons.
+Moved existing .hp-language before .hp-theme in index.html: desktop Labs21 /
+GitHub / language / theme; phone GitHub / language / theme. Native DOM/Tab order
+matches the visual order; same 44px targets and 6–8px gap. No CSS/JS/cache-tag,
+copy/font, palette, theme/icon/storage, Search or motion changes. Updated ignored
+tests/home-language.mjs for reversed geometry and forward/reverse Tab order;
+both-engine nine-size/both-theme language/keyboard/state/GET/fallback and actual
+word/canvas continuity suites pass. Six inspector sheets plus Chinese desktop
+and dark 320 phone reviewed; user supplied matching captures without further
+written edits. Inspector retains 4 FAIL/4 WARN; scoped critique 6.0, lint 0/0,
+unslop 0. No filler/redesign, device/Safari or new performance claim.
+Only site change is button markup order; all runtime/CSS/fonts/artwork/preview/
+shell, previous notes and staged diff preserved against
+/tmp/opencode/home-controls-swap/. Served HTML/syntax/task whitespace verified.
+No staging, commit, push or deployment.
+
+Homepage formal Hong Kong Chinese (2026-12-03): user requested “formal
+cantonese”, superseding the conversational register below. Homepage now uses
+formal Hong Kong written Chinese: 我是 Okemo., 選擇工具., 與 Lorne 對話,
+使用 Word 寫作, 持續開發新工具. Removed colloquial 揀/傾偈/寫嘢/整咗;
+retained Hong Kong terms 這裏/搜尋網頁/私隱 and ASCII `.` full stops.
+English, routes, locale zh-Hant-HK, stored zh-Hant, weights/layout/teal/frost/
+waves and language/theme/Pause/noise state controller remain unchanged.
+Rebuilt the checksum-pinned HK subset for the new authored text: 174 characters,
+55,984 bytes with real 100–900 weight axis and embedded OFL. CSS/language/font
+cache tag home-hk-formal-24; no new dependencies or system fonts.
+Both-engine tests/home-language.mjs passes nine sizes/both themes, formal copy,
+ASCII stops, real raster weights, exact English restore/Search geometry,
+storage/profile/keyboard/GET/enlarged text and no-JS/missing-script/blocked-font
+fallback, actual word fades and paused word/canvas continuity. Coverage/axis/
+licence/deterministic rebuild pass. Six final English inspector sheets and HK
+desktop/tablet/mobile/dark 320 renders reviewed; user supplied matching light
+desktop/dark phone captures without further written edits, not independent
+native-speaker or physical-device validation. Inspector retains 4 FAIL/4 WARN;
+scoped critique 6.0, lint 0/0 and unslop 0. No filler or broader redesign.
+Syntax/task whitespace and served bytes verified; prior runtime, preview/shell,
+artwork/other fonts, English HTML/styles except cache tags, earlier notes and
+complete staged diff preserved against /tmp/opencode/home-hk-formal/.
+No staging/commit/push/deployment. No new full-regression/performance benchmark;
+Safari, Firefox pixel frost and independent linguistic review remain unverified.
+
+Homepage Hong Kong Chinese correction (2026-12-03): user requested more Hong
+Kong wording, corrected font weights and ordinary `.` rather than `。`.
+Supersedes the prior generic Traditional Chinese copy/system-font-only choice.
+Homepage copy now uses conversational written Cantonese: 我係 Okemo.,
+揀個工具., 傾偈/搜尋網頁/私隱. All full stops are ASCII; brand names/routes
+and exact English restoration stay unchanged. DOM locale is zh-Hant-HK;
+stored vail_home_language remains zh-Hant for existing saved preferences.
+Self-hosted Fonts/home-hk-variable.woff2 is a 51,728-byte/163-character
+Noto Sans HK subset with real 100–900 weight axis, OFL notice/source README
+and reproducible checksum-pinned tools/build-home-hk-font.py. No system font
+install, runtime Google Fonts connection or package dependency. CJK uses HK
+glyphs without synthetic weights; Latin/ASCII stops stay Satoshi. Existing
+350 greeting/550 rotating phrase/720 footer roles preserved; Chinese heading
+tracking is 0. Chinese mobile 40px sizing, other sizes/layout/teal/frost/waves
+and home-flat/noise runtime unchanged. CSS/language/font cache tag home-hk-23.
+Ignored tests/home-language.mjs passes Chromium/Firefox nine sizes/both themes,
+HK copy/ASCII stops/locale, exact Search geometry/English restore, 44px controls,
+storage/profile/keyboard/GET/enlarged copy, no-JS/missing-script/blocked-font
+fallback and actual Chinese word/Pause/canvas clock continuity. Actual 350/550/
+720 raster ink differs monotonically in both engines; Chromium platform-font
+inspection confirms custom Noto Sans HK glyphs, not the old CJK SC fallback.
+Subset coverage/axis/embedded OFL and deterministic rebuild pass. Full homepage,
+fullscreen/resize, rotating words, teal waves and button-frost suites pass both
+engines. No new GPU/battery/device/field-INP benchmark; Firefox pixel frost and
+Safari remain unverified. English before/final six inspector sheets and HK
+desktop/tablet/mobile/dark 320 pages reviewed; user supplied matching captures
+without new written edits/approval, not physical-device or native-speaker review.
+Inspector remains 4 FAIL / 4 WARN; scoped critique 6.0, no filler/redesign.
+Source lint 0/0, unslop 0; syntax/task whitespace and served bytes verified.
+Prior non-home CSS, English content apart from toggle metadata/cache tags,
+preview/shell/home-flat/noise/artwork/existing fonts and staged diff preserved
+against /tmp/opencode/home-hk/. No staging, commit, push or deployment.
+
+Homepage language toggle (2026-12-03): user requested a language control beside
+the theme icon and selected English / Traditional Chinese, not Simplified.
+Added 44px frosted .hp-language directly after sun/moon: 繁 in English switches
+to zh-Hant, EN in Chinese switches back; destination-language accessible labels.
+New src/home-language.js translates homepage copy, rotating words, Search,
+footer, page title/descriptions and navigation/control labels in place.
+Brand/product names and route destinations remain unchanged. The optional
+HomeLanguage.text bridge supplies theme/Pause labels to src/home-flat.js;
+language changes do not dispatch theme/motion events, replace native inputs,
+clear typed queries, restart the decorative word clock or recreate canvases.
+Explicit selection writes only vail_home_language; default English, cross-tab
+sync, invalid-value English fallback and blocked-storage in-memory selection.
+Chat settings/lang/personality, other pages and shell are untouched. Without
+JS or the language script, English Search works and the language button stays
+hidden. <=430px with the language control visible, retain linked avatar and
+accessible brand name in a 44px target while visually hiding the wordmark;
+no-JS retains the wordmark. Chinese-only mobile greeting is 40px to keep Search
+centred and the first-screen boundary; English sizing unchanged. Traditional
+Chinese uses system CJK fallbacks behind Satoshi, no downloaded font/dependency.
+Homepage stylesheet/home-flat/language cache tag home-language-22; noise tags,
+bright teal palette, blur, waves and two-buffer smooth/Pause runtime preserved.
+Ignored tests/home-language.mjs passes Chromium/Firefox nine sizes/both themes,
+44px adjacency/header noncollision, exact Search centre, full copy/a11y/meta,
+exact English restoration, input/node retention, keyboard Enter/Space, saved
+reload/cross-tab/clear, invalid/blocked storage, profile isolation, Chinese
+native GET, doubled text and no-JS/missing-script fallback. Actual Chinese
+fade/all words and paused word/canvas continuity, resume/reduced-motion pass.
+Complete homepage, fullscreen/resize, rotating phrase, teal tools/waves and
+button/search-frost suites pass both engines. Extended button suite includes
+language for >=4.5:1 conservative contrast and opaque preferences. Actual
+live-noise lifecycle/failure suites pass; controlled DPR3 5s windows observed
+Balanced 17/17 frames, worker medians 33.8/27ms Chromium/Firefox; Low 9/9 frames,
+22.1/22ms; no main-thread long tasks observed. Not GPU/compositor, battery,
+physical-device or field-INP proof. Firefox actual frost remains unverified.
+Six final English inspector sheets and Chinese desktop/tablet/mobile/dark 320
+reviewed; user supplied matching captures without another written change or
+approval, not device evidence. Inspector retains 4 FAIL / 4 WARN, frost count
+10→11; critique capped 6.0. Do not add imagery/motion filler to hide findings.
+Lint 0/0, unslop 0, syntax/task whitespace clean. Prior content (apart from
+translation hooks/link-label spans), non-home CSS, preview, shell, worker,
+artwork and staged diff preserved against /tmp/opencode/home-language/.
+Served 8771 site assets match current files. No staging/commit/push/deployment.
+Safari/physical hardware, native-speaker editorial review and live destination
+language/backend behavior remain unverified; toggle scope is homepage only.
+
+Homepage whole search box blur (2026-12-03): user requested some blur on the
+search box. Homepage-only .hp-search now uses a 78% white/charcoal fill with
+12px desktop / 8px phone backdrop blur, 88% fill on hover/focus. Native input,
+icon and text remain crisp; the inset Search action retains its prior styling.
+Same capsule dimensions/centering, focus outline, teal palette, theme paint,
+rotating words, waves and smooth/Pause runtime. Unsupported CSS keeps the opaque
+base field; reduced transparency/more contrast restore opaque theme fill and
+forced colors uses Canvas with no blur. No dependencies, JS or layout changes.
+Only src/site.css and index stylesheet tag search-blur-21 changed in the site.
+Ignored tests/home-search-blur.mjs passes Chromium/Firefox four widths/both
+themes for full capsule blur, crisp foreground, >=4.5:1 conservative input,
+placeholder and nested button contrast, exact centering, keyboard/focus,
+unsupported-CSS and opaque preferences, plus no-JS Enter/button native GET.
+Chromium actual search stripe variation drops 27.883 to .017 in both themes.
+Firefox actual raster blur remains UNVERIFIED: a minimal standalone form also
+omits it. More-contrast fallback verified on Firefox reload; its prior live
+emulation limitation remains, not worked around in page JS.
+Homepage, fullscreen/resize, button-frost, rotating phrase, teal-wave and actual
+live-noise lifecycle/failure suites pass both engines. Controlled DPR3 5s
+windows observed Balanced 17/17 frames, worker medians 33.4/36ms Chromium/Firefox,
+Low 9/9 frames, 21.7/24ms; no main-thread long tasks observed. These do not
+measure blur GPU/compositor cost, physical devices, battery or field INP.
+All six final inspector sheets and dark 1440/390/320 reviewed; user supplied
+matching light/dark captures without further written edits/approval, not device
+evidence. Inspector remains 4 FAIL / 4 WARN, glass count 9→10; critique capped
+at 6.0, not an all-green design audit. No filler to hide retained findings.
+Lint 0/0, unslop 0, syntax/task whitespace clean. Non-home CSS, HTML content
+except stylesheet tag, all runtime/artwork/wave/preview/shell and complete staged
+diff preserved against /tmp/opencode/home-search-blur/. Served 8771 bytes match.
+No staging/commit/push/deploy. Safari/physical hardware remain unverified.
+
+Homepage teal-led gradient (2026-12-03): user requested teal rather than pink
+as the gradient accent. Homepage ground/theme chrome is now #83d3c9; the shared
+bright worker palette uses teal, mint, aqua, seafoam, blue and lilac, with no
+pink stops. Rebuilt only the used light still artwork (239,660 bytes); both
+themes use it. Historical unused dark artwork stays unchanged. CSS token names
+now reflect teal/aqua/seafoam; cache tag teal-gradient-20. This supersedes the
+pink-led palette below, not the black dark-mode lower sections, white light-mode
+lower sections, teal tools/both waves, compact header, native centred Search,
+rotating words or button frost. Worker geometry and smooth/Pause scheduler are
+byte-identical to the prior correction apart from palette and asset tag.
+Ignored tests/home-teal-gradient.mjs verifies palette-only changes, original
+markup and scheduler, exact bright theme equality and >60% teal/mint at times
+0/8/24/60 (72.3/71.3/69.1/65.5%). Decoded still art is 72.6% teal/mint with
+green > red at every pixel; all four artwork tests pass. Worker tests retain
+determinism/evolution/opacity/buffer isolation and dense-reference fidelity
+(.193/.074 mean, p99 3/1 of 255 for 96/144px at time 8; not all-time proof).
+Chromium/Firefox homepage, bright/smooth, live lifecycle/failure, fullscreen,
+teal-wave, rotating phrase and button-frost suites pass. Firefox paused-theme
+filtered raster varies up to 4/255 despite static source/opacities; exact pixel
+parity and actual Firefox button blur remain unverified. Controlled DPR3 5s
+windows: Balanced 17/16 frames, worker medians 33.3/36ms Chromium/Firefox;
+Low 9/9 frames, 21.7/22ms; no main-thread long tasks observed. Not a physical
+device, GPU/compositor, battery or field-INP benchmark.
+All six final inspector sheets and dark 1440/390/320 reviewed; user supplied
+matching light/dark captures without another written edit/approval, not device
+evidence. Inspector retains 4 FAIL / 4 WARN (grey-body no longer reported),
+critique capped at 6.0; preserve selected composition, no filler to hide findings.
+Lint 0/0, unslop 0, syntax/task whitespace clean. Non-home CSS, wave, preview,
+shell, other artwork and entire staged diff preserved against
+/tmp/opencode/home-teal-gradient/. Served 8771 files match current bytes.
+No staging/commit/push/deploy. Safari/physical hardware remain unverified.
+
+Homepage black dark bottom + bright smoother noise (2026-12-03): user requested
+the lower white area be black, the gradient not darkened, and smoother movement.
+Homepage dark mode now paints greeting/wave, directory, lab and footer true black
+with light ink; light mode stays white. The existing teal tools field/both waves
+are unchanged. Both themes use the same bright pink/lilac/blue/mint palette and
+light still artwork; dark ink stays readable over the hero. Theme chrome colour
+stays pink. This supersedes the earlier dark hero palette/always-white lower paint,
+not the compact header, centred native Search, rotating phrase or button frost.
+Two fixed 640px worker canvases alternate: only the hidden back buffer is painted,
+then native linear opacity crossfades fill 250ms Balanced / 500ms Low intervals.
+Scalar sampling remains 144/96px, bounded Catmull-Rom reconstruction and .025 time
+scale unchanged. No per-frame JS, new dependencies, shader or DPR-sized raster.
+Pause commits a static inline opacity and cancels the fade; resume continues its
+remaining time, with stale-finish guard. Hidden/pagehide, reduced-motion, hardware,
+Save-Data, downgrade, 2s watchdog and still fallbacks retained. Unsupported WAAPI
+also falls back to still art. Cache tag bright-smooth-19.
+Ignored tests/home-bright-smooth.mjs passes Chromium/Firefox four widths: actual
+black last-row pixels, identical theme palette/artwork, readable hero and teal;
+both tiers also show evolving intermediate pixels after seeded-field warm-up,
+static Pause, resume/rapid reversal and 640px caps. Chromium paused-theme pixels
+are identical. Firefox sometimes re-rasterises the filtered composite by up to
+4/255 RGB (mean <.5) after a theme switch while dimensions/frame IDs/static
+opacities remain exactly unchanged: do not claim exact Firefox pixel equality.
+Worker tests verify dual-buffer isolation, exact light/dark equality, evolution,
+determinism/opacity/palette bounds and genuine dense-reference errors (.278/.105
+mean, p99 4/2 of 255 at time 8). Restore the single-buffer test capture before
+dense-reference comparisons; otherwise the mock reads stale pixels and falsely
+reports zero error. Full homepage, fullscreen/resize, teal, rotating phrase and
+button-frost suites pass both engines; actual lifecycle/failure suites pass too.
+Controlled DPR3 5s windows: Balanced 17/16 frames, worker medians 34/36ms
+Chromium/Firefox; Low 9/9 frames, 22.4/22ms. No main-thread long tasks observed
+in those windows; not compositor/GPU/battery/physical-device or field-INP proof.
+All six final inspector sheets and dark 1440/390/320 captures reviewed; user
+supplied matching light/dark captures without another written edit/approval,
+not physical-device evidence. Inspector retains 4 FAIL / 5 WARN; final scoped
+critique capped at 6.0, not an all-green/award-level audit. Preserve user-selected
+composition; no filler/images/motion to suppress findings. Lint 0/0, unslop 0.
+Non-home CSS, original content except asset tags/theme colour, wave, preview,
+shell and entire staged diff preserved against /tmp/opencode/home-bright-smooth/.
+Served 8771 HTML matches current files. No staging/commit/push/deployment.
+WebKit still blocked by libwoff2dec.so.1.0.2; Safari/physical hardware unverified.
+
+Homepage button blur (2026-12-03): user requested some blur on the homepage
+buttons. Added scoped CSS backdrop frost to header links/theme, Search submit,
+tool arrows, lab pills and Pause: 10px desktop / 6px phone, neutral 74% fill
+(88% Search), denser hover/focus/press fills. Foreground, native search field,
+avatar, prose links, layout, rotating words, waves and other pages unchanged.
+No lens engine, panels, shadows, dependencies or JS changes. Unsupported CSS
+keeps opaque base controls; reduced transparency, more contrast and forced
+colors remove backdrop blur and restore opaque fill without transitions.
+Cache tag button-blur-18. Ignored tests/home-button-blur.mjs passes four sizes
+both themes in Chromium/Firefox for declared blur, crisp foreground, >=4.5:1
+conservative black/white-backdrop contrast, hover/focus/keyboard, accessibility
+fallback and no-JS native GET. Actual Chromium stripe detail drops from 33.000
+to .068 mean horizontal variation. Firefox actual pixel blur is UNVERIFIED:
+its local renderer omits blur on both the page and a minimal standalone button,
+including headed and software-renderer probes. Do not claim Firefox pixel parity.
+Firefox live emulated contrast updates matchMedia but not already-loaded CSS
+even in a standalone color-only page; fallback verified on reload, Chromium
+verified live reversals. Do not add site runtime workarounds for these fixtures.
+Full homepage, rotating phrase, fullscreen and teal suites pass both engines.
+All six final inspector sheets plus 320px dark reviewed; user supplied matching
+renders without a new written edit/approval, not physical-device evidence.
+Inspector retains 4 FAIL / 5 WARN (prior findings plus requested glass warning);
+no broader redesign or filler to suppress them. Lint 0/0, unslop 0, whitespace
+clean. Served 8771 HTML matches; content beyond cache tag, non-home CSS, every
+runtime, wave, preview, shell and complete staged diff preserved against
+/tmp/opencode/home-button-blur/. No staging/commit/push/deployment. WebKit launch
+blocked by missing libwoff2dec.so.1.0.2; Safari/physical-device/GPU/battery and
+field-INP unverified. Small blur bounds are not a measured GPU-cost guarantee.
+
+Homepage Search phrase larger + full stops (2026-12-03): user requested full
+stops, larger rotating text and more padding. Words and stable accessible copy
+now read Discover. / Explore. / Uncover. Homepage-only title is 56px desktop
+(was 36), 44px phone (was 32), with 8/4px block padding and 24/20px gaps above
+Search. At <=600px height use 40px, 4px padding and 16px gap; <=450px retains
+8px gap with a larger 28px word and no block padding so short landscape stays
+clear of the header/greeting. Balanced intrinsic tracks retain exact viewport
+Search center and first-screen boundary, including 844x390 -> 844x510 resize.
+CSS cache tag search-larger-17; no JS/animation/renderer changes. Extended ignored
+tests/home-search-cycle.mjs passes Chromium/Firefox seven sizes/both themes,
+punctuation, sizes/padding/gaps, centering, doubled text, actual fade/all words,
+Pause/off-screen/hidden/reduced-motion and no-JS GET. Fullscreen and complete
+home-flat-main browser suites pass both engines. Reviewed all six final inspector
+sheets plus dark 320px and live Explore. renders; user supplied matching renders
+without a further written edit/approval, not physical-device evidence. Inspector
+retains 4 FAIL / 4 WARN (prior floors/sparse/eyebrow findings plus size-count);
+no filler or broader restyle to suppress them. Source lint 0/0, unslop 0,
+whitespace clean. Served 8771 HTML confirmed; other HTML, non-home CSS, every
+runtime, wave, preview, shell and entire staged diff match task-start snapshot
+/tmp/opencode/home-search-larger/. No staging/commit/push/deploy. Local only;
+Safari/physical-device/GPU/battery/field-INP unverified.
+
+Homepage rotating Search phrase (2026-12-03): user requested an Explore
+synonym above Search, then centered directly above it with fading and changing
+words. Added Discover / Explore / Uncover in a single stacked text slot, using
+Satoshi 550 at 36px desktop / 32px phone / 24px short landscape, with a direct
+16/12/8px gap. Balanced intrinsic grid tracks keep Search centered on the actual
+viewport; no absolute-position copy, layout animation, glass or new header links.
+CSS-only 12s opacity cycle gives each word a fade-in, hold and fade-out. The
+existing motion state pauses it with Pause background, hidden/pagehide, Save-Data,
+webdriver or noise failure; IntersectionObserver freezes it off-screen. Reduced
+motion and forced colors show static Discover; no-JS stays static and retains
+native GET Search. Screen readers get one stable Discover rather than repetitive
+announcements. No timers, per-frame JS, dependencies or saved-state writes added.
+Only index markup/cache tags (search-cycle-16), homepage CSS and home-flat.js
+changed, plus ignored local tests/home-search-cycle.mjs. Chromium/Firefox cycle
+checks pass six sizes/both themes, direct centering/gaps, unchanged Search center,
+enlarged text, actual fade/all three words, Pause/off-screen/hidden/reduced-motion,
+no-JS native GET; Chromium additionally checks forced colors. Fullscreen, teal
+and complete home-flat-main browser suites pass both engines. Final inspector
+six sheets and desktop/mobile/light/dark/live-word renders reviewed. Existing
+picture/motion-floor, sparse-desktop and mobile-eyebrow findings remain; do not
+add filler or claim an all-green design audit. Source lint 0/0, unslop 0;
+syntax/whitespace clean. Non-home CSS, all remaining HTML, noise runtime/worker,
+wave, standalone preview, shell and complete staged diff preserved against
+/tmp/opencode/home-search-discover/. No staging/commit/push/deployment. Local
+8771 only; Safari/physical-device/GPU/battery/field-INP unverified.
+
+Homepage revamp rolled back (2026-12-03): user rejected the frosted-panel
+revamp because the header had too many links and the color field was obscured,
+and explicitly requested the previous version. Restored index.html, the full
+homepage CSS block, src/home-noise.js and src/home-flat.js exactly to the
+pre-revamp snapshot in /tmp/opencode/home-revamp/baseline.json (teal-bottom-wave-12).
+This restores the simple avatar/header, centered native Search, open iridescent
+field, bottom greeting, plain tool rows, mirrored teal waves and white lower
+sections in both themes, including the previous theme-specific background and
+bounded worker renderer. No frosted hero panels, dock, extra header routes or
+WebGL/CSS-drift engine remain. Rejected files saved under
+/tmp/opencode/home-revamp/rollback/rejected-version.json. Served 8771 HTML matches
+the snapshot; all non-home CSS, old worker, wave, standalone preview, shell and
+complete staged diff preserved. Chromium/Firefox fullscreen suites pass six
+sizes/both themes, resize, no-JS native GET and enlarged greeting; teal suites
+pass five sizes/both themes, both waves, contrast, keyboard/native tool links
+and enlarged text. Actual evolving/frozen pixels, DPR3 sample/output caps,
+hidden-tab suspension, paused-theme recovery and failure/Save-Data fallback
+pass both engines. Syntax and diff whitespace checks pass. All six final
+inspector renders reviewed: inspector retains 4 FAIL / 3 WARN (picture/motion
+floors, sparse desktop, false-positive mobile eyebrow links; grey-body,
+no-footage, ragged-content off-centre). This is the requested exact rollback,
+not a new design or all-green audit; do not add filler/images/motion to silence
+it. User supplied matching desktop/tablet/phone/full-page renders without a
+new written request or approval; not physical-device evidence. No staging,
+commit, push or deployment; Safari/device/GPU/battery/field-INP unverified.
+
+Homepage teal section bottom wave (2026-12-03): user requested the bottom of
+the teal tools section use the same wave design as the top. Added a mirrored
+full-width six-cycle wave via `.hp-tools-story-list::after` (`scaleY(-1)` on
+the existing `hero-sine-wave.svg`, 32px desktop / 20px phone), stopped the
+solid teal `::before` field at `bottom: var(--hp-story-wave)`, reserved bottom
+wave padding so copy/links stay clear of the wave (including at 2x font size),
+and hid the bottom wave under forced colors. No new HTML markup, assets, JS or
+non-home CSS; only the stylesheet cache tag in `index.html` changed to
+`20261203-teal-bottom-wave-12`. Extended `tests/home-teal-tools.mjs` to assert
+bottom-wave fill, depth, full-width bounds, SVG mask, vertical mirror, copy
+clearance of both waves and forced-colors hiding: Chromium and Firefox pass all
+five sizes in both themes, doubled text, no-JS links and forced colors.
+Independent pixel audit across all 20 full-page Chromium/Firefox renders
+verifies solid teal edges, zero seam hairlines on both top and bottom wave
+joins, actual top/bottom wave profiles, white transition into the lab section
+and all-white footer last rows. White-bottom, fullscreen-hero, greeting-wave,
+full homepage and live-noise suites all pass both engines. All six inspector
+renders plus 320px/tablet dark renders reviewed; inspector retains the same
+2 FAIL / 2 WARN (`empty-screens`, false-positive mobile `eyebrow` on preceding
+tool links, `grey-body` on inherited pink, `off-centre` on ink extents).
+Source lint 0/0, unslop 0. Original HTML apart from cache tag, non-home CSS,
+runtime/wave/preview/shell and entire staged diff preserved against
+`/tmp/opencode/home-teal-bottom-wave/`. No staging, commit, push or deployment;
+Safari/physical-device/GPU/battery/field-INP unverified. Local only.
+
+Homepage teal tools section (2026-12-03): user requested another wave-led
+section in teal talking about the tools. Added .hp-tools-story between the
+unchanged white directory and lab, with “What they’re here for.” and factual
+Lorne/Astra/Word explanations plus three native links to their existing routes.
+Solid #94d5cc field / #143b38 ink in both themes, matching six-cycle wave asset
+(32px desktop / 20px phone), three text columns desktop/tablet and one on phones.
+Full-width in-flow pseudo paint, no cards/screenshots/glass/dependencies/new JS.
+Hero, Search, background renderer, white lab/footer, hidden scrollbar and saved
+behavior unchanged. CSS cache tag teal-tools-11. New ignored local harness
+tests/home-teal-tools.mjs passes Chromium/Firefox five sizes/both themes,
+actual teal text >=7:1 contrast, full-width geometry, wave continuity, two-line
+heading, copy noncollision, doubled computed text at four widths, focus/Tab,
+theme reversals and isolated no-JS native links (destinations intercepted).
+Three actual local tool routes HTTP 200; not live inference/backend proof.
+Chromium forced-colors fallback passes. Firefox may reveal only part of a link
+on Tab; native ArrowDown completes the reveal. Test allows <.1px fractional
+layout rounding rather than changing the page for it. Added 8px link scroll
+margin for focus-ring clearance in supporting engines. Twenty full-page renders
+independently have solid teal extreme edges and entirely white last rows.
+Fullscreen, greeting-wave and white-bottom suites pass both engines; full
+homepage and actual evolving/frozen-pixel lifecycle suites pass both engines.
+All six final inspector sheets plus 320px/tablet dark renders reviewed.
+Inspector still has sparse-desktop FAIL; its new mobile eyebrow FAIL points
+to trailing tool links from the preceding article, not actual kicker labels.
+Its 6:1 grey-body warning samples inherited pink beneath pseudo paint: actual
+teal contrast is 7.386:1. Off-centre warning measures ragged content extents;
+frame/header/bottom/teal/footer wrappers are each 160/160px at 1440. Preserve
+the user's layout and useful native links; do not hide these findings, add
+filler, or claim all-green/award-level audit. Source lint 0/0, unslop 0.
+User sent matching light/dark/phone/tablet/page renders without new written
+edits or approval; these are not physical-device evidence. Original HTML apart
+from the section/cache tag, non-home CSS, runtime/wave/preview/shell and entire
+staged diff preserved against /tmp/opencode/home-teal-tools/. No staging,
+commit/push/deployment. Safari/physical-device/GPU/battery/field-INP unverified.
+
+Homepage border removed + continuous white bottom (2026-12-03): user rejected
+the Arc border, supplied a bottom/footer reference and requested it continue
+straight to the bottom. Supersedes the frame and hero-only white restrictions
+below. Removed viewport ::after and all frame tokens; scrollbar stays visually
+hidden without disabling document scrolling. Preserved centered Search,
+full-screen hero, bottom greeting, six sine grooves, noise/blur/palette and all
+runtime behavior. New .hp-bottom-content wrapper and footer own full-width
+white in-flow paint through the final page row, with scoped dark text/neutral
+controls in both themes. No fixed height, overflow clipping, glass or new JS.
+Footer uses Tools / From the lab / Connect / Information groups (4 desktop,
+2 phone columns), 12 existing-route links and copyright/Pause underneath;
+safe-area bottom padding is now inside the white footer rather than outside.
+Added overflow-wrap on footer headings/links after doubled-text test found a
+real 320px overflow. Cache tag white-bottom-10. Chromium/Firefox dedicated
+tests/home-white-bottom.mjs passes five sizes/both themes, theme reversals,
+zero scrollbar gutter, continuous field geometry/contrast, wheel/keyboard,
+footer focus, no-JS native GET/scrolling and enlarged footer text. All edge
+pixels and complete last row of 20 scrolled renders are independently white.
+Chromium injected touch and forced-color fallback pass (not device evidence).
+Fullscreen six sizes/both themes/resize and wave five sizes/both themes plus
+enlarged greeting tests pass. Full homepage and actual live-pixel lifecycle
+suites pass both engines, including Pause/hidden/theme/storage/DPR3/failures.
+All six final inspector sheets plus dark/320px/bottom renders reviewed.
+Inspector retains empty-screens FAIL (now 3 sparse screens) and reports an
+off-centre WARN from content extent; actual frame/header/bottom/footer/grid
+wrappers independently measure equal 160px margins at 1440px. Do not change
+the user-selected composition or invent filler to suppress those findings;
+not an all-green design audit. Source lint 0/0, unslop 0. User sent matching
+desktop/phone/tablet/page renders with no further written change or approval.
+Non-home CSS, original hero markup apart from cache tag, directory/lab content,
+noise/theme runtime, wave, standalone preview, shell and entire staged diff
+preserved against /tmp/opencode/home-white-bottom/. Prior frame harness remains
+historical, superseded by white-bottom test. No staging/commit/push/deploy;
+Safari/physical-device/blur-GPU/battery/field-INP unverified. Local only.
+
+Homepage Arc frame + hidden scrollbar (2026-12-03): user requested Arc-browser
+styling and removal of the obstructing scroll/sidebar strip; homepage has no
+sidebar. User selected Rounded frame rather than command-bar Search. Homepage
+only: body ::after paints a fixed, pointer-inert plum viewport frame, 10px inset
+/32px outer radius desktop, 6px/24px phone, darker plum in dark mode. Two solid
+CSS alpha masks exclude the inner page; no glass, shadow, JS layout, new scroll
+container or sidebar. Root scrollbar-width:none and scoped WebKit scrollbar
+rule hide the visual scrollbar without overflow:hidden or disabling scrolling.
+Forced colors restores native scrollbar and removes frame; print removes frame.
+Existing Search center, first-screen height, six grooves, bottom greeting,
+directory, blur/noise/palette/tiers/Pause and saved-state behavior unchanged.
+CSS cache tag arc-frame-9. New local tests/home-arc-frame.mjs passes five sizes
+both themes in Chromium/Firefox for zero scrollbar gutter, no sidebar, frame
+geometry, wheel/keyboard scrolling, footer focus and no-JS native GET. Chromium
+real injected touch swipe and forced-color fallback pass (not a device test).
+Tests needed normalized mask serialization (Chrome repeats exclude per layer),
+settled keyboard scroll, and no-JS checks without Firefox's stalled fonts.ready.
+Full homepage suites pass both engines; fullscreen six sizes/both themes/resize
+and wave five sizes/both themes/enlarged text pass. Actual live-pixel suites
+pass evolution/freeze, DPR3, hidden, theme recovery and failure fallbacks.
+All six inspector sheets plus short/dark/320px/scrolled renders reviewed.
+Existing desktop empty-screens FAIL remains; lint 0/0, unslop 0. User supplied
+matching renders without written further edits; not approval/device evidence.
+Non-home CSS, index content except cache tag, preview, shell, wave, runtime JS
+and complete staged diff match /tmp/opencode/home-arc-frame/baseline.json and
+staged-before.diff. No staging/commit/push/deploy; no Safari/physical-device,
+blur/GPU/battery/field-INP claim. Local only.
+
+Homepage more grooves correction (2026-12-03): user clarified "i mea nmore
+groovs": smaller means shorter wavelength, not lower amplitude. Supersedes
+the halving below. Original hero-sine-wave.svg now has six complete smooth
+cycles instead of two; restored 32px desktop / 20px phone wave bands. Full-width
+white, bottom copy position, centered Search, blur/noise, directory and controls
+unchanged. Updated wave asset cache tag grooves-2 and CSS tag more-grooves-8.
+Chrome/Firefox wave contracts pass five sizes/both themes plus enlarged text;
+fullscreen suites pass six sizes/both themes, resize and no-JS native GET.
+All six final inspector sheets reviewed; desktop empty-screens FAIL remains.
+Lint 0/0, unslop 0. User supplied matching desktop/phone/tablet/page screenshots
+without an additional written change request; these do not establish approval
+or physical-device verification. Renderer/preview/shell/content/non-home CSS
+and complete staged diff preserved against /tmp/opencode/home-more-grooves/.
+No Safari/performance remeasurement claim, staging, commit, push or deployment.
+Local only.
+
+Homepage smaller sine wave (2026-12-03): user requested a smaller wave.
+Halved --hp-wave-height to 16px desktop / 10px phone, retaining two cycles,
+full-width white, original mask, text position, centered Search and background
+blur/noise. Only two homepage CSS values and index CSS cache tag changed
+(smaller-sine-7); renderer/preview/shell/content/staged diff preserved against
+/tmp/opencode/home-smaller-sine/. Chrome/Firefox wave contracts pass five sizes
+both themes plus enlarged text; fullscreen suites pass six sizes both themes,
+resize and no-JS native GET. All six final inspector sheets reviewed; retained
+desktop empty-screens FAIL remains. Source lint 0/0; no Safari/physical-device
+claim, staging, commit, push or deployment. Local only.
+
+Homepage full-width sine bottom (2026-12-03): user corrected the text-only
+white cutout to cover the entire bottom, then requested a sine-wave edge.
+Supersedes the jagged h1 mask below. .hp-hero-greeting now owns an opaque white
+full-viewport bottom field behind heading AND description in both themes, with
+dark ink and a shallow original two-cycle images/home/hero-sine-wave.svg top.
+Wave band is 32px desktop / 20px phone. Body inline-size container and 100cqw
+exclude scrollbars; no horizontal overflow at tested widths. Normal greeting
+position, centered Search and first-screen boundary stay unchanged. Intrinsic
+wave-space padding keeps the white paint clear of Search with enlarged text;
+heading overflow-wrap protects long enlarged words. White stops at the hero
+boundary; directory, lab/footer and other pages retain their existing treatment.
+Background blur, noise JS/palette/quality/rate, Pause and fallbacks unchanged.
+Forced colors uses Canvas/CanvasText without wave. Cache tag sine-bottom-6.
+Chromium/Firefox wave contracts pass five sizes/both themes plus enlarged text
+at 320/390/1440px; fullscreen suites pass six sizes/both themes, resize and no-JS
+native GET. Both final full homepage suites pass; live-pixel lifecycle suites
+pass actual evolution/freeze, DPR3, hidden, theme recovery and failure fallbacks.
+Smooth-raster suite passes; branding/personality 18 pass, 2 optional skips.
+All six final inspector sheets and live desktop/light/dark phone renders reviewed.
+Existing desktop empty-screens FAIL remains; not an all-green design audit.
+Lint 0/0, unslop 0; Safari/physical mobile still unverified. Non-home CSS, preview,
+shell, noise JS, index content apart from cache tag and entire staged diff match
+/tmp/opencode/home-sine-bottom/baseline.json and staged-before.diff. Old unused
+greeting-cutout.svg preserved. No staging/commit/push/deployment; local only.
+
+Homepage blur + white greeting cutout (2026-12-03): user explicitly requested
+some blur and a white background with jagged rounded edges for "Hi im okemo".
+This supersedes the homepage's no-blur/no-decorative-shape restriction only for
+these details, not the neutral controls, full-screen layout or other pages.
+Homepage-only .hp-background filter is static blur(8px), 5px on phones; foreground
+text/Search/navigation stay crisp. Worker quality, reconstruction, rate, palette,
+Pause and fallbacks unchanged. The h1 has an opaque white ::before masked by
+original images/home/greeting-cutout.svg: uneven softly rounded teeth, no glass,
+shadow or new animation. Dark ink stays readable on white in both themes;
+description stays outside. Paint-only 12/14px desktop and 10px phone insets retain
+text sizing/bottom alignment and stay clear of Search, description and screen.
+Forced colors uses CanvasText/Canvas and no mask. Cache tag blur-cutout-5.
+Chromium/Firefox cutout contracts pass five sizes/both themes; fullscreen suite
+passes six sizes/both themes, resize, no-JS native GET and enlarged-text flow.
+Both complete homepage suites and actual evolving/frozen-pixel lifecycle suites
+pass, including DPR3, hidden, paused-theme and worker/unsupported/slow/timeout/
+Save-Data fallbacks. Smooth raster suite passes; branding/personality 18 pass,
+2 optional skips. All six inspector sheets plus short/light/dark and live renders
+reviewed; existing desktop empty-screens FAIL remains. Lint 0/0, unslop 0.
+Controlled DPR3 5s windows: Low 10 frames, worker median ~21.5ms Chrome/~25ms
+Firefox; Balanced 18 frames, ~32.1/~26ms; no main-thread long tasks observed.
+These do not measure blur compositor/GPU cost, battery or physical low-end devices.
+Safari/physical mobile unverified. Non-home CSS, preview, shell, noise/runtime JS,
+all index content except CSS cache tag and staged diff preserved against
+/tmp/opencode/home-blur-greeting/baseline.json and staged-before.diff.
+No staging/commit/push/deployment; local-only preview.
+
+Homepage bottom greeting + centered Search (2026-12-03): user requested
+"Hi im okemo" aligned at the bottom and Search the web in the middle. This
+supersedes the previous split hero/top-gap arrangement, not the full-screen
+height, palette or noise renderer. Local index now says "Hi, I’m Okemo.";
+the unchanged supporting sentence moves with it into .hp-hero-greeting.
+Homepage-only CSS uses three intrinsic grid tracks (1fr auto 1fr), min-height
+100dvh/100svh and negative header-height margin so Search centers on the actual
+screen, not the space below navigation. Header stays in flow with local stacking.
+Greeting rests at the bottom inset, copy beside it on desktop and below on phone.
+Search is capped at 600px and keeps native GET, neutral capsule and Enter.
+Intrinsic tracks allow enlarged text to grow without covering Search; no JS
+measurement, fixed positioning or noise edits. Cache tag bottom-greeting-4.
+Dedicated Chromium/Firefox checks pass six viewport sizes in both themes,
+exact horizontal/vertical Search center, bottom greeting inset, visible content,
+directory below fold, resize, no-JS native GET and enlarged-text noncollision.
+Both existing homepage suites and smooth output suite pass; branding/personality
+18 pass with 2 optional skips. All six inspector sheets plus live desktop/light/
+dark phone renders reviewed. Existing desktop empty-screens FAIL remains; this
+user-directed composition is not an all-green design audit. Source lint 0/0,
+unslop 0. Safari and physical mobile chrome remain unverified. Non-home CSS,
+noise/runtime JS, neutral preview, shell and entire staged diff preserved against
+/tmp/opencode/home-bottom-greeting/baseline.json and staged-before.diff.
+Homepage edits limited to greeting markup/copy placement and CSS cache tag;
+directory/header content unchanged. No staging/commit/push/deployment.
+
+Homepage full-screen hero (2026-12-03): user explicitly requested the hero be
+the entire browser screen height. Local Home navigation + intro now occupy the
+first viewport, with the directory starting at its bottom edge. Homepage-only
+CSS uses --hp-header-height (104px desktop/84px phone) and intro min-height
+calc(100dvh - var(--hp-header-height)), with 100svh fallback. Minimum rather than
+fixed height preserves vertical flow for enlarged text. Existing top gap stays
+on tall screens; <=600px-high viewports reduce padding to fit short/landscape
+screens without clipping Search. No JS layout measurement or runtime/noise edits.
+Only index stylesheet cache tag changes to 20261203-fullscreen-hero-3; typography,
+links, directory and background renderer remain unchanged. New local-only
+tests/home-fullscreen-hero.mjs reproduces old 590/900px hero boundary and passes
+Chrome/Firefox light/dark 1440x900/1440x650/768x900/390x844/320x568/844x390, resize,
+visible greeting/Search, below-fold directory, no-JS native GET and enlarged text.
+Existing homepage suites pass both engines at 1440/768/390/320 light/dark;
+smooth-output/top-gap suite passes. Final six inspector sheets and live light/
+dark/mobile renders reviewed. Existing desktop empty-screens FAIL remains;
+full-screen spacing is user-directed, not a broad density redesign or all-green
+audit. Source lint/unslop clean. Safari/physical mobile browser chrome unverified.
+Non-home CSS, homepage content except cache tag, runtime JS, preview, shell and
+entire staged diff match /tmp/opencode/home-fullscreen-hero/baseline.json and
+staged-before.diff. No staging/commit/push/deployment; local 8771 preview only.
+
+Homepage noise smoothness + top gap (2026-12-03): user rejected the visibly
+pixelated live noise and asked for space above the hero; supplied desktop/mobile
+comparisons show chunky sampled color edges. This supersedes the 64/96px direct
+colored-output rendering and prior hero top padding, not the approved palette,
+type, controls or directory. `src/home-noise-worker.js` now samples two scalar
+fields at 96px Low / 144px Balanced, reconstructs them with separable Catmull-Rom
+interpolation into a fixed 640px output, clamps values before palette mapping,
+and colors only afterward. No CSS blur, GPU/shaders, main-thread pixels or DPR
+allocation; genuine temporal/domain-warp evolution remains, slowed to .025 time
+scale. Scheduler waits 500ms Low / 250ms Balanced after acknowledgement (at most
+2/4 updates per second). Three frames over 100ms downgrade Balanced; three Low
+frames over 140ms fall back to still art; 2s watchdog and prior guards retained.
+Desktop top hero padding now 120-176px, phone 80-112px; other padding, directory
+and type remain. Cache tags smooth-noise-hero-2 / smooth-noise-2.
+Chromium/Firefox responsive 1440/768/390/320 light/dark and live-pixel suites pass,
+including pause, theme, hidden, DPR3, blocked/unsupported/slow/timeout/Save-Data.
+New `tests/home-noise-smooth.mjs` covers actual top separation and 640px low-tier
+output at 1440x900/1440x650/390x900/320x568. Worker tests additionally compare
+96/144px reconstructions to direct 640px samples at time 8: light mean channel
+errors .278/.105 of 255, p99 4/2; dark means .109/.041, p99 2/1. This is one
+controlled reference fixture, not a guarantee of perfect fidelity at all times.
+Latest controlled DPR3 browser runs: Low 10 frames/5s, worker median ~21ms Chrome
+and ~18ms Firefox; Balanced 18 frames/5s, ~32/36ms. No main-thread long tasks
+during those 5s windows; 6x main-thread throttle four input→next-rAF ~0.1-11.7ms.
+Not physical low-end, worker-throttle, battery or field-INP measurements.
+Static artwork 3 tests and 6 branding/12 personality checks pass (2 optional
+skips). Final inspector and before/after/light/dark/mobile renders reviewed;
+existing desktop empty-screens FAIL remains, source lint/unslop clean. No Safari
+or physical-device verification, no live backend/search/inference claim.
+Non-home CSS, preview, shell, generator, home-flat.js and staged diff preserved
+against `/tmp/opencode/home-noise-smooth/`; no staging/commit/push/deployment.
+
+Homepage live noise + hero spacing (2026-12-03): user likes the noise artwork,
+requests actually evolving noise with low-end support and new hero spacing.
+This supersedes the precomputed-only/no-runtime-canvas restriction for the local
+main homepage, and explicitly permits changing hero spacing, not a site redesign.
+Added `src/home-noise.js` scheduler and `src/home-noise-worker.js`: dependency-free
+Worker/OffscreenCanvas2D, seeded smoothly interpolated 3D value noise, time-varying
+domain warps and the same bounded light/dark palettes. This is genuine evolving
+geometry, not drifting a bitmap, and not a physical fluid simulation. Two new JS
+files total ~6.4 KB raw. No shaders/WebGL/GPU probes, blur, DPR-sized raster or
+main-thread per-frame noise calculation. Balanced is 96x96 at at most 10 updates/s;
+reported <=4 cores or <=4 GB selects 64x64 at at most 5 updates/s, not a frozen
+low-end mode. Frame acknowledgement prevents queued work. Three costly frames
+downgrade Balanced to Low; three costly Low frames or a 2s watchdog/worker failure
+revert to the still artwork. Unsupported OffscreenCanvas/Worker, Save-Data,
+webdriver, forced colors or reduced-motion keep a functional still homepage.
+Pause freezes current pixels, hidden/pagehide stop scheduling, resume does not
+catch up, paused theme changes hide stale canvas until a matching frame exists.
+No-JS retains native search and static art; no new profile/personality writes.
+Desktop hero uses centered split columns, 340-480px height and responsive vertical
+padding; phone uses 32px internal gap and 40-64px top/48-72px bottom padding.
+Type, directory rows, compact controls, avatar, links and palette remain unchanged.
+Homepage cache tags live-noise-hero-1; worker/runtime live-noise-1.
+Chromium/Firefox homepage suites pass at 1440/768/390/320 light/dark. Added tests
+`tests/home-noise-worker.cjs` (evolving/deterministic/opaque/contrast-bounded pixels)
+and `tests/home-live-noise.mjs` (actual changing/frozen rendered pixels, theme,
+hidden-tab suspension, DPR3 resolution cap, blocked/unsupported/slow/timeout and
+Save-Data fallback). Local DPR3 low-tier runs: 25 frames/5s in both engines,
+worker median ~4.8ms Chromium/~5ms Firefox, no main-thread long tasks in that 5s
+window; balanced ~44-46 frames/5s, median ~10-13ms. These are desktop controlled
+checks, not a physical low-end device, whole-page battery or Core Web Vitals
+benchmark. Chromium 6x main-thread CPU throttle input→next-rAF measured 0.1-2.6ms
+for four edits; this does not throttle the worker or establish field INP.
+Six branding/12 personality contracts pass (two optional checks skipped).
+Final inspector + evolved light/dark/mobile renders reviewed; retained desktop
+empty-screens FAIL remains, source lint/unslop are clean. Safari and physical
+low-end hardware remain unverified. Search destinations intercepted, no backend
+or live inference claim. Non-home CSS, preview, shell, generator and entire staged
+diff match `/tmp/opencode/home-live-noise/` baseline. No staging/commit/push/deploy.
+
+Homepage noise correction (2026-12-03): user says "its not a sqiure its a
+random noise" after the iridescent-fold revision, then explicitly confirmed
+irregular noise-driven color flow instead of the circular swirl. This supersedes
+the radial-fold artwork below, not the approved layout, typography or palette.
+`tools/build-home-iridescence.py` now uses seeded smooth value noise, three broad
+scales and two domain-warp fields; no vortex center, polar coordinates, periodic
+stripe carrier or grainy per-pixel static. Seed 173 is reproducible. Samples are
+built at 640px and bilinearly resized to 1440px, with lossless WebPs ~283 KB light
+and ~178 KB dark; interpolation stays within the existing contrast palette.
+Same 36s CSS-only drift and static/no-JS/visibility/hardware/Pause guards remain;
+this is a precomputed spatial-noise field, not continuously evolving live noise.
+Only artwork/generator, isolated home CSS comment/asset versions and homepage
+cache tags changed (noise-1). Local-only `tests/home-noise-artwork.py`: 3 pass for
+smoothness, determinism, asymmetry and all decoded pixels' palette bounds.
+Chromium/Firefox 1440/768/390/320 light/dark homepage suites pass actual artwork
+decode, layout, neutral controls/contrast, theme/storage isolation, intercepted
+native Search/Enter, no-JS, motion/Pause/reduced-motion/hidden-tab and fallbacks.
+Chromium also passes forced colors and shell → native Home. Six branding and
+12 personality contracts pass (two optional checks skipped); no live search or
+inference claim. Final inspector sheets and dark/mobile/moving renders reviewed.
+Existing desktop empty-screens FAIL remains; source lint/unslop scanner are clean,
+not an all-green design audit. Safari and physical-device performance unverified.
+Non-home CSS, preview, shell files, homepage behavior/test, staged homepage and
+index content (apart from cache tags) match `/tmp/opencode/home-noise/baseline.json`
+and its staged-index backup. No staging, commit, push or deployment performed.
+
+Homepage iridescent reference (2026-12-03): user supplied a screenshot with a
+pink/lilac/mint/blue liquid color field and asked for something like it. This
+supersedes the teal-only background and the unselected neutral-corner proposal
+below, for the local main homepage background only. Preserve directory A's
+Satoshi typography/spacing, avatar, native Search, compact neutral controls and
+other pages; do not copy the reference's serif typography, framing or content.
+Implemented original code-generated iridescent folds, pink-led in light and
+deep plum/lilac/teal in dark. `tools/build-home-iridescence.py` (Pillow build-time
+only) reproducibly exports two 1440px lossless WebPs to `images/home/`, ~238 KB
+light/~134 KB dark; no external art or product screenshots. One CSS background
+layer drifts via transform over 36s, no canvas/shader/blur/blend/per-frame JS.
+Phone uses a top-aligned width-sized field merging into the solid pink ground;
+desktop uses cover. Existing Pause, visibility, reduced-motion/hardware/no-JS
+guards retained. Homepage CSS/JS/artwork cache tags updated to folds-3.
+Chromium and Firefox at 1440/768/390/320 light/dark pass actual artwork decoding,
+layout/no-overflow, neutral control contrast, theme/keyboard/persistence, isolated
+storage, intercepted native Search/Enter, no-JS and motion/pause/fallback checks.
+Both themes pass >=4.5:1 text against conservative palette channel bounds;
+every decoded artwork pixel was independently checked inside those bounds.
+Chromium also verifies forced colors and goals shell → native Home; Safari
+remains unverified due the previously recorded local WebKit library blocker.
+Six branding and 12 personality contracts pass (two optional checks skipped).
+Final renders reviewed; taste inspector still flags the existing sparse desktop
+density failure. No all-green or award-level audit claim. Background is inspired
+by the reference, not a pixel-identical clone or live fluid simulation.
+Non-home CSS, standalone preview, shell files and staged homepage bytes match
+task-start snapshot `/tmp/opencode/home-iridescent/`; unrelated work preserved.
+No staging, commit, push or deployment for this revision.
+
+Homepage gradient feedback (2026-12-03): user says the moving teal/blue gradient
+does not look professional. Background direction is being reconsidered, not the
+approved directory layout, typography, neutral controls or native search.
+Recommend a mostly neutral canvas with a restrained, localized teal/blue wash
+and slow drift rather than full-page pastel color and chaotic movement; this is
+a proposal, not a selected replacement. Confirm whether to refine the gradient
+or remove it before changing its established color/motion direction. No new
+site edits, publication or broader redesign authorized by this feedback alone.
+
+Homepage promotion and color (2026-12-03): user explicitly authorized replacing
+the main homepage with preferred preview A, then chose a teal/blue gradient
+background that moves chaotically and confirmed homepage first. Supersedes the
+preview-only restriction for `index.html`, not for other site pages or deployment.
+User supplied desktop/mobile captures as the layout reference: preserve Satoshi
+350/720 contrast, spacing, Google-like native GET `/search/?q=` form, GitHub
+avatar, plain product rows and compact neutral controls; no product images/glass.
+Main Home uses `data-page="home-flat"`, isolated rules in `src/site.css` and
+`src/home-flat.js`. The neutral standalone preview and its CSS remain unchanged.
+Background has three independent CSS transform paths (two on narrow screens),
+bounded pale teal/blue in light and deep teal/blue in dark, no blur/canvas/per-frame
+JS. Native Pause background toggle is in the footer; motion pauses when hidden,
+under reduced motion, Save-Data, <=4 reported cores/memory, webdriver or forced
+colors. No-JS is still and hides nonfunctional theme/pause controls. Home retains
+the site's `vail_theme` persistence with blocked-storage fallback, but never
+writes profiles/personality, and pause is memory-only. `src/glass-shell.js`
+exits to native Home rather than trying to iframe this glass-free page; the shell
+script cache tag in `glass-shell.html` is bumped. Other pages keep their designs.
+Local Chromium/Firefox at 1440/768/390/320 light/dark pass layout/no-overflow,
+44px controls, theme mouse/Enter/Space/persistence, isolated profile retention,
+intercepted native Search/Enter, no-JS submission, actual animated transforms,
+pause/resume, reduced-motion/hidden-tab cancellation and hardware fallbacks.
+Both themes' text passes >=4.5:1 against every background palette endpoint;
+neutral controls pass >=4.5:1. Chromium also passes forced colors and existing
+goals shell → native Home. WebKit launch blocked by missing libwoff2dec.so.1.0.2;
+do not claim Safari. Tests: `node tests/home-flat-main.mjs --browser` (optional
+`HOME_BROWSER=firefox`); six branding + 12 personality contracts still pass.
+Taste inspector retains its existing desktop empty-screens/density failure;
+do not claim an all-green design audit or alter the selected layout to hide it.
+Task-start index and staged bytes saved in `/tmp/opencode/home-flat-main/`;
+previous staged rename and unrelated local work preserved. Opened local main
+`http://127.0.0.1:8771/` in existing Chrome. No staging, commit, push or deployment
+performed for this homepage change; remote history remains divergent.
+
+Flat UI direction discussion (2026-12-02): user no longer likes Liquid Glass
+and wants to explore returning to flat design, prioritizing mobile usability,
+performance, a modern feel and a deliberately human/non-template identity.
+This is a design discussion, not approval for a site-wide migration or rollback.
+Confirm scope and visual direction before changing production UI; preserve
+existing local edits and the standalone Liquid Design library/docs.
+
+Homepage preview scope (2026-12-02): user chose homepage first and requested
+a Chrome tab, then clarified "not bold" and "keep it simple". Preview is
+`home-prototype.html?variant=a|b|c` (directory, product screenshots, search-first)
+with isolated `[data-page="home-preview"]` rules in `src/site.css`; production
+`index.html` remains untouched. No glass scripts or saved-theme/profile writes.
+This is throwaway design exploration, not approval to publish any variant.
+
+Homepage A refinement (2026-12-02): user prefers A, but finds it ordinary and
+too simple; requested contrasting bold/thin typography and a more composed,
+award-level feel. Refine the preview, not production: Satoshi weight contrast,
+an interactive real-product preview next to the directory, and a lab image.
+Retain flat surfaces, mobile usability, no glass and no persistent writes.
+
+Homepage correction (2026-12-02): user explicitly said "NO SCREENSHOTS".
+This supersedes the product-preview/lab-image direction above. Remove all
+product screenshots from every homepage preview variant and their carousel
+logic; A stays a text-led, full-width directory with light/bold Satoshi contrast.
+Do not introduce screenshots, mock dashboards or replacement image galleries.
+Production homepage and standalone Liquid Design assets remain untouched.
+
+Homepage direct search (2026-12-02): user requested a visible Search button
+for searching the internet directly. A's introduction includes an accessible
+native GET search form to `/search/` with `name="q"`, an editable field and
+Search submit button. Enter submits too; no model call or saved-state write
+is performed by the preview itself. Keep the screenshot-free direction.
+Verified native query submission in Chromium at 1440/768/390/320px (destination
+intercepted; not live backend verification), and with JavaScript disabled at
+390px. Final preview source has no images/carousel; no horizontal overflow in
+those checks. Current WebKit launch is blocked by missing `libwoff2dec.so.1.0.2`;
+do not claim this preview was verified in Safari/WebKit.
+
+Homepage pills/motion (2026-12-02): user requested pill shapes wherever practical
+and animated buttons. Preview-only: search field/submit, header links, lab actions
+and the text-led product actions use flat capsules; prose stays outside them.
+CSS provides press scale and arrow/theme feedback; a finite 360ms click spring
+has reduced-motion and webdriver guards. No glass, screenshots, saved writes,
+production changes or shared design-system migration are authorized.
+The layout switcher sits after content rather than over it, so it cannot
+cover the product pills or lab heading on short/mobile viewports.
+
+Homepage pill correction (2026-12-02): user rejected the oversized product
+capsules as "weird" and supplied desktop/mobile captures of them. Supersedes
+the giant tool-pill treatment above: restore plain, weight-led product rows
+with compact 44px arrow controls; keep pills for Search and small navigation/
+lab actions only. Remove the large rounded lab panel and calm activation to
+a 240ms press/release without overshoot. Preview-only, still no screenshots,
+glass, saved-state writes or production changes.
+
+Homepage red tint discussion (2026-12-02): user asked "how about the red tint.."
+after the quiet-control correction. Accent scope is not yet confirmed (small
+controls versus page background); this is not approval for a new palette or
+production migration. Keep the existing preview until that choice is clear.
+
+Homepage red buttons (2026-12-02): user confirmed "red tinted buttons", not a
+red canvas. Preview-only: muted red Search, pale red small navigation/lab/arrow
+controls with dark red ink; dark mode uses subdued red surfaces and lighter ink.
+Keep the neutral background, plain product names, compact geometry and quiet
+240ms feedback. Layout switcher stays neutral. No production or glass changes.
+Chromium light/dark checks at 1440/768/390/320px passed control text contrast
+(>=4.5:1), neutral canvas/type, preserved localStorage, no overflow and native
+Search/Enter routing (destination intercepted). The existing desktop density
+inspector failure remains; tint does not constitute an all-green design audit.
+
+Homepage neutral/highlight/avatar correction (2026-12-02): user rejected red
+resting buttons; return to black/white and neutral grey, tinting only on hover,
+keyboard focus or press. Search highlights muted red; small controls highlight
+pale red. User requested their GitHub profile photo in the OkemoVail brand.
+The supplied `github.com/okemovaikl` returns 404; verified `OkemoVail` via GitHub
+API (id 179893130), matching the avatar already referenced by this site. Preview
+uses that public avatar at 36px with empty alt (adjacent name) and no-referrer;
+this explicitly permits a profile photo, not product screenshots or galleries.
+Still preview-only, neutral canvas/type, compact controls, no saved writes.
+User subsequently confirmed the intended account is `github.com/okemovail`.
+
+Homepage Google-like search (2026-12-02): user requested the search box look
+more like Google's. Preview uses one continuous neutral capsule with a leading
+magnifying-glass icon, borderless native input and inset visible Search action.
+No voice/image controls, Google branding or fake suggestions; keep native GET
+`/search/?q=`, Enter and no-JS submission. Black/white rest, red button highlight
+only; shared across A, C and the no-JS fallback, production untouched.
+Chromium verified unified geometry and Search/Enter at 1440/768/390/320px
+in both themes, plus no-JS Enter at 320px (destinations intercepted). Follow-up
+A/C checks pass neutral rest, tinted keyboard focus/hover, Search contrast
+>=4.5:1, preserved storage and no overflow. The desktop density inspector
+failure remains; no Safari/WebKit verification for this revision.
+
+Homepage red removed (2026-12-02): user requested removing the red tint.
+Supersedes the red highlight preferences above: preview resting, hover, focus
+and pressed states now use only neutral black/white/grey, including focus rings
+and the inherited skuo accent. Search keeps one crisp ring without an extra
+shared shadow. Keep the Google-like search, GitHub avatar, compact controls,
+quiet animation and all existing preview-only scope restrictions unchanged.
+Chromium light/dark at 1440/768/390/320px passed neutral rest/hover/focus/press
+and focus-ring checks, control contrast >=4.5:1, preserved storage, no overflow,
+reduced-motion cancellation and intercepted native Search/Enter routing.
+The existing desktop density inspector failure remains; Safari/WebKit unverified.
+
+Homepage theme icons (2026-12-02): user requested the light/dark button swap
+between sun and moon. Preview shows moon in light mode (switch to dark), sun
+in dark mode (switch to light); CSS follows the same root `.dark` state used
+by the existing accessible action label. Keep the 44px neutral button, quiet
+feedback and in-memory-only preference. Production navigation is unchanged.
+Chromium initial light/dark at 1440/768/390/320px verifies one correct icon,
+matching action label, centered 22px glyph in the 44px target, click/Enter/Space,
+rapid reversal, layout switching, preserved storage and no overflow. Existing
+desktop density inspector failure remains; no Safari/WebKit check for this change.
+
+Website flat expansion request (2026-12-02): user requested carrying the
+approved neutral homepage direction across the website, explicitly excluding
+Aion for now, and discussing a human name "like Claude". Direction is flat
+black/white/grey, compact controls, neutral feedback, Satoshi weight contrast
+and sun/moon destination icons. Exact Aion exclusion (chat, landing, embedded
+AI panels), preview-versus-production rollout and naming target/choice are
+being clarified before broad edits. Shared CSS also styles chat: do not change
+root tokens or shared navigation in a way that silently restyles excluded pages.
+Preserve existing local work, standalone Liquid Design library/docs and C Quest
+until any changed scope is explicit. No name, backend model id, personality,
+publication or git push change has been approved. Initial name suggestions
+were Elliot, Theo and Rory; these are proposals, not a selected rename.
+User rejected those as too familiar and requested a more niche, less famous
+human name. Next proposals: Ivo, Oren, Eamon and Celyn; no name selected and
+no implementation rename authorized yet.
+User rejected that second set too. Naming remains exploratory; no rename.
+User selected Lorne as the human-facing name and now wants a separate model
+name in the pattern "Claude Opus". Lorne is a naming decision only: prior
+instruction not to touch Aion still applies; no UI/backend id/personality
+rename or deployment is authorized. Model-name choice remains open.
+User selected Cadence 2.5 as the model name: full public naming is
+"Lorne Cadence 2.5" (Lorne assistant/brand; Cadence model; 2.5 version).
+This establishes naming, not model capabilities or an implemented rename.
+Do not touch Aion UI, backend ids, checkpoints or personality until separately
+authorized; website rollout/exclusion clarification remains pending.
+User subsequently authorized setting these names and requested git push.
+Current task is public-label rename only: Lorne assistant, Cadence 2.5 model.
+Keep SAGA/saga-0.7b API compatibility, checkpoints, saved personalities and
+actual generation prompts unchanged; no capability or architecture upgrade
+is implied. Site-wide flat redesign remains pending, not bundled into rename.
+Stage only task-specific hunks, preserving earlier edits and preview-only work.
+GitHub HTTPS push preflight failed: no credentials available in this session.
+Rename applied locally across chat, AI landing, root links, Word and version
+page; preview labels updated locally but excluded from publication. Separate
+`window.ASSISTANT_NAME = 'Lorne'` from model `name: 'Cadence 2.5'`; IDs remain.
+Six branding checks pass against both local files and isolated rename-only
+snapshot. Local personality suite: 12 pass; served 8771 identity check: 13 pass
+(live inference skipped). Chromium 1440/390px light/dark verifies en/zh reply
+placeholders, model label, custom prompt retention, landing native GET handoff
+and Word open/reset (API mocked; no live inference/production claim).
+Reviewed rename-only contents for 15 files are staged without prior local fixes,
+line-ending-only changes, preview, CSS, Liquid Design or package changes.
+Commit failed because Git author name/email is unset. No commit or push created
+for the rename; HTTPS authentication is also absent. Do not infer identity or
+change global Git config. Request repo author identity and local authentication.
+Direct GitHub upload follow-up (2026-12-03): user requested uploading directly
+instead of configuring a local Git author. `/usr/bin/gh` is now installed but
+`gh auth status` confirms no signed-in account. Started browser/device login;
+user approval is pending. After authentication, a scoped GitHub API upload may
+use the authenticated account's server-side author defaults; no local/global
+Git identity change is needed. No rename commit, remote upload or deployment
+has occurred. Preserve the reviewed 15-file staged rename and unrelated work.
+Direct upload completed (2026-12-03): browser login succeeded as OkemoVail.
+GitHub API resolved the origin repository to `OkemoVail/web`; remote branch
+`chore/repo-cleanup` was still b360133 and differs from local HEAD in layout
+and features. Ported naming onto that exact remote base rather than uploading
+whole local files: retained the carousel, original film/styles and inline
+thinking label; did not add the absent thinking-words module or publish the ten
+unpublished local commits. Six branding checks pass for both local and remote
+layouts; isolated remote-base Chromium 1440/390 light/dark covers chat labels,
+API ID, en/zh reply placeholders, three-slide landing/link and Word open/reset
+(API mocked; no inference/production claim). API created rename-only commit
+`a21b42781abde28ea1b2046ce7ecd487d4253378` (14 files), advanced the existing
+branch without force, and verified all uploaded bytes. GitHub used the signed-in
+account's author defaults; no local/global Git identity was configured.
+Fetched the remote update: local HEAD remains f96eed5 and task-specific staged
+work/previews are preserved. Branches now diverge; reconcile deliberately before
+any later push, never force-push over the remote rename. `main` and live website
+deployment were not changed or verified. gh reported plaintext credential storage
+because no secure credential store was available; do not print its token.
+
+Live naming merge (2026-12-03): user requested "remerge to live website".
+Confirmed GitHub Pages source is `main` and the production custom domain also
+uses the Cloudflare Pages integration (`okemo`); the prior main SHA 1b890bd
+matches GitHub Pages bytes and the custom domain's state.js. Cloudflare adds
+analytics to served HTML, so raw HTML is not byte-identical. Applied the scoped
+rename to main's newer film-led landing and existing thinking-words module;
+kept its styles, film/media, API IDs, generation prompts and saved personalities.
+Six main-snapshot branding checks and Chromium 1440/390 light/dark checks pass
+(API mocked, GET destination intercepted); local personality suite stays 12 pass.
+GitHub API created real two-parent merge commit
+`34027a9a4286454134d37ada325625bafeb1ff0e` (parents 1b890bd and a21b427),
+verified 15 changed files/bytes and advanced `main` without force. No local
+branch, index, Git identity, previews, Liquid Design or cgame changes were
+published. Fetched main's update; local HEAD/index remain preserved and divergent.
+GitHub Pages and Cloudflare Pages builds started for 34027a9; deployment and
+custom-domain label verification remain pending until explicitly recorded below.
+Live verification completed (2026-12-03): GitHub Pages build/deploy and Cloudflare
+Pages both report success for 34027a9. Actual `https://okemovail.com` Chromium
+1440/390 light/dark checks show Lorne on Home/AI/Word, Cadence 2.5 in chat,
+en/zh reply placeholders, preserved isolated saved personality, the existing
+thinking module and film-led landing. All eight changed JS assets actually
+served by the custom domain match the merged release bytes. API was mocked and
+video requests blocked: this verifies deployed frontend branding, not live
+inference, model adherence, media playback or Safari. A separate no-query check
+of ordinary `/`, `/AI/`, `/AI/chat.html` (redirects to `/AI/chat`) and `/word/`
+also passes names. Local staged work, previews and unpublished commits remain.
+Local launch (2026-12-03): user requested launching a local web page. Started
+a loopback-only static server for this working tree at `http://127.0.0.1:8771/`
+and opened that homepage in the existing Chrome session; HTTP 200 confirmed.
+This serves current local files (including unpublished edits), not a pristine
+production snapshot. No backend was started and no site files were published.
+Homepage visibility correction (2026-12-03): user reported the homepage changes
+were not visible after local launch. The opened `/` serves `index.html`, not
+the separately approved flat preview; HTTP checks reproduce that distinction.
+Opened `http://127.0.0.1:8771/home-prototype.html?variant=a` in existing Chrome.
+Chromium confirms visible refined directory, Lorne label, 999px-radius search,
+theme control and no product images. No homepage migration or publication was
+requested or performed; keep production `index.html` and preview scope separate.
+
 Liquid Design shared refraction (2026-11-26, user asked for lower-end efficiency
 and consistent real refraction across browsers): `source/liquid-design-renderer.js`
 uses Canvas2D with the existing Snell/SDF rim profile, queued visible-lens batches,
@@ -92,7 +2580,42 @@ This project uses Tailwind CSS v4 via CLI. To rebuild the stylesheet:
 npx @tailwindcss/cli -i src/input.css -o src/output.css --watch
 ```
 
-Tailwind scans `./*.html`, `./AI/*.html`, and `./src/**/*.{html,js,jsx,ts,tsx}` (see `tailwind.config.js`). No bundler, no test suite. Open HTML files directly in a browser.
+Tailwind scans `./*.html`, `./AI/*.html`, and `./src/**/*.{html,js,jsx,ts,tsx}` (see `tailwind.config.js`). No bundler. Open HTML files directly in a browser; dependency-free chat personality regressions run with `npm test`.
+
+### Chat personality contract (2026-12-02)
+
+The reported failure was at `http://127.0.0.1:8771/AI/`, serving this repo,
+not the copied frontend at `api.okemovail.com`. Always confirm the actual
+page origin and served scripts before diagnosing or claiming a deployment.
+`AI/index.html` hands its composer query to `AI/chat.html`.
+
+Every chat turn must send the current saved `settings.systemPrompt` in the
+explicit request `personality` field. The backend ignores legacy client
+system messages; putting personality only there silently disables it.
+An explicit blank stays blank. The backend now always keeps its Lorne Cadence
+base identity and appends personality as style guidance, not as an identity
+replacement (2026-12-04). Qwen remains the honestly disclosed underlying model.
+Boot, login/cloud restore and server-preset refresh must not silently replace
+a selected personality. Server presets may refresh the choices, not the saved selection.
+
+Run `npm test` before changing/syncing chat, settings, profile or boot code.
+`.github/workflows/chat-personality.yml` runs this contract on pushes and PRs
+without model downloads, account access or emails. For the actual local site:
+
+```bash
+AION_PERSONALITY_SITE_URL=http://127.0.0.1:8771 npm run test:chat-personality
+```
+
+Optional live inference: add `AION_PERSONALITY_LIVE_URL=http://127.0.0.1:8001`.
+That is a model smoke test, not proof of perfect personality adherence.
+December 2 follow-up: 8771 files matched this repo, and five isolated
+regression mutations were rejected. One optional live check failed the Saga
+brevity limit despite receiving the correct personality; do not claim this
+transport fix guarantees model obedience or loosen the check to hide drift.
+Version changed scripts in `AI/chat.html` and update its version assertion
+in `test-chat-personality.cjs`. Never overwrite the entire backend frontend
+with this repo: its website tools, auth and latency changes differ. Port
+changes additively and verify both origins. No publication/push is implied.
 
 All hand-written styles, themes, and FA icons live in the single stylesheet `src/site.css` — edit it there. Page-local rules go in that page's `[data-page="..."]` section; shared components in §3. `src/feather-local.js` is the self-hosted feather-icons build (chat only).
 
@@ -1937,15 +4460,40 @@ fallback). Cache version `site.css?v=20261028-greeting-newsreader`.
 
 Model-written thinking label (2026-10-28, user): the pending
 `.thinking-text-gradient` label ("Saga is thinking") is replaced by three
-short status labels Saga writes per message (Claude-style "Pondering…").
-`AI/js/thinking-words.js` (loaded after `streaming.js`) fires a small
-parallel non-stream request from `sendMessage` (`startThinkingWords`), cleans
-each label to letters only (max 3 words / 24 chars), and on each
-`chat-thinking-shimmer` `animationiteration` swaps to the next label (rise +
-blur fade) for 3 passes, then holds the last. `render()` reads
-`window.thinkingLabel()` so re-renders keep the current label. Fallback stays
-"Saga is thinking" when the request fails or is late; stale answers are
-dropped by `currentJobId`.
+short status labels Saga writes (Claude-style "Pondering…").
+`AI/js/thinking-words.js` (loaded after `streaming.js`). The first version
+requested labels on every send; that competed with the reply for the same
+model and made generation very slow, so NEVER request on the send path.
+Now: `startThinkingWords()` (sync, in `sendMessage`) draws 3 labels from a
+localStorage pool (`vail_thinking_words`, per language, max 30) topped up
+with a built-in seed list, and aborts any in-flight refill.
+`refillThinkingWords()` runs from `finalizeLastAIMessage` 1.5s after a reply
+ends, only if nothing is generating, and asks Saga for 12 more (always when
+the pool has <9, else 25% of the time). Labels are one word, letters only,
+max 10 chars (longer ones are dropped, not cut). Each `chat-thinking-shimmer`
+`animationiteration` swaps to the next label (rise + blur fade) for 3
+passes, then holds the last. `render()` reads `window.thinkingLabel()`.
+
+Desktop hamburger removed (2026-10-28, user): collapsing the sidebar on
+desktop no longer shows `#menu-toggle-btn` in the conversation header; the
+collapsed rail's own Open button reopens it. A `min-width: 768px` rule after
+the `.chat-library-header` block in `src/site.css` hides it; mobile keeps it.
+Cache version `site.css?v=20261028-no-desktop-hamburger`.
+
+Mobile sidebar pill (2026-10-28, user): in the mobile drawer the
+search/collapse pill lays its buttons out in flow (desktop positions them
+absolutely), so with `padding: 0` the search button sat flush left (0px) and
+collapse 8px from the right. A `max-width: 767px` rule next to the
+`.sb-tools-dock > .chat-sidebar-actions` block gives the pill 4px padding,
+matching desktop's 4px insets. Cache version `site.css?v=20261028-mobile-pill`.
+
+Mobile composer pill (2026-10-28, user: "not a true pill on mobile"): the
+mobile compact composer is ~61px tall but had `border-radius: 29px`, leaving
+a short straight edge on each side. The `max-width: 767px` composer rule now
+uses 31px (the engine clamps the glass to 30.5px = half height); multiline
+keeps 20px. Drawer bottom row was already true pills (profile 24px on 48px,
+Settings circle) and the 36px card is concentric with them (24px + 12.6px
+inset). Cache version `site.css?v=20261028-mobile-radius`.
 
 Liquid Design click flash (2026-10-25): clicking Liquid Design flashed because
 browsers kept cached copies of `glass-shell.js`/`glass-shell-controls.js`
@@ -1956,3 +4504,48 @@ page load (white/black flash), and the old Tools action still went to
 `/design.html`. Fix: bumped those tags to `?v=20261025-liquid-docs` in
 `glass-shell.html` and `index.html`. Rule: when changing shell routes or nav
 links, bump these query versions too.
+
+Send animation "rise and settle" (2026-10-28, user asked for a new one):
+`AI/js/send-morph.js` no longer uses `motionGhost`'s sideways-whip arc. A
+fixed clone of the new user bubble starts at the composer's right/bottom
+edge (small, squashed, blurred, transparent), stretches tall as it lifts,
+overshoots its slot by ~7px, squashes on landing and settles over 640ms.
+Transform origin is the bubble's tail corner (bottom-right); transform,
+opacity and filter only. A timeout removes the ghost if a render() replaces
+the target mid-flight. Same reduced-motion/webdriver guards; tests must
+override `navigator.webdriver` to see it. Astra still uses `motionGhost`.
+Cache version `send-morph.js?v=20261028-rise`.
+
+
+C Quest browser publication (2026-11-29): user requested a new `/cgame/`
+folder and git push, explicitly choosing playable-in-browser hosting. Preserve
+the independent Linux game at `/home/okemo/Projects/c-quest`. The browser port
+uses self-hosted binji/wasm-clang at 648c4a89997a351eef75cdaec3ef5b89d4937dec,
+Clang C17, worker compilation, and disposable per-test WASM/memfs execution.
+First compile downloads ~53 MB; source/stdin stay on-device. Vendor Clang is
+split below common 25 MiB asset limits. All extra grading inputs are static and
+inspectable, not private. This vintage toolchain has no UBSan and incomplete
+WASI; passing checks is not proof of memory safety. See cgame/README.md and
+cgame/VALIDATION.md for actual verification and limits. The self-contained
+game intentionally retains its previously approved workstation CSS and avoids
+the site navigation/glass shell; do not restyle the main website for this port.
+Local-only tests: tests/cgame-browser.mjs and tests/cgame-{state,editor}.test.mjs;
+never use a real player's profile. Stage only cgame/ for this publication, not
+this already-modified notes file or unrelated website edits. Current branch
+chore/repo-cleanup already had nine unpublished commits before the new game.
+Browser validation passed on 2026-11-29: Chromium, Firefox 150.0.2 and WebKit
+26.4 each completed the real 40-mission UI campaign and all 218 coding cases,
+reached 4,475 XP, and restored eight systems; 195 grouped runtime/UX/axe checks
+and 11 frontend logic tests passed. Physical mobile performance remains untested.
+Retry harness must explicitly navigate to signal-01 when sharing a completed
+save; a new tab otherwise resumes the final mission by design. Local static
+preview is 127.0.0.1:8771/cgame/ (8080 is a live-reload server and can destroy
+test execution contexts). Actual production deployment branch is not confirmed;
+do not equate a successful git push with live /cgame/ availability.
+Scoped cgame-only commit created: f96eed53f62934e1a0b2dff7c4394b6f71b75ef2.
+Push attempted but blocked by absent GitHub HTTPS credentials (cannot read
+Username); no gh, SSH directory/agent, credential helper or GH/GITHUB token
+is configured in this environment. Do not claim published: remote remains
+b360133 on chore/repo-cleanup; https://okemovail.com/cgame/ still returned 404.
+Use authenticated git push origin chore/repo-cleanup after user signs in;
+do not request secrets in chat or change remotes/global identity speculatively.

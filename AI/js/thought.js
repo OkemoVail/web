@@ -15,17 +15,33 @@ window.parseThought = (text) => {
 window.toggleThought = (btn) => {
     const container = btn.closest('.thought-container');
     const content = container.querySelector('.thought-content');
-    const icon = btn.querySelector('.chevron-icon');
+    const expanded = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(expanded));
+    content.classList.toggle('expanded', expanded);
+    content.inert = !expanded;
+};
 
-    const isExpanded = content.classList.contains('expanded');
-
-    if (isExpanded) {
-        content.classList.remove('expanded');
-        if (icon) icon.style.transform = 'rotate(0deg)';
-    } else {
-        content.classList.add('expanded');
-        if (icon) icon.style.transform = 'rotate(180deg)';
+// Status excerpts come from actual incoming reasoning, not canned stages.
+window.syncThoughtStatus = (container, active, thought = '') => {
+    const header = container.querySelector('.thought-header');
+    const label = header.querySelector('span');
+    if (!container._reasoningStarted && active) container._reasoningStarted = performance.now();
+    header.setAttribute('data-reasoning-active', String(active));
+    if (!active) {
+        clearTimeout(container._reasoningTimer);
+        container._reasoningTimer = null;
+        const seconds = container._reasoningStarted ? Math.max(1, Math.round((performance.now() - container._reasoningStarted) / 1000)) : null;
+        label.textContent = seconds ? `Thought for ${seconds}s` : 'Thought process';
+        return;
     }
+    const sentences = thought.replace(/<[^>]*>/g, '').split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+    // Prefer complete sentences so token-by-token updates don't flicker.
+    const complete = sentences.filter(s => /[.!?]$/.test(s));
+    const excerpt = (complete.at(-1) || sentences[0] || '').replace(/\s+/g, ' ');
+    if (excerpt) {
+        const short = excerpt.length > 80 ? excerpt.slice(0, 77).replace(/\s+\S*$/, '') + '…' : excerpt;
+        if (label.textContent !== short) label.textContent = short;
+    } else label.textContent = 'Thinking…';
 };
 
 window.isInsideThought = (text) => {

@@ -11,7 +11,7 @@ function prepareChatDialog(overlay, close) {
     overlay.addEventListener('keydown', event => {
         if (event.key === 'Escape') { event.preventDefault(); close(); }
         if (event.key === 'Tab') {
-            const controls = Array.from(card.querySelectorAll('button:not(:disabled),input'));
+            const controls = Array.from(card.querySelectorAll('button:not(:disabled),input')).filter(element => element.getClientRects().length);
             const first = controls[0], last = controls[controls.length - 1];
             if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
             else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -52,7 +52,7 @@ window.showCustomConfirm = (title, message, onConfirm, isDanger = false) => {
     const overlay = document.createElement('div');
     overlay.className = 'custom-modal-overlay';
     overlay.innerHTML = `
-        <div class="custom-modal-card" data-liquid-design="surface" data-liquid-design-independent data-liquid-design-static-actions>
+        <div class="custom-modal-card compact-dialog-motion" data-liquid-design="surface" data-liquid-design-independent data-liquid-design-static-actions>
             <div class="custom-modal-title">${title}</div>
             <div class="custom-modal-message">${message}</div>
             <div class="custom-modal-actions">
@@ -67,7 +67,8 @@ window.showCustomConfirm = (title, message, onConfirm, isDanger = false) => {
 
     const close = () => {
         overlay.classList.remove('is-active');
-        setTimeout(() => overlay.remove(), 300);
+        overlay.inert = true;
+        setTimeout(() => overlay.remove(), 220);
         restoreFocus();
     };
     const restoreFocus = prepareChatDialog(overlay, close);
@@ -103,11 +104,20 @@ window.showNamingDialog = ({ kind = 'item', title, placeholder, value = '', conf
         </div>
     `;
     overlay.querySelector('.custom-modal-title').textContent = title;
-    overlay.querySelector('.modal-btn-primary').textContent = confirmLabel;
+    overlay.querySelector('.modal-btn-primary').textContent = kind === 'chat' ? 'Save' : confirmLabel;
+    if (kind === 'chat' || kind === 'folder') {
+        overlay.querySelector('.custom-modal-card').classList.add('compact-naming-card');
+        overlay.querySelectorAll('[data-liquid-design]').forEach(element => {
+            element.removeAttribute('data-liquid-design');
+            element.removeAttribute('data-liquid-design-independent');
+            element.removeAttribute('data-liquid-design-static-actions');
+        });
+    }
     document.body.appendChild(overlay);
 
     const input = overlay.querySelector('.custom-modal-input');
     input.placeholder = placeholder;
+    input.setAttribute('aria-label', kind === 'chat' ? 'Chat title' : title);
     input.value = value;
     setTimeout(() => {
         overlay.classList.add('is-active');

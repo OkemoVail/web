@@ -14,14 +14,14 @@ window.applyContentFeatures = (el) => {
             hasHtmlCode = true;
         }
     });
-    if (hasHtmlCode && window.canvasEnabled === false) {
+    if (!window.ChatCodeWorkspace && hasHtmlCode && window.canvasEnabled === false) {
         window.canvasEnabled = true;
         try { localStorage.setItem('oaky_canvas_enabled', 'true'); } catch (e) {}
         if (window.updateUI) window.updateUI();
         if (window.showToast) window.showToast('Canvas auto-enabled for HTML');
     }
 
-    const canvasOn = window.canvasEnabled !== false;
+    const canvasOn = !window.ChatCodeWorkspace && window.canvasEnabled !== false;
     let firstCodeForCanvas = null;
 
     el.querySelectorAll('pre').forEach(pre => {
@@ -33,7 +33,7 @@ window.applyContentFeatures = (el) => {
             const langClass = Array.from(codeEl.classList).find(c => c.startsWith('language-'));
             if (langClass) lang = langClass.replace('language-', '');
         }
-        const codeText = codeEl ? codeEl.innerText : pre.innerText;
+        const codeText = codeEl ? codeEl.textContent : pre.textContent;
         const trimmed = (codeText || '').trim();
         if (!trimmed) return;
 
@@ -106,6 +106,13 @@ window.applyContentFeatures = (el) => {
         };
 
         header.querySelector('.code-header-right').appendChild(copyBtn);
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'code-copy-btn code-open-canvas-btn';
+        openBtn.textContent = 'Open in editor';
+        openBtn.setAttribute('aria-controls', 'canvas-container');
+        openBtn.onclick = () => window.openCanvas(codeText, lang);
+        header.querySelector('.code-header-right').appendChild(openBtn);
 
         pre.parentNode.insertBefore(wrapper, pre);
         wrapper.appendChild(header);
@@ -113,7 +120,7 @@ window.applyContentFeatures = (el) => {
     });
 
     // Auto-open canvas with the first detected code block while generating
-    if (canvasOn && firstCodeForCanvas && window.isGenerating && window.openCanvas) {
+    if (!window.ChatCodeWorkspace && canvasOn && firstCodeForCanvas && window.isGenerating && window.openCanvas) {
         window.openCanvas(firstCodeForCanvas);
     }
 };

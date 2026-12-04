@@ -1,0 +1,196 @@
+<!doctype html>
+<!-- THROWAWAY: three simple homepage directions. No production route, storage, or glass runtime. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A local preview of three simple OkemoVail homepage layouts.">
+  <title>OkemoVail — homepage preview</title>
+  <link rel="preload" href="Fonts/Satoshi-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="src/site.css?v=home-flat-prototype-12-theme-icons">
+  <script>
+    // In-memory preview preference only; never changes the site's saved theme.
+    document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);
+    if (navigator.webdriver) document.documentElement.dataset.homePreviewMotion = 'off';
+  </script>
+</head>
+<body data-page="home-preview">
+  <a class="hp-skip" href="#main">Skip to content</a>
+  <div class="hp-frame">
+    <header class="hp-header">
+      <a class="hp-brand" href="home-prototype.html" aria-label="OkemoVail homepage preview"><img class="hp-avatar" src="https://avatars.githubusercontent.com/u/179893130?v=4&amp;s=96" width="36" height="36" alt="" referrerpolicy="no-referrer">OkemoVail</a>
+      <nav aria-label="Main navigation">
+        <a href="/AI/index.html">Labs21</a>
+        <a href="https://github.com/okemovail" target="_blank" rel="noopener">GitHub</a>
+        <button class="hp-theme" type="button" aria-label="Switch to dark theme">
+          <svg class="hp-theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.1A8.5 8.5 0 0 1 10.9 3.5a8.5 8.5 0 1 0 9.6 9.6Z"/></svg>
+          <svg class="hp-theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1"><noscript>
+      <section class="hp-intro"><h1>Hello, I’m Okemo.</h1><p>I make tools for chatting, searching and writing.</p>
+        <form class="hp-search" action="/search/" method="get" role="search">
+          <svg class="hp-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+          <label class="hp-sr-only" for="fallback-query">Search the internet with Astra</label>
+          <input id="fallback-query" name="q" type="search" placeholder="Search the web" required>
+          <button class="skuo skuo-neutral hp-search-submit" type="submit">Search</button>
+        </form>
+      </section>
+      <section class="hp-directory"><h2>Pick a tool.</h2><a class="hp-product-row" href="/AI/chat.html">Lorne — talk things through</a><a class="hp-product-row" href="/search/">Astra — search the web</a><a class="hp-product-row" href="/word/index.html">Word — start writing</a></section>
+    </noscript></main>
+    <footer class="hp-footer">
+      <span>© 2026 OkemoVail</span>
+      <nav aria-label="Footer">
+        <a href="https://www.youtube.com/@SochiVail" target="_blank" rel="noopener">YouTube</a>
+        <a href="/AI/privacy.html">Privacy</a>
+        <a href="/AI/tos.html">Terms</a>
+      </nav>
+    </footer>
+  </div>
+
+  <aside class="hp-preview-dock" aria-label="Homepage prototype layouts">
+    <div class="hp-switcher">
+    <span class="hp-preview-note">Preview</span>
+    <button type="button" data-cycle="-1" aria-label="Previous layout">←</button>
+    <span id="variant-label" role="status" aria-live="polite"></span>
+    <button type="button" data-cycle="1" aria-label="Next layout">→</button>
+    </div>
+  </aside>
+
+  <template id="variant-a">
+    <section class="hp-intro hp-curated-intro" aria-labelledby="intro-title">
+      <h1 id="intro-title">Hello,<br>I’m Okemo.</h1>
+      <div class="hp-intro-copy">
+        <p>I make tools for chatting, searching and writing. This is where they live.</p>
+        <form class="hp-search" action="/search/" method="get" role="search">
+          <svg class="hp-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+          <label class="hp-sr-only" for="home-query">Search the internet with Astra</label>
+          <input id="home-query" name="q" type="search" placeholder="Search the web" required autocomplete="off">
+          <button class="skuo skuo-neutral hp-search-submit" type="submit">Search</button>
+        </form>
+      </div>
+    </section>
+    <section class="hp-directory hp-curated-directory" aria-labelledby="tools-title">
+      <h2 id="tools-title">Pick a tool.</h2>
+      <div class="hp-work-layout">
+        <div class="hp-work-list">
+          <a class="hp-product-row" href="/AI/chat.html">
+            <div class="hp-tool-copy"><h3>Lorne</h3><p>An AI to talk things through with.</p></div>
+            <span class="hp-open" aria-hidden="true">↗</span>
+          </a>
+          <a class="hp-product-row" href="/search/">
+            <div class="hp-tool-copy"><h3>Astra</h3><p>Search the web. Get a second perspective.</p></div>
+            <span class="hp-open" aria-hidden="true">↗</span>
+          </a>
+          <a class="hp-product-row" href="/word/index.html">
+            <div class="hp-tool-copy"><h3>Word</h3><p>A place to write, with help if you need it.</p></div>
+            <span class="hp-open" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="hp-lab hp-curated-lab" aria-labelledby="lab-title">
+      <h2 id="lab-title">Still making things.</h2>
+      <div><p>Models, experiments and the occasional rabbit hole.</p><div class="hp-text-links"><a href="/AI/index.html">Explore Labs21</a><a href="/liquid-design/index.html">Liquid Design</a></div></div>
+    </section>
+  </template>
+
+  <template id="variant-b">
+    <section class="hp-intro" aria-labelledby="intro-title">
+      <h1 id="intro-title">A few things I’ve made.</h1>
+      <p>Chat, search, write. Or just have a look around.</p>
+    </section>
+    <section class="hp-gallery" aria-label="Projects">
+      <a class="hp-project" href="/AI/chat.html"><h2>Lorne</h2><p>Talk things through.</p></a>
+      <a class="hp-project" href="/search/"><h2>Astra</h2><p>Find something worth reading.</p></a>
+      <a class="hp-project" href="/word/index.html"><h2>Word</h2><p>Give your words a home.</p></a>
+      <a class="hp-project" href="/liquid-design/index.html"><h2>Liquid Design</h2><p>An interface experiment.</p></a>
+    </section>
+    <section class="hp-gallery-lab" aria-labelledby="lab-title"><h2 id="lab-title">Labs21</h2><p>The models and experiments behind the tools.</p><a href="/AI/index.html">Have a look</a></section>
+  </template>
+
+  <template id="variant-c">
+    <section class="hp-search-intro" aria-labelledby="intro-title">
+      <h1 id="intro-title">What are you looking for?</h1>
+      <p>Astra searches the web and helps you make sense of it.</p>
+      <form class="hp-search" action="/search/" method="get" role="search">
+        <svg class="hp-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+        <label class="hp-sr-only" for="home-query">Search the web with Astra</label>
+        <input id="home-query" name="q" type="search" placeholder="Search the web" required autocomplete="off">
+        <button class="skuo skuo-neutral hp-search-submit" type="submit">Search</button>
+      </form>
+    </section>
+    <section class="hp-alternatives" aria-labelledby="more-title">
+      <h2 id="more-title">Or start somewhere else.</h2>
+      <a href="/AI/chat.html"><span>Talk to Lorne</span><span>Ask a question, work through an idea.</span></a>
+      <a href="/word/index.html"><span>Open Word</span><span>Get something onto the page.</span></a>
+      <a href="/AI/index.html"><span>Visit Labs21</span><span>See what I’m working on.</span></a>
+    </section>
+    <p class="hp-personal-note">Made by Okemo. A small corner of the internet.</p>
+  </template>
+
+  <script>
+    (() => {
+      const variants = [{ key: 'a', name: 'Refined directory' }, { key: 'b', name: 'Type only' }, { key: 'c', name: 'Search first' }];
+      const main = document.getElementById('main');
+      const themeButton = document.querySelector('.hp-theme');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const pressAnimations = new WeakMap();
+      const animatedControls = '.hp-search-submit, .hp-open, .hp-theme, .hp-header nav a, .hp-text-links a, .hp-switcher button';
+      // Quiet feedback on small controls only; no bouncing content or capture.
+      document.addEventListener('click', event => {
+        if (reducedMotion.matches || navigator.webdriver) return;
+        const control = event.target.closest(animatedControls) || event.target.closest('.hp-product-row')?.querySelector('.hp-open');
+        if (!control || typeof control.animate !== 'function') return;
+        pressAnimations.get(control)?.cancel();
+        const animation = control.animate([
+          { transform: 'scale(.97)' },
+          { transform: 'scale(1)' }
+        ], { duration: 240, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+        pressAnimations.set(control, animation);
+      });
+      reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) document.getAnimations().forEach(animation => animation.cancel());
+      });
+      let current = 0;
+      function syncTheme() {
+        const dark = document.documentElement.classList.contains('dark');
+        themeButton.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
+      }
+      function render(index, updateURL = false) {
+        current = (index + variants.length) % variants.length;
+        const variant = variants[current];
+        document.body.dataset.variant = variant.key;
+        main.replaceChildren(document.getElementById(`variant-${variant.key}`).content.cloneNode(true));
+        document.getElementById('variant-label').textContent = `${variant.key.toUpperCase()} · ${variant.name}`;
+        if (updateURL) {
+          const url = new URL(location.href);
+          url.searchParams.set('variant', variant.key);
+          history.replaceState(null, '', url);
+          window.scrollTo(0, 0);
+          // A layout change replaces the focused content; keep keyboard focus usable.
+          if (document.activeElement === document.body) main.focus({ preventScroll: true });
+        }
+        syncTheme();
+      }
+      document.querySelectorAll('[data-cycle]').forEach(button => button.addEventListener('click', () => render(current + Number(button.dataset.cycle), true)));
+      document.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          render(current + (event.key === 'ArrowRight' ? 1 : -1), true);
+        }
+      });
+      themeButton.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        syncTheme();
+      });
+      const requested = new URL(location.href).searchParams.get('variant');
+      render(Math.max(0, variants.findIndex(variant => variant.key === requested)));
+    })();
+  </script>
+</body>
+</html>

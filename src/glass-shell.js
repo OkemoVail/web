@@ -27,7 +27,8 @@
   function clean(url) { url = new URL(url, location.href); url.searchParams.delete('__glass_page'); return url; }
   function canonical(url) { var p = url.pathname; if (p === '/') return '/index.html'; if (p === '/AI/chat') return '/AI/chat.html'; if (p.endsWith('/')) return p + 'index.html'; return p; }
   function accepts(url) { url = clean(url); return url.origin === location.origin && routes.indexOf(canonical(url)) !== -1; }
-  function isNativePage(url) { return canonical(url) === '/AI/chat.html'; }
+  // Home now owns its flat navigation and background; exit the old shell there.
+  function isNativePage(url) { return canonical(url) === '/AI/chat.html' || canonical(url) === '/index.html'; }
   function frameFor(win) { return [active, pending].find(function (record) { return record && record.frame.contentWindow === win; }); }
   function dispose(record) { if (!record) return; clearTimeout(record.timer); try { record.frame.contentWindow.LumenHero?.destroy(); } catch (_) {} record.frame.remove(); }
   function announce(text) { document.querySelector('#glass-shell-status').textContent = text; }
@@ -35,6 +36,7 @@
     if (started || !document.body || !window.LiquidDesign || !window.GlassShellControls) return;
     started = true; var initialURL = clean(window.__glassShellEntry ? new URL(location.href).searchParams.get('url') || '/index.html' : location.href), config = window.NAV_CONFIG || null;
     var descriptors = window.__glassShellEntry ? [] : GlassShellControls.descriptors(window, config);
+    if (canonical(initialURL) === '/index.html') { location.replace(initialURL.href); return; }
     try { window.LumenHero?.destroy(); window.LiquidDesignSite?.destroy(); LiquidDesign.destroy(); } catch (_) {}
     document.body.replaceChildren(); document.body.setAttribute('data-glass-shell', '');
     document.body.removeAttribute('data-page'); document.body.className = 'home-base';

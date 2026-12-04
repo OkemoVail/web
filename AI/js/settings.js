@@ -51,7 +51,7 @@ window.toggleSettingsPanel = () => {
             }
         }
 
-        if (window.els.pfpMovableImg) { window.els.pfpMovableImg.src = window.settings.userPic || ''; window.applyMovableStyles(); }
+        window.updateProfileUI();
 
         const newPreviewBtn = document.getElementById('pending-custom-color');
         if (newPreviewBtn) newPreviewBtn.style.display = 'none';

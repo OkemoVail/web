@@ -1,59 +1,6 @@
 // ─── Profile & Onboarding ──────────────────────────────────────
 
-window.applyMovableStyles = () => {
-    if (window.els.pfpMovableImg) window.els.pfpMovableImg.style.transform = `translate(-50%, -50%) translate(${window.settings.pfpX}px, ${window.settings.pfpY}px) scale(${window.settings.pfpScale})`;
-};
-
-window.pfpDragStart = (e) => {
-    let startX = e.clientX - (window.settings.pfpX || 0), startY = e.clientY - (window.settings.pfpY || 0);
-    window.els.pfpWorkspace.setPointerCapture(e.pointerId);
-    const onPointerMove = (ev) => {
-        window.settings.pfpX = ev.clientX - startX; window.settings.pfpY = ev.clientY - startY;
-        window.applyMovableStyles(); window.updateProfileUI();
-    };
-    const onPointerUp = () => {
-        window.els.pfpWorkspace.removeEventListener('pointermove', onPointerMove);
-        window.els.pfpWorkspace.removeEventListener('pointerup', onPointerUp);
-        window.saveSettings();
-    };
-    window.els.pfpWorkspace.addEventListener('pointermove', onPointerMove);
-    window.els.pfpWorkspace.addEventListener('pointerup', onPointerUp);
-};
-
-window.updatePfpScale = (val) => {
-    window.settings.pfpScale = parseFloat(val);
-    const label = document.getElementById('scale-val');
-    if (label) label.innerText = window.settings.pfpScale.toFixed(1) + 'x';
-    window.applyMovableStyles(); window.saveSettings(); window.updateProfileUI();
-};
-
-window.resetPfpPosition = () => {
-    window.settings.pfpX = 0;
-    window.settings.pfpY = 0;
-    window.settings.pfpScale = 1.0;
-
-    const slider = document.getElementById('pfp-zoom-slider');
-    if (slider) slider.value = "1.0";
-    const label = document.getElementById('scale-val');
-    if (label) label.innerText = "1.0x";
-
-    window.applyMovableStyles();
-    window.saveSettings();
-    window.updateProfileUI();
-};
-
-window.handleProfilePicUpload = (e) => {
-    const file = e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-        window.settings.userPic = event.target.result;
-        window.settings.pfpX = 0; window.settings.pfpY = 0; window.settings.pfpScale = 1.0;
-        window.saveSettings(); window.els.pfpMovableImg.src = window.settings.userPic;
-        window.applyMovableStyles(); window.updateProfileUI();
-        if (typeof window.syncProfileToCloud === 'function') window.syncProfileToCloud();
-    };
-    reader.readAsDataURL(file);
-};
+window.handleProfilePicUpload = (e) => window.PhotoEditor.chooseFile(e);
 
 window.handleOnboardingPfp = (e) => {
     const file = e.target.files[0]; if (!file) return;
@@ -115,10 +62,16 @@ window.updateProfileUI = () => {
     const renderAvatar = (targetEl, size, isHighRes) => {
         if (!targetEl) return;
         if (window.settings.userPic) {
-            const ratio = size / 280, scale = window.settings.pfpScale || 1.0;
+            // The crop mask is responsive, while its source image is 280px
+            // high. Scale the whole preview coordinate system into the avatar.
+            const previewSize = window.settings.pfpPreviewSize || 280;
+            const ratio = size / previewSize, scale = window.settings.pfpScale || 1.0;
             const tx = (window.settings.pfpX || 0) * ratio, ty = (window.settings.pfpY || 0) * ratio;
-
-            targetEl.innerHTML = `<div class="relative overflow-hidden rounded-full bg-black" style="width:100%;height:100%;"><img src="${window.settings.userPic}" class="absolute left-1/2 top-1/2" style="max-width:none; height:${size}px; transform: translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${scale});"></div>`;
+            targetEl.className = 'rounded-full relative overflow-hidden';
+            targetEl.style.width = size + 'px';
+            targetEl.style.height = size + 'px';
+            targetEl.style.padding = '0';
+            targetEl.innerHTML = `<div class="relative overflow-hidden rounded-full bg-black" style="width:100%;height:100%;"><img src="${window.settings.userPic}" class="absolute left-1/2 top-1/2" style="max-width:none; height:${280 * ratio}px; transform: translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${scale});"></div>`;
         } else {
             targetEl.className = `w-full h-full rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center relative overflow-hidden`;
             if (!isHighRes) {
@@ -134,6 +87,7 @@ window.updateProfileUI = () => {
 
     renderAvatar(window.els.avatarDisplay, 32);
     renderAvatar(window.els.miniAvatarDisplay, 32);
+    renderAvatar(document.getElementById('pfp-settings-preview'), 80);
 
     const settingsNameInput = document.getElementById('settings-name-input-new');
     if (settingsNameInput) {

@@ -41,11 +41,12 @@ window.render = () => {
         userRow.className = 'user-row group';
 
         let attachmentHtml = '';
+        const attachmentName = attachment ? String(attachment.name || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '';
         if (attachment && attachment.dataUrl) {
             if (attachment.isImage) {
                 attachmentHtml = `
                     <div class="msg-attachment image-attachment mb-1 inline-block relative group/att">
-                        <img src="${attachment.dataUrl}" alt="${attachment.name}"
+                        <img src="${attachment.dataUrl}" alt="${attachmentName}"
                              onclick="window.openAttachmentFull(${pairIdx})"
                              class="max-w-[220px] max-h-[220px] rounded-lg object-cover cursor-zoom-in border border-zinc-200 dark:border-zinc-700">
                         <div class="absolute top-1 right-1 flex gap-1 opacity-0 group-hover/att:opacity-100 transition-opacity">
@@ -58,7 +59,7 @@ window.render = () => {
                     <div class="msg-attachment file-attachment mb-1 inline-flex items-center gap-2 px-2 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs">
                         <span class="w-8 h-8 rounded bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center"><i data-feather="file-text" class="w-4 h-4"></i></span>
                         <span class="flex flex-col leading-tight">
-                            <span class="max-w-[180px] truncate font-medium">${attachment.name}</span>
+                            <span class="max-w-[180px] truncate font-medium">${attachmentName}</span>
                             <span class="text-[10px] text-zinc-500 dark:text-zinc-400">${((attachment.size||0)/1024).toFixed(1)} KB</span>
                         </span>
                         <button onclick="window.copyAttachment(${pairIdx})" title="Copy text" class="ml-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"><i data-feather="copy" class="w-3.5 h-3.5"></i></button>
@@ -92,26 +93,26 @@ window.render = () => {
             const _modelName = window.currentModel ? window.currentModel.name : '';
 
             // New unified thinking indicator — shimmer-gradient text reading
-            // "Saga is thinking". Shown before any tokens arrive (replaces
+            // "Lorne is thinking". Shown before any tokens arrive (replaces
             // the old "Thinking…" placeholder + duplicate generating header).
             if (responseText === null && isLast && window.isGenerating) {
-                const label = window.thinkingLabel ? window.thinkingLabel() : 'Saga is thinking';
+                const label = window.thinkingLabel ? window.thinkingLabel() : 'Lorne is thinking';
                 contentHtml = `<div class="thinking-container"><span class="thinking-text-gradient">${label}</span></div>`;
             } else if (responseText) {
                 const { thought, content } = window.parseThought(responseText);
                 if (thought) {
                     contentHtml += `
                         <div class="thought-container">
-                            <div class="thought-header" onclick="window.toggleThought(this)">
-                                <span>${window.currentGenerationIsSearch ? "Surfing the web..." : "Thinking Process"}</span>
+                            <button type="button" class="thought-header" aria-expanded="false" data-reasoning-active="${isLast && window.isGenerating && window.isInsideThought(responseText)}" onclick="window.toggleThought(this)">
+                                <span>${isLast && window.isGenerating && window.isInsideThought(responseText) ? 'Thinking…' : 'Thought process'}</span>
                                 <i data-feather="chevron-down" class="w-3 h-3 transition-transform duration-200 chevron-icon" style="transform: rotate(0deg)"></i>
-                            </div>
-                            <div class="thought-content">
-                                <div class="thought-body whitespace-pre-wrap">${thought}</div>
+                            </button>
+                            <div class="thought-content" inert>
+                                <div class="thought-body whitespace-pre-wrap">${thought.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
                             </div>
                         </div>`;
                 }
-                contentHtml += `<div class="main-response-content">${marked.parse(window.sanitizeText(content))}</div>`;
+                contentHtml += `<div class="main-response-content">${marked.parse(window.sanitizeText(content.replace(/<\/(?:think|thought)>/gi, '')))}</div>`;
             }
 
             aiRow.innerHTML = `

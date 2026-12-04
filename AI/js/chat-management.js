@@ -2,7 +2,7 @@
 
 const TITLE_META_RE = /^(the user|user is|this (chat|conversation|is)|in this (chat|conversation))/i;
 
-const TITLE_SYSTEM_PROMPT = `You are Saga naming this conversation for a sidebar list. Write ONE line (4-12 words) that makes the topic instantly obvious — someone scanning the list should know what this chat is at a glance.
+const TITLE_SYSTEM_PROMPT = `You are Lorne Cadence naming this conversation for a sidebar list. Write ONE line (4-12 words) that makes the topic instantly obvious — someone scanning the list should know what this chat is at a glance.
 
 Voice: you at your most chaotic — puns, CAPS for emphasis, dry jokes, punctuation play (! ... —), lowercase by default. The joke decorates the topic; it never replaces it. If the digest shows the chat drifted between topics, name the arc or the dominant topic.
 
@@ -303,10 +303,9 @@ window.loadChat = (id) => {
     // Restore toggles if saved, or default to false
     window.isWebSearch = !!chat.isWebSearch;
     window.isDeepResearch = !!chat.isDeepResearch;
-    window.thinkingEffort = ['none', 'low', 'medium', 'high', 'ultra'].includes(chat.thinkingEffort)
-        ? chat.thinkingEffort
-        : (chat.isThinkingEnabled ? 'medium' : 'none');
-    window.isThinkingEnabled = window.thinkingEffort !== 'none';
+    window.thinkingEffort = window.normalizeThinkingEffort(chat.thinkingEffort ??
+        (typeof chat.isThinkingEnabled === 'boolean' ? (chat.isThinkingEnabled ? 'mid' : 'off') : 'auto'));
+    window.isThinkingEnabled = window.thinkingEffort !== 'off';
     window.canvasEnabled = !!chat.canvasEnabled;
 
     window.currentChatId = id;
@@ -424,11 +423,11 @@ window.resetChat = () => {
         window.KVContext.evictKV(oldChatId);
     }
 
-    // Reset toggles to 0 when starting a new chat
+    // Fresh chats use Auto reasoning; other tools stay off.
     window.isWebSearch = false;
     window.isDeepResearch = false;
-    window.isThinkingEnabled = false;
-    window.thinkingEffort = 'none';
+    window.isThinkingEnabled = true;
+    window.thinkingEffort = 'auto';
     window.canvasEnabled = false;
 
     window.toggleSendIcon('send');

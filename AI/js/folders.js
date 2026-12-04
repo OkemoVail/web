@@ -1,4 +1,5 @@
 // ─── Folder Management ─────────────────────────────────────────
+window.folderGlyph = (open = false) => `<svg class="tiny-folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v${open ? '2' : '9'}${open ? '' : 'a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9'}"/>${open ? '<path d="M3 10h18l-3 10H5L2 12a1.5 1.5 0 0 1 1-2Z"/>' : ''}</svg>`;
 
 window.createFolder = () => {
     window.showNamingDialog({
@@ -21,7 +22,14 @@ window.toggleFolder = (id) => {
     if (f) {
         f.isOpen = !f.isOpen;
         window.saveSettings();
-        window.renderHistory();
+        const content = Array.from(document.querySelectorAll('.folder-content')).find(element => element.dataset.folderId === String(id));
+        const header = content?.previousElementSibling;
+        if (!header) { window.renderHistory(); return; }
+        header.classList.toggle('is-open', f.isOpen);
+        header.setAttribute('aria-expanded', String(f.isOpen));
+        content.inert = !f.isOpen;
+        const icon = header.querySelector('.tiny-folder-icon');
+        if (icon) icon.outerHTML = window.folderGlyph(f.isOpen);
     }
 };
 
@@ -242,6 +250,7 @@ window.__startChatPointerDrag = (drag, event) => {
 };
 
 window.__updateChatPointerTarget = (drag, event) => {
+    document.querySelectorAll('.folder-header.drag-over').forEach(header => header.classList.remove('drag-over'));
     const pinZone = document.getElementById('chat-pin-drop-zone');
     const overPin = window.__pointInside(pinZone, event.clientX, event.clientY);
     pinZone?.classList.toggle('is-active', overPin);
@@ -249,6 +258,7 @@ window.__updateChatPointerTarget = (drag, event) => {
     if (overPin) return;
 
     const target = document.elementFromPoint(event.clientX, event.clientY);
+    target?.closest('.folder-container')?.querySelector('.folder-header')?.classList.add('drag-over');
     const list = target?.closest?.('#history-list, .folder-content');
     if (list) {
         window.__showDropIndicator(list, window.__getReorderTarget(list, event.clientY));
@@ -267,6 +277,7 @@ window.__finishChatPointerDrag = async (event, cancelled = false) => {
     event.preventDefault();
     drag.row.classList.remove('chat-dragging');
     document.body.classList.remove('chat-pointer-drag-active');
+    document.querySelectorAll('.folder-header.drag-over').forEach(header => header.classList.remove('drag-over'));
     window.__clearDropIndicator();
 
     const pinZone = document.getElementById('chat-pin-drop-zone');
@@ -320,7 +331,7 @@ window.__finishChatPointerDrag = async (event, cancelled = false) => {
         const beforeId = before?.dataset.chatId || null;
         const chat = window.allChats[drag.chatId];
         const unchanged = beforeId === drag.chatId
-            || (!beforeId && list.lastElementChild?.dataset.chatId === drag.chatId
+            || (!beforeId && (list.querySelector('.folder-content-inner') || list).lastElementChild?.dataset.chatId === drag.chatId
                 && (chat?.folderId || null) === (folderId || null) && !chat?.pinned);
         if (unchanged) {
             window.__settleChatDragGhost(drag.ghost, drag.chatId);
@@ -377,6 +388,9 @@ window.__onChatPointerUp = event => window.__finishChatPointerDrag(event, false)
 window.__onChatPointerCancel = event => window.__finishChatPointerDrag(event, true);
 
 window.onChatPointerDown = (event, chatId) => {
+    // Finger gestures belong to native sidebar scrolling, not row reordering.
+    // Touch users can move chats explicitly through the row's folder menu.
+    if (event.pointerType === 'touch') return;
     if (window.__lastHistoryQuery || event.isPrimary === false) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (event.target.closest('.history-action-btn')) return;
@@ -446,6 +460,7 @@ window.onPinDrop = async (e) => {
 // The slot the cursor is over: the first row whose vertical midpoint sits
 // below the cursor → insert before it; null → append at the end.
 window.__getReorderTarget = (container, y) => {
+    container = container.querySelector('.folder-content-inner') || container;
     const rows = [...container.querySelectorAll(':scope > .history-btn-container')];
     for (const row of rows) {
         const box = row.getBoundingClientRect();
@@ -459,6 +474,7 @@ window.__clearDropIndicator = () => {
 };
 
 window.__showDropIndicator = (container, beforeEl) => {
+    container = container.querySelector('.folder-content-inner') || container;
     let ind = document.querySelector('.chat-drop-indicator');
     if (!ind) {
         ind = document.createElement('div');
@@ -553,15 +569,102 @@ window.onFolderDragLeave = (e) => {
 };
 
 window.showMoveMenu = (chatId, btn) => {
-    let options = "0: [Move to root]\n";
-    window.settings.folders.forEach((f, i) => options += `${i + 1}: ${f.name}\n`);
-    const choice = prompt(`Move to folder:\n${options}`, "");
-    if (choice !== null) {
-        const idx = parseInt(choice);
-        if (idx === 0) {
-            window.moveChatToFolder(chatId, null);
-        } else if (idx > 0 && idx <= window.settings.folders.length) {
-            window.moveChatToFolder(chatId, window.settings.folders[idx - 1].id);
+    if (!window.allChats[chatId]) return;
+    document.querySelector('.custom-prompt-overlay')?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'custom-modal-overlay custom-prompt-overlay';
+    overlay.innerHTML = `<div class="custom-modal-card compact-naming-card folder-picker" data-naming-dialog="move">
+        <div class="custom-modal-title">Move to folder</div>
+        <p class="folder-picker-description"></p>
+        <div class="folder-picker-list" role="group" aria-label="Folders"></div>
+        <form class="folder-picker-create" hidden>
+            <label for="move-folder-name">Folder name</label>
+            <div class="custom-modal-input-shell"><input id="move-folder-name" class="custom-modal-input" type="text" autocomplete="off" placeholder="Name your folder" required></div>
+        </form>
+        <p class="folder-picker-error" role="alert" hidden></p>
+        <div class="custom-modal-actions"><button class="modal-btn modal-btn-cancel" type="button">Cancel</button><button class="modal-btn modal-btn-primary" type="button">Create folder</button></div>
+    </div>`;
+    document.body.append(overlay);
+    let busy = false;
+    const close = () => {
+        if (busy) return;
+        overlay.classList.remove('is-active');
+        overlay.inert = true;
+        setTimeout(() => overlay.remove(), 220);
+        restoreFocus();
+    };
+    const restoreFocus = prepareChatDialog(overlay, close);
+    const list = overlay.querySelector('.folder-picker-list');
+    const form = overlay.querySelector('form');
+    const input = overlay.querySelector('input');
+    const primary = overlay.querySelector('.modal-btn-primary');
+    const description = overlay.querySelector('.folder-picker-description');
+    const error = overlay.querySelector('[role="alert"]');
+    const folders = window.settings.folders || [];
+    const enterCreate = () => {
+        list.hidden = true;
+        form.hidden = false;
+        description.textContent = folders.length ? 'Create a folder for this chat.' : 'No folders yet. Create one to organise this chat.';
+        primary.textContent = 'Create and move';
+        input.focus();
+    };
+    const perform = async action => {
+        if (busy) return;
+        busy = true;
+        overlay.querySelectorAll('button').forEach(b => b.disabled = true);
+        error.hidden = true;
+        try { await action(); busy = false; close(); }
+        catch (e) {
+            busy = false;
+            overlay.querySelectorAll('button').forEach(b => b.disabled = false);
+            error.textContent = 'Could not move this chat. Please try again.';
+            error.hidden = false;
         }
-    }
+    };
+    const row = (name, id) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'folder-picker-row';
+        button.innerHTML = window.folderGlyph();
+        const label = document.createElement('span');
+        label.className = 'folder-picker-name';
+        label.textContent = name;
+        button.append(label);
+        const current = (window.allChats[chatId].folderId || null) === id;
+        if (current) {
+            button.setAttribute('aria-current', 'true');
+            const marker = document.createElement('span');
+            marker.className = 'folder-picker-current';
+            marker.textContent = 'Current';
+            button.append(marker);
+        }
+        button.onclick = () => perform(() => window.moveChatToFolder(chatId, id));
+        list.append(button);
+    };
+    if (folders.length) {
+        description.textContent = 'Choose where to keep this chat.';
+        row('Chats (no folder)', null);
+        folders.forEach(f => row(f.name, f.id));
+    } else enterCreate();
+    let createdFolder = null;
+    const createAndMove = () => {
+        const name = input.value.trim().replace(/[\r\n]+/g, ' ');
+        if (!name) { input.focus(); return; }
+        perform(async () => {
+            if (!createdFolder) {
+                createdFolder = { id: window.createId(), name, isOpen: true };
+                window.settings.folders.push(createdFolder);
+            }
+            window.saveSettings();
+            await window.moveChatToFolder(chatId, createdFolder.id);
+        });
+    };
+    primary.onclick = () => form.hidden ? enterCreate() : createAndMove();
+    form.onsubmit = event => { event.preventDefault(); createAndMove(); };
+    overlay.querySelector('.modal-btn-cancel').onclick = close;
+    overlay.onclick = event => { if (event.target === overlay) close(); };
+    requestAnimationFrame(() => {
+        overlay.classList.add('is-active');
+        (form.hidden ? list.querySelector('button') : input).focus();
+    });
 };
