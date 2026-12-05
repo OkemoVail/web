@@ -114,7 +114,7 @@ window.applySidebarMode = () => {
     const trigger = document.getElementById('sidebar-hover-trigger');
 
     if (isSmart) {
-        if (window.innerWidth >= 1024) document.body.classList.add('sidebar-collapsed');
+        if (window.innerWidth >= 768) document.body.classList.add('sidebar-collapsed');
         if (trigger) trigger.style.display = 'block';
     } else {
         if (trigger) trigger.style.display = 'none';

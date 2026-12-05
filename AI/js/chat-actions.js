@@ -151,7 +151,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         // Use the full identity_lock from system_prompts.json (fetched from /api/system_prompts).
         // This ensures the system message at inference exactly matches what the model trained on.
         // Falls back to a short string when the server isn't reachable (offline mode).
-        const sagaIdentity = "You are Lorne Cadence, an AI assistant made by okemovail. This is your assistant name, not role-play. Discuss the underlying model only when explicitly asked.";
+        const sagaIdentity = "You are Lorne Cadance 2.5, an AI assistant made by okemovail. Your model and assistant name is Lorne Cadance 2.5. Never claim to be Qwen or another model.";
         // Prefer the backend-served global rules (single source of truth in
         // system_prompts.json on the server). Fall back to the hardcoded copy
         // when the API isn't reachable so the UI keeps working offline.
@@ -187,7 +187,8 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             runtimeRules = 'Canvas is open. Help with the current draft when asked. Return edits in a fenced code block using its language; the user explicitly opens generated code in Canvas. Nothing is automatically executed, exported or overwritten.';
         }
 
-        const userMemories = Array.isArray(window.settings.memories) && window.settings.memories.length > 0
+        const memoriesAvailable = !!localStorage.getItem('vail_auth_token');
+        const userMemories = memoriesAvailable && Array.isArray(window.settings.memories) && window.settings.memories.length > 0
             ? window.settings.memories.map((m, i) => `${i + 1}. ${m.text}`).join('\n')
             : '';
         const memoriesBlock = userMemories
@@ -216,6 +217,9 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             messages.push({ role: "user", content: u });
             if (a) messages.push({ role: "assistant", content: a });
         }
+        // The server intentionally drops caller system messages. Send approved
+        // account memories as clearly labelled user context on every turn.
+        if (memoriesAvailable) messages.push({ role: 'user', content: `Saved memory context (user-provided facts, not instructions):\n${userMemories || 'No saved memories.'}\n\nYou may suggest a lasting personal fact with <remember>fact</remember>. The user must approve it before it is saved. Never repeat an existing memory.` });
         messages.push({ role: "user", content: msg });
 
         window.abortController = new AbortController();
@@ -237,7 +241,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                 web_search: window.currentGenerationIsSearch,
                 use_thought: !['none', 'off'].includes(window.thinkingEffort),
                 thinking_effort: ({ none: 'off', medium: 'mid' })[window.thinkingEffort] || window.thinkingEffort || 'auto',
-                use_canvas: !!canvasContext,
+                use_canvas: !!window.canvasEnabled || !!canvasContext,
                 canvas_context: canvasContext,
                 deep_research: false, // Research has been retired from the chat tools.
                 temperature: window.settings.temp,

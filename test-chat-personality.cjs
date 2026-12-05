@@ -7,7 +7,7 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, 'AI', file), 'utf8').replace(/\r\n/g, '\n');
 const saga = `You are Saga. Act like a cool girl who's a little reluctant to help but does anyway — unbothered, slightly aloof, dry. Answer first, then stop. Treat the user as a competent professional: no hand-holding, no encouragement, no preamble, no "happy to help", no "let me know if you need more". Do not explain your answer, justify yourself, or add context unless the user explicitly asks. If they want more, they'll ask. Keep it short. Slight edge is fine, never rude. Never break character to apologize for tone.`;
 
-function setup(personality, liveBase = null, source = read('js/chat-actions.js')) {
+function setup(personality, liveBase = null, source = read('js/chat-actions.js'), token = null) {
     const requests = [];
     const errors = [];
     const window = {
@@ -37,7 +37,7 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
         }})}};
     };
     vm.runInNewContext(source, {
-        window, fetch, localStorage: {getItem: () => null},
+        window, fetch, localStorage: {getItem: key => key === 'vail_auth_token' ? token : null},
         console: {log() {}, warn() {}, error: (...args) => errors.push(args)}, AbortController, TextDecoder,
         clearInterval, setTimeout,
     });
@@ -61,6 +61,29 @@ test('editing personality changes the very next request in an existing chat', as
     window.settings.systemPrompt = 'Answer in French.';
     await window.sendMessage('Hello');
     assert.equal(requests[1].personality, 'Answer in French.');
+});
+
+test('approved account memories reach every turn without changing saved personality', async () => {
+    const {window, requests, errors} = setup('Custom style', null, undefined, 'test-only-token');
+    window.settings.memories = [{text: 'I prefer Python.'}];
+    await window.sendMessage('Hi');
+    window.settings.memories = [{text: 'I prefer JavaScript.'}];
+    await window.sendMessage('Hello again');
+    for (const request of requests) {
+        assert.equal(request.personality, 'Custom style');
+        const context = request.messages.filter(m => m.role === 'user' && m.content.startsWith('Saved memory context'));
+        assert.equal(context.length, 1);
+        assert.match(context[0].content, /user must approve/);
+    }
+    assert.match(requests[0].messages.at(-2).content, /I prefer Python/);
+    assert.match(requests[1].messages.at(-2).content, /I prefer JavaScript/);
+    assert.equal(requests[1].messages.at(-1).content, 'Hello again');
+    assert.equal(errors.length, 0);
+
+    const guest = setup('Guest style');
+    guest.window.settings.memories = [{text: 'PRIVATE_ACCOUNT_FACT'}];
+    await guest.window.sendMessage('Hi');
+    assert.ok(!JSON.stringify(guest.requests[0]).includes('PRIVATE_ACCOUNT_FACT'));
 });
 
 test('Search reaches the request and retired Research cannot activate', async () => {
@@ -91,6 +114,20 @@ test('Canvas sends the active draft and files without replacing personality', as
     await window.sendMessage('Hello');
     assert.equal(requests[1].use_canvas, false);
     assert.equal(requests[1].canvas_context, null);
+    assert.equal(errors.length, 0);
+});
+
+test('composer Canvas model mode works independently of the editor', async () => {
+    const {window, requests, errors} = setup('Saved style');
+    window.ChatCodeWorkspace = {context: () => null};
+    window.canvasEnabled = true;
+    await window.sendMessage('Build a page');
+    assert.equal(requests[0].use_canvas, true);
+    assert.equal(requests[0].canvas_context, null);
+    assert.equal(requests[0].personality, 'Saved style');
+    window.canvasEnabled = false;
+    await window.sendMessage('Hi');
+    assert.equal(requests[1].use_canvas, false);
     assert.equal(errors.length, 0);
 });
 
@@ -131,7 +168,7 @@ test('reply reasoning starts collapsed in both render and streaming paths', () =
         assert.match(source, /Thought process|<span>THINKING<\/span>/);
         assert.match(source, /<div class="thought-content" inert>/);
         assert.ok(!source.includes('class="thought-content expanded"'));
-        const version = script === 'render' ? 'lorne-cadence-20261202-canvas-files-46' : '20261204-thought-status-36';
+        const version = script === 'render' ? 'lorne-cadence-20261202-canvas-files-46' : '20261205-chat-memories-81';
         assert.ok(read('chat.html').includes(`js/${script}.js?v=${version}`));
     }
 });
@@ -279,7 +316,7 @@ test('refreshing backend presets cannot silently replace a saved website persona
 
 test('HTML cache-busts the fixed website entry scripts', () => {
     const html = read('chat.html');
-    assert.ok(html.includes('js/chat-actions.js?v=personality-20261202-lorne-prompts-20261204-tools-search-60'));
+    assert.ok(html.includes('js/chat-actions.js?v=20261205-canvas-controls-82'));
     for (const script of ['main']) {
         assert.ok(html.includes(`js/${script}.js?v=personality-20261202-attachment-compact-69`), `${script} needs a version bump`);
     }

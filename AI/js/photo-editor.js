@@ -19,7 +19,12 @@
     const crop = dialog.querySelector('#photo-crop'), image = crop.querySelector('img');
     const slider = dialog.querySelector('#photo-zoom'), save = dialog.querySelector('#photo-save');
     const reset = dialog.querySelector('#photo-reset'), error = dialog.querySelector('#photo-error');
-    let draft, source, generation = 0, returnFocus, lastEdit;
+    const showError = source => {
+        if (window.SiteLanguage) window.SiteLanguage.bind(error, source);
+        else error.textContent = source;
+    };
+    window.SiteLanguage?.capture(dialog);
+    let draft, source, generation = 0, returnFocus, lastEdit, editOptions;
     const pointers = new Map();
     let gesture;
     function dimensions() {
@@ -40,16 +45,16 @@
     async function load(src, savedCrop, legacyCrop) {
         const token = ++generation;
         save.disabled = slider.disabled = reset.disabled = true;
-        pointers.clear(); gesture = null; draft = null; error.textContent = '';
+        pointers.clear(); gesture = null; draft = null; showError('');
         // Decode in a separate image so a stale load cannot replace a newer one.
         const decoded = new Image(); decoded.src = src;
         try { await decoded.decode(); } catch {
-            if (token === generation) error.textContent = 'This photo could not be opened. Choose another image.';
+            if (token === generation) showError('This photo could not be opened. Choose another image.');
             return;
         }
         if (token !== generation || !dialog.open) return;
         if (decoded.naturalWidth * decoded.naturalHeight > 40000000) {
-            error.textContent = 'This image is too large to edit. Choose one under 40 megapixels.';
+            showError('This image is too large to edit. Choose one under 40 megapixels.');
             return;
         }
         source = decoded;
@@ -63,11 +68,12 @@
         }
         paint(); save.disabled = slider.disabled = reset.disabled = false;
     }
-    function open() {
+    function open(options) {
         if (dialog.open) return;
+        editOptions = options || null;
         returnFocus = document.activeElement;
         dialog.showModal();
-        const s = window.settings;
+        const s = editOptions?.profile || window.settings;
         const hasOriginal = lastEdit?.result === s.userPic;
         if (s.userPic) load(hasOriginal ? lastEdit.original : s.userPic, hasOriginal ? lastEdit.crop : null,
             hasOriginal ? null : {size:s.pfpPreviewSize || 280,scale:s.pfpScale || 1,x:s.pfpX || 0,y:s.pfpY || 0});
@@ -78,14 +84,14 @@
     dialog.addEventListener('close', () => {
         if (dialog.open) return;
         generation++; pointers.clear(); gesture = null; draft = null; source = null;
-        image.removeAttribute('src'); error.textContent = '';
+        image.removeAttribute('src'); showError('');
         if (returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
     });
     dialog.querySelector('#photo-cancel').onclick = close;
     dialog.querySelector('#photo-choose').onclick = () => document.getElementById('pfp-upload-settings').click();
     reset.onclick = () => { if (draft) { draft = {zoom:1,x:0,y:0}; paint(); } };
     slider.oninput = () => { if (draft) { draft.zoom = Number(slider.value); paint(); } };
-    save.onclick = () => {
+    save.onclick = async () => {
         if (!draft || !source || save.disabled) return;
         const canvas = document.createElement('canvas'); canvas.width = canvas.height = 512;
         const context = canvas.getContext('2d');
@@ -93,6 +99,19 @@
         try {
             context.drawImage(source, (0.5+draft.x-w/2)*512, (0.5+draft.y-h/2)*512, w*512, h*512);
             const result = canvas.toDataURL('image/png');
+            if (editOptions?.onSave) {
+                const pendingEdit = {original:source.src,crop:{...draft},result};
+                const saveGeneration = generation;
+                save.disabled = true;
+                try {
+                    await editOptions.onSave({userPic:result, pfpX:0, pfpY:0, pfpScale:1, pfpPreviewSize:280});
+                    lastEdit = pendingEdit;
+                    if (dialog.open && generation === saveGeneration) close();
+                } catch (failure) {
+                    if (dialog.open && generation === saveGeneration) showError(failure.message || 'This photo could not be saved. Please try again.');
+                } finally { if (dialog.open && generation === saveGeneration) save.disabled = false; }
+                return;
+            }
             const previous = {...window.settings};
             const storedSettings = localStorage.getItem('vail_settings_v4');
             const storedPhoto = localStorage.getItem('vail_user_pic');
@@ -117,7 +136,7 @@
             }
             lastEdit = {original:source.src,crop:{...draft},result};
             window.updateProfileUI(); close();
-        } catch { error.textContent = 'This photo could not be saved. Try a smaller local image.'; }
+        } catch { showError('This photo could not be saved. Try a smaller local image.'); }
         if (!dialog.open && typeof window.syncProfileToCloud === 'function') {
             // Local Save is complete; a separate sync failure must not imply
             // that the crop was discarded or leave an unhandled rejection.
@@ -166,13 +185,13 @@
         if (!file) return;
         if (!dialog.open) open();
         if (!file.type.startsWith('image/') || file.size>10*1024*1024) {
-            error.textContent='Choose an image smaller than 10 MB.'; return;
+            showError('Choose an image smaller than 10 MB.'); return;
         }
         const reader=new FileReader();
         const token=++generation;
         save.disabled = slider.disabled = reset.disabled = true;
         reader.onload=()=>{if(token===generation && dialog.open) load(reader.result);};
-        reader.onerror=()=>{if(token===generation) error.textContent='This file could not be read.';};
+        reader.onerror=()=>{if(token===generation) showError('This file could not be read.');};
         reader.readAsDataURL(file);
     }};
 })();

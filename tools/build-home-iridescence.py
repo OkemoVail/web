@@ -59,15 +59,19 @@ def field(x, y):
     return phase, weight
 
 
-def build():
+def build(full_field=False):
     output = ROOT / "images" / "home"
     output.mkdir(parents=True, exist_ok=True)
     # Calculate geometry once; both themes have exactly the same composition.
     phases = [field(x, y) for y in range(FIELD_SIZE) for x in range(FIELD_SIZE)]
     for theme, colors in PALETTES.items():
+        if full_field and theme != 'light':
+            continue
         palette = [tuple(bytes.fromhex(color[1:])) for color in colors]
         pixels = []
         for phase, weight in phases:
+            if full_field:
+                weight = 1
             position = phase * (len(palette) - 1)
             index = min(int(position), len(palette) - 2)
             t = position - index
@@ -81,9 +85,13 @@ def build():
         # overshoot, and makes the build affordable without NumPy or a GPU.
         image = image.resize((SIZE, SIZE), Image.Resampling.BILINEAR)
         # Lossless keeps all rendered pixels within the verified palette bounds.
-        image.save(output / f"iridescence-{theme}.webp", lossless=True, method=6)
-        print(f"{theme}: {(output / f'iridescence-{theme}.webp').stat().st_size:,} bytes")
+        target = output / ('iridescence-full-field.webp' if full_field else f'iridescence-{theme}.webp')
+        image.save(target, lossless=True, method=6)
+        print(f"{target.name}: {target.stat().st_size:,} bytes")
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--full-field', action='store_true', help='Build separate unfaded Home fallback only')
+    build(full_field=parser.parse_args().full_field)

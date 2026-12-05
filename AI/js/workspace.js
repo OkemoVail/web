@@ -78,6 +78,7 @@
         save();
     }
     async function callSandbox(endpoint, busyLabel) {
+        const chatId = window.currentChatId;
         const code = window.currentCanvasCode || '';
         if (!code.trim()) {
             showSandboxOutput(false, 'Canvas is empty.', '');
@@ -94,6 +95,7 @@
                 body: JSON.stringify({ code, language: 'python' })
             });
             const data = await res.json();
+            if (window.currentChatId !== chatId || window.currentCanvasCode !== code) return;
             if (endpoint.endsWith('/verify_fix')) {
                 const run = data.run || {};
                 if (data.repaired && typeof data.code === 'string') {
@@ -122,6 +124,7 @@
                 }
             }
         } catch (err) {
+            if (window.currentChatId !== chatId) return;
             showSandboxOutput(false, 'Sandbox request failed', String(err));
             status.textContent = 'Sandbox unavailable';
         } finally {
@@ -135,14 +138,10 @@
     if (toolbarActions) {
         toolbarActions.prepend(runBtn, fixBtn);
     }
-    const key = 'lorne_code_draft_v1';
-    try {
-        const saved = JSON.parse(localStorage.getItem(key) || 'null');
-        if (typeof saved?.code === 'string') {
-            window.currentCanvasCode = saved.code;
-            window.currentCanvasLang = saved.lang || 'plaintext';
-        }
-    } catch { status.textContent = 'Saving unavailable'; }
+    // Canvas belongs to a conversation, never the old browser-wide draft.
+    // Leave that legacy storage key untouched rather than assigning it to a chat.
+    const drafts = new Map();
+    let restoring = false;
     fallback.value = window.currentCanvasCode;
     let opened = false;
     let previewTimer;
@@ -150,10 +149,14 @@
     let returnFocus = openButton;
     const aliases = {js:'javascript', ts:'typescript', py:'python', text:'plaintext', txt:'plaintext', md:'markdown', document:'markdown'};
     function save() {
-        try {
-            localStorage.setItem(key, JSON.stringify({code:window.currentCanvasCode, lang:window.currentCanvasLang}));
-            status.textContent = 'Saved locally';
-        } catch { status.textContent = 'Not saved · download a copy'; }
+        if (restoring) return;
+        drafts.set(window.currentChatId, window.ChatCodeWorkspace.snapshot());
+        const chatId = window.currentChatId;
+        status.textContent = 'Saving Canvas…';
+        Promise.resolve(window.save?.()).then(saved => {
+            if (window.currentChatId === chatId) status.textContent = saved === false
+                ? 'Not saved · download a copy' : 'Canvas saved with this chat';
+        });
         syncSandboxButtons();
         clearTimeout(previewTimer);
         if (opened) previewTimer = setTimeout(() => window.updateCanvasPreview(), 180);
@@ -174,8 +177,6 @@
         document.body.classList.toggle('code-pane-only', opened && innerWidth < 1100);
         openButton.setAttribute('aria-expanded', String(opened));
         openButton.setAttribute('aria-label', opened ? 'Close Canvas' : 'Open Canvas');
-        const canvasTool = document.getElementById('canvas-toggle-btn');
-        canvasTool?.setAttribute('aria-expanded', String(opened));
         // On narrow screens the chat header is hidden; keep the same toggle reachable.
         if (opened && innerWidth < 1100) panel.firstElementChild.prepend(openButton);
         else document.getElementById('top-left-chat-title').append(openButton);
@@ -208,6 +209,29 @@
         syncSandboxButtons();
     }
     window.ChatCodeWorkspace = {
+        snapshot() { return { code: window.currentCanvasCode, language: window.currentCanvasLang, open: opened }; },
+        restore(chat) {
+            restoring = true;
+            clearTimeout(previewTimer);
+            const saved = chat?.canvas || drafts.get(window.currentChatId);
+            window.currentCanvasCode = typeof saved?.code === 'string' ? saved.code : '';
+            setLanguage(saved?.language || 'plaintext');
+            fallback.value = window.currentCanvasCode;
+            window.monacoEditorInstance?.setValue(window.currentCanvasCode);
+            opened = saved?.open === true;
+            outputBox.hidden = true;
+            const preview = document.getElementById('canvas-preview');
+            preview.srcdoc = '';
+            delete preview.dataset.previewSignature;
+            layout();
+            if (opened) {
+                initMonacoEditor();
+                window.updateCanvasPreview();
+                document.getElementById('canvas-editor-container').classList.remove('hidden');
+            }
+            status.textContent = 'Canvas for this chat';
+            restoring = false;
+        },
         toggle() { if (opened) this.close(); else this.open(); },
         context() { return opened ? { code: window.currentCanvasCode, language: window.currentCanvasLang } : null; },
         open(code, lang) {
@@ -226,7 +250,7 @@
             clearTimeout(previewTimer);
             document.getElementById('canvas-preview').srcdoc = '';
             delete document.getElementById('canvas-preview').dataset.previewSignature;
-            opened = false; layout(true);
+            opened = false; layout(true); save();
             (returnFocus?.isConnected && !returnFocus.closest('[inert]') ? returnFocus : openButton).focus({preventScroll:true});
         },
         edited: save,

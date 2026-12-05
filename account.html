@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account — Okemo</title>
+  <meta name="robots" content="noindex">
+  <script>
+    (() => {
+      let theme; try { theme = localStorage.getItem('vail_theme'); } catch (_) {}
+      document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+    })();
+  </script>
+   <link rel="stylesheet" href="src/site.css?v=20261205-site-languages-122">
+    <script defer src="src/site-language.js?v=20261205-site-languages-122"></script>
+    <script defer src="src/site-language-copy.js?v=20261205-site-languages-121"></script>
+    <script defer src="src/site-language-app-copy.js?v=20261205-site-languages-122"></script>
+    <script defer src="AI/js/photo-editor.js?v=20261205-site-languages-122"></script>
+    <script defer src="src/account-language.js?v=20261205-site-languages-121"></script>
+    <script defer src="src/account-page.js?v=20261205-site-languages-121"></script>
+    <script defer src="src/account-storage.js?v=20261205-site-languages-122"></script>
+</head>
+<body data-page="account">
+  <header class="ac-header">
+    <a href="/" class="ac-home">Okemo <span>Accounts</span></a>
+    <div class="ac-header-actions"><select class="site-language-select" data-site-language-select aria-label="Language" hidden><option value="en">English</option><option value="zh-Hant">繁體中文</option><option value="ja">日本語</option></select><a id="ac-back" href="/">Back</a></div>
+  </header>
+  <div class="ac-layout">
+  <nav class="ac-navigation" aria-label="Account navigation">
+    <a href="#home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg>Overview</a>
+    <a href="#personal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Personal info</a>
+    <a href="#storage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-1-7.9A7 7 0 0 1 18.8 9 4.5 4.5 0 0 1 19 18H7Z"/></svg>Data &amp; storage</a>
+    <a href="#security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></svg>Security</a>
+  </nav>
+  <main class="ac-main" id="ac-main" tabindex="-1">
+    <h1 id="ac-heading">Your account</h1>
+    <p class="ac-intro" id="ac-intro">Your personal information, cloud storage and sign-in, all in one place.</p>
+    <p id="ac-status" role="status">Loading your account…</p>
+    <div id="ac-recovery" class="ac-recovery" hidden>
+      <button id="ac-retry" class="skuo skuo-neutral" type="button">Try again</button>
+      <a class="skuo skuo-accent" href="/search/login.html?next=%2Faccount.html">Sign in</a>
+    </div>
+    <section id="ac-details" aria-label="Account details" hidden>
+      <div class="ac-profile">
+        <button id="ac-edit-photo" class="ac-avatar-button" type="button" aria-label="Change profile photo" title="Change profile photo" disabled><span id="ac-avatar" class="ac-avatar" aria-hidden="true"></span><span class="ac-photo-camera" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="4"/></svg></span></button>
+        <div class="ac-profile-identity">
+          <h2 id="ac-name-heading"><button id="ac-edit-name" type="button" aria-label="Change display name" title="Change display name" disabled><span id="ac-name"></span></button></h2>
+          <form id="ac-profile-form" class="ac-profile-form" hidden>
+            <label for="ac-display-name" class="sr-only">Display name</label>
+            <input id="ac-display-name" name="displayName" type="text" required maxlength="100" autocomplete="nickname" disabled>
+            <p id="ac-name-status" role="status"></p>
+          </form>
+          <p id="ac-email"></p>
+        </div>
+      </div>
+      <div class="ac-panels">
+        <section class="ac-panel ac-personal" data-ac-views="home personal" aria-labelledby="ac-personal-heading">
+          <h2 id="ac-personal-heading">Personal information</h2>
+          <p class="ac-panel-description">The account details you use to sign in to Okemo Services.</p>
+          <dl class="ac-facts">
+            <div><dt>Email</dt><dd id="ac-detail-email"></dd></div>
+          </dl>
+          <p id="ac-edit-status" class="ac-note" role="status"></p>
+          <input id="pfp-upload-settings" type="file" accept="image/*" hidden>
+        </section>
+        <section class="ac-panel ac-storage" data-ac-views="home storage" aria-labelledby="ac-storage-heading">
+          <div class="ac-storage-summary"><div><h2 id="ac-storage-heading">Cloud storage</h2><p class="ac-storage-value"><span id="ac-storage"></span><span class="ac-storage-unit"> used</span></p></div><a class="skuo skuo-neutral ac-storage-manage" href="#storage">Manage storage</a></div>
+          <progress id="ac-storage-bar" class="ac-storage-bar" aria-label="Cloud storage used" hidden></progress>
+          <p id="ac-storage-capacity" class="ac-note"></p>
+          <p class="ac-note ac-storage-source">Shared by your saved chats, profile and Memories. Local browser data is separate.</p>
+        </section>
+        <section class="ac-panel ac-drive" data-ac-views="storage" aria-labelledby="ac-drive-heading">
+          <div class="ac-drive-heading"><h2 id="ac-drive-heading">Saved chats</h2><p class="ac-note">Deletion is permanent. No trash or undo.</p></div>
+          <div class="ac-drive-toolbar">
+            <label class="ac-drive-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="ac-files-search" type="search" placeholder="Search saved chats" aria-label="Search saved chats"></label>
+            <select id="ac-files-sort" aria-label="Sort saved chats"><option value="updated">Recently modified</option><option value="name">Name</option></select>
+            <button id="ac-files-refresh" type="button" class="skuo skuo-neutral ac-drive-refresh" aria-label="Refresh saved chats" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg></button>
+          </div>
+          <div class="ac-edit-actions ac-drive-selection"><button id="ac-files-all" type="button" class="skuo skuo-neutral" disabled>Select all</button><span id="ac-files-selected" role="status"></span><button id="ac-files-clear" type="button" class="skuo skuo-neutral" disabled hidden>Clear selection</button><button id="ac-files-download" type="button" class="skuo skuo-neutral" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download</button><button id="ac-files-delete" type="button" class="skuo skuo-neutral" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Delete</button></div>
+          <p id="ac-files-status" role="status"></p>
+          <div class="ac-drive-scroll"><table class="ac-drive-table" aria-label="Saved cloud chats"><thead><tr><th scope="col"><span class="sr-only">Select</span></th><th scope="col">Name</th><th scope="col">Last modified</th></tr></thead><tbody id="ac-files-list"></tbody></table></div>
+          <details class="ac-drive-details"><summary>About your cloud storage</summary><p class="ac-note">Profile, photo and Memories are protected and aren’t included in this list. Downloads are JSON copies. Local-only chats and general file uploads aren’t managed here. An open Lorne tab may save a deleted chat again.</p><a href="/AI/manage.html">Manage chats and folders</a></details>
+        </section>
+        <section class="ac-panel ac-session" data-ac-views="home security" aria-labelledby="ac-session-heading">
+          <h2 id="ac-session-heading">Your devices</h2>
+          <p class="ac-panel-description">Sessions signed in to your Okemo account.</p>
+          <p id="ac-devices-status" role="status"></p>
+          <ul id="ac-devices" class="ac-devices"></ul>
+          <p class="ac-note">Each entry is a signed-in session. Older devices may show as unknown until they reconnect. Signing out won’t delete your chats or profile.</p>
+          <div class="ac-edit-actions">
+            <button id="ac-signout" class="skuo skuo-neutral" type="button">Sign out from this instance</button>
+            <button id="ac-signout-all" class="skuo skuo-neutral" type="button" disabled>Sign out from all devices</button>
+            <button id="ac-devices-retry" class="skuo skuo-neutral" type="button" hidden>Retry device list</button>
+          </div>
+        </section>
+        <section class="ac-panel ac-tools" data-ac-views="home" aria-labelledby="ac-tools-heading">
+          <h2 id="ac-tools-heading">Your tools and conversations</h2>
+          <nav class="ac-links" aria-label="Account tools">
+            <a href="/AI/chat.html"><span>Open Lorne<small>Continue a conversation.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+            <a href="/AI/manage.html"><span>Manage chats and folders<small>Organise your saved conversations.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+            <a href="/AI/chat.html?settings=memories"><span>Manage Memories<small>Review what you’ve chosen to save about yourself.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+          </nav>
+        </section>
+      </div>
+    </section>
+    <noscript><p>JavaScript is needed to load account details. <a href="/search/login.html?next=%2Faccount.html">Go to sign in</a>.</p></noscript>
+  </main>
+  </div>
+  <dialog id="ac-all-dialog" aria-labelledby="ac-all-title">
+    <h2 id="ac-all-title">Sign out from all devices?</h2>
+    <p>This includes this browser. You’ll need to sign in again to use your account.</p>
+    <p id="ac-all-status" role="status"></p>
+    <div class="ac-edit-actions"><button id="ac-all-cancel" class="skuo skuo-neutral" type="button">Cancel</button><button id="ac-all-confirm" class="skuo skuo-accent" type="button">Sign out from all</button></div>
+  </dialog>
+  <dialog id="ac-storage-delete-dialog" aria-labelledby="ac-storage-delete-title">
+    <h2 id="ac-storage-delete-title">Permanently delete selected chats?</h2>
+    <p id="ac-storage-delete-summary"></p>
+    <p>Downloaded copies and local browser data won’t be deleted. This cannot be undone.</p>
+    <div class="ac-edit-actions"><button id="ac-storage-delete-cancel" type="button" class="skuo skuo-neutral">Cancel</button><button id="ac-storage-delete-confirm" type="button" class="skuo skuo-neutral">Delete permanently</button></div>
+  </dialog>
+  <footer class="ac-footer"><span>Okemo Accounts</span><a href="/AI/privacy.html">Privacy</a><a href="/AI/tos.html">Terms</a></footer>
+</body>
+</html>

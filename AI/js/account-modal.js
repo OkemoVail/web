@@ -38,33 +38,19 @@ window.AccountModal = (() => {
         if (!btnText) return;
         const clearCloudRow = $('clear-cloud-data-row');
         if (token) {
-            btnText.textContent = 'Sign Out';
+            btnText.textContent = 'Manage account';
             if (clearCloudRow) clearCloudRow.classList.remove('hidden');
             fetch(`${base()}/api/accounts/me`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             }).then(r => r.ok ? r.json() : null).then(d => {
                 if (d && info) {
                     const mb = (d.storage_used_bytes / 1048576).toFixed(1);
-                    const cloudSvg = window.feather?.icons?.cloud?.toSvg({ class: 'inline w-3 h-3 -mt-0.5' }) || '☁';
-                    info.innerHTML = `${d.email} · ${mb} MB / 1 GB used - O${cloudSvg}`;
-                    
-                    let changed = false;
-                    if (d.username && d.username !== window.settings.userName) {
-                        window.settings.userName = d.username;
-                        changed = true;
-                    }
-                    if (d.profile_pic && d.profile_pic !== window.settings.userPic) {
-                        window.settings.userPic = d.profile_pic;
-                        changed = true;
-                    }
-                    if (changed) {
-                        if (typeof window.saveSettings === 'function') window.saveSettings();
-                        if (typeof window.updateProfileUI === 'function') window.updateProfileUI();
-                    }
+                    info.textContent = `${d.email || 'Okemo account'} · ${Number.isFinite(d.storage_used_bytes) ? mb + ' MB used' : 'Storage unavailable'}`;
+                    // This row is read-only: /me must not overwrite the edited cloud profile.
                 }
             }).catch(() => {});
         } else {
-            btnText.textContent = 'Sign In';
+            btnText.textContent = 'Sign in to Okemo';
             if (info) info.textContent = '';
             if (clearCloudRow) clearCloudRow.classList.add('hidden');
         }
@@ -226,7 +212,7 @@ window.AccountModal = (() => {
             if (savedProfile.lang) { window.settings.lang = savedProfile.lang; changed = true; }
             if (savedProfile.theme) { localStorage.setItem('vail_theme', savedProfile.theme); if (typeof window.setTheme === 'function') window.setTheme(savedProfile.theme); }
             if (Object.prototype.hasOwnProperty.call(savedProfile, 'systemPrompt')) { window.settings.systemPrompt = savedProfile.systemPrompt || ''; changed = true; }
-            if (Array.isArray(savedProfile.memories) && savedProfile.memories.length) { window.settings.memories = savedProfile.memories; changed = true; }
+            if (Array.isArray(savedProfile.memories)) { window.settings.memories = savedProfile.memories; changed = true; }
             if (changed) {
                 if (typeof window.saveSettings === 'function') window.saveSettings();
                 if (typeof window.updateProfileUI === 'function') window.updateProfileUI();
@@ -266,38 +252,7 @@ window.AccountModal = (() => {
     };
 
     const handleSignInOut = () => {
-        const token = localStorage.getItem('vail_auth_token');
-        if (token) {
-            fetch(`${base()}/api/accounts/logout`, {
-                method: 'POST',
-                headers: { 'Authorization': `Bearer ${token}` }
-            }).finally(() => {
-                localStorage.removeItem('vail_auth_token');
-                if (window._OriginalStorageController) {
-                    window.StorageController = window._OriginalStorageController;
-                }
-                updateSidebar();
-                const chevron = $('sign-in-chevron');
-                if (chevron) chevron.style.transform = '';
-                $('settings-inline-auth')?.classList.add('hidden');
-                $('settings-inline-auth')?.classList.remove('flex');
-            });
-        } else {
-            const authDiv = $('settings-inline-auth');
-            const chevron = $('sign-in-chevron');
-            if (authDiv) {
-                authDiv.classList.toggle('hidden');
-                authDiv.classList.toggle('flex');
-                if (!authDiv.classList.contains('hidden')) {
-                    if (chevron) chevron.style.transform = 'rotate(90deg)';
-                    $('st-email-input')?.focus();
-                } else {
-                    if (chevron) chevron.style.transform = '';
-                }
-            } else {
-                showModal();
-            }
-        }
+        window.openAccountPage();
     };
 
 

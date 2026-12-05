@@ -94,8 +94,8 @@ window.updateUI = () => {
         window.els.searchBtn.setAttribute('aria-checked', String(!!window.isWebSearch));
         if (window.isWebSearch) {
             window.els.searchBtn.classList.add('active');
-            window.els.searchBtn.style.color = activeColor;
-            window.els.searchBtn.style.background = 'var(--accent-glow)';
+            window.els.searchBtn.style.color = 'var(--text-primary)';
+            window.els.searchBtn.style.background = 'color-mix(in srgb, var(--accent-color) 20%, var(--bg-elevated))';
             if (plusSearchIndicator) plusSearchIndicator.style.display = 'flex';
         } else {
             window.els.searchBtn.classList.remove('active');
@@ -125,11 +125,12 @@ window.updateUI = () => {
     if (modeDot) modeDot.style.background = window.isThinkingEnabled ? 'var(--accent-color)' : 'var(--text-tertiary)';
 
     if (canvasToggleBtn) {
-        if (window.ChatCodeWorkspace?.context()) {
+        canvasToggleBtn.setAttribute('aria-checked', String(!!window.canvasEnabled));
+        if (window.canvasEnabled) {
             canvasToggleBtn.classList.add('active');
-            canvasToggleBtn.style.color = activeColor;
-            canvasToggleBtn.style.background = 'var(--accent-glow)';
-            if (plusCanvasIndicator) plusCanvasIndicator.style.display = 'none';
+            canvasToggleBtn.style.color = 'var(--text-primary)';
+            canvasToggleBtn.style.background = 'color-mix(in srgb, var(--accent-color) 20%, var(--bg-elevated))';
+            if (plusCanvasIndicator) plusCanvasIndicator.style.display = 'flex';
         } else {
             canvasToggleBtn.classList.remove('active');
             canvasToggleBtn.style.color = '';
@@ -141,7 +142,7 @@ window.updateUI = () => {
     if (plusActiveIcon) {
         // Thinking has no indicator here (the model trigger shows it); an empty
         // flex span still adds the button's gap and pushes "+" off centre.
-        plusActiveIcon.style.display = window.isWebSearch ? 'flex' : 'none';
+        plusActiveIcon.style.display = (window.isWebSearch || window.canvasEnabled) ? 'flex' : 'none';
     }
 
     window.refreshInputLayout?.();

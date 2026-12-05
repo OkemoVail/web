@@ -32,7 +32,7 @@ window.CUSTOM_BACKEND_URL = localStorage.getItem('vail_custom_backend_url') || w
 window.ASSISTANT_NAME = 'Lorne';
 window.MODELS = {
     // Public branding is independent of the backend's existing model key and ID.
-    SAGA: { id: "saga-0.7b", name: "Cadence 2.5", icon: UNIQUE_SVG_SAGA }
+    SAGA: { id: "lorne-cadance-2.5", name: "Lorne Cadance 2.5", icon: UNIQUE_SVG_SAGA }
 };
 
 window.translations = {

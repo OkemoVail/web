@@ -98,7 +98,7 @@ window.initChatUI = () => {
         if (window.els.sidebar) window.els.sidebar.classList.add('-translate-x-full');
         document.body.classList.add('onboarding-active');
     } else {
-        if (window.innerWidth >= 1024 && window.els.sidebar) {
+        if (window.innerWidth >= 768 && window.els.sidebar) {
             window.els.sidebar.classList.remove('-translate-x-full');
         }
         document.body.classList.remove('onboarding-active');
@@ -165,7 +165,7 @@ window.initChatUI = () => {
         // One rendered line is the canonical compact state. Measuring its real
         // line box also absorbs inherited padding/min-height, instead of
         // mistaking that chrome for a second line.
-        const toolSelected = !!(window.isWebSearch || window.uploadedFile || window.ChatCodeWorkspace?.context());
+        const toolSelected = !!(window.isWebSearch || window.canvasEnabled || window.uploadedFile || window.ChatCodeWorkspace?.context());
         const multiline = toolSelected || (!empty && measuredHeight > oneLineHeight + 1);
         const fieldHeight = multiline
             ? Math.min(Math.max(toolSelected && !window.uploadedFile ? 88 : oneLineHeight, measuredHeight), 200)
@@ -254,7 +254,7 @@ window.initChatUI = () => {
     let hideTimeout;
     if (trigger) {
         trigger.addEventListener('mouseenter', () => {
-            if (window.settings.sidebarMode === 'smart' && window.innerWidth >= 1024) {
+            if (window.settings.sidebarMode === 'smart' && window.innerWidth >= 768) {
                 if (document.body.classList.contains('sidebar-collapsed')) {
                     clearTimeout(hideTimeout);
                     window.toggleSidebar();
@@ -266,7 +266,7 @@ window.initChatUI = () => {
     if (window.els.sidebar) {
         window.els.sidebar.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
         window.els.sidebar.addEventListener('mouseleave', () => {
-            if (window.settings.sidebarMode === 'smart' && window.innerWidth >= 1024) {
+            if (window.settings.sidebarMode === 'smart' && window.innerWidth >= 768) {
                 if (!document.body.classList.contains('sidebar-collapsed')) {
                     clearTimeout(hideTimeout);
                     hideTimeout = setTimeout(() => {
@@ -322,7 +322,7 @@ window.initChatUI = () => {
                 if (savedProfile.lang) { window.settings.lang = savedProfile.lang; changed = true; }
                 if (savedProfile.theme) localStorage.setItem('vail_theme', savedProfile.theme);
                 if (Object.prototype.hasOwnProperty.call(savedProfile, 'systemPrompt')) { window.settings.systemPrompt = savedProfile.systemPrompt || ''; changed = true; }
-                if (Array.isArray(savedProfile.memories) && savedProfile.memories.length) { window.settings.memories = savedProfile.memories; changed = true; }
+                if (Array.isArray(savedProfile.memories)) { window.settings.memories = savedProfile.memories; changed = true; }
                 if (changed && typeof window.saveSettings === 'function') window.saveSettings();
             }
         } catch (e) {
@@ -335,6 +335,13 @@ window.initChatUI = () => {
         if (typeof window.AccountModal !== 'undefined') window.AccountModal.init();
         // Landing composer hands off as ?q=; send it once, then drop it so a refresh can't resend.
         const params = new URLSearchParams(window.location.search);
+        if (params.get('chat') && window.allChats[params.get('chat')]) window.loadChat(params.get('chat'));
+        const settingsView = params.get('settings');
+        if (['profile', 'memories', 'storage'].includes(settingsView)) {
+            window.openSettingsTo(settingsView);
+            if (settingsView === 'memories') window.renderMemoriesTab();
+            if (settingsView === 'storage') window.renderStorageTab();
+        }
         const handoff = (params.get('q') || '').trim().slice(0, 4000);
         if (handoff) {
             params.delete('q');

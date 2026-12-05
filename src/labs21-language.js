@@ -36,7 +36,6 @@
     ['.lab-footer-links a[href="research.html"]', 'research', '研究', '研究'],
     ['.lab-footer-links a[href="#architecture"]', 'architecture', '架構', 'アーキテクチャ'],
     ['.lab-footer-links a[href="goals.html"]', 'goals', '目標', '目標'],
-    ['.lab-footer-links a[href="version.html"]', 'versions', '版本', 'バージョン'],
     ['.lab-footer-links > div:nth-child(3) h2', 'connect', '聯絡', '連絡先'],
     ['.lab-footer-base a[href="privacy.html"]', 'privacy', '私隱政策', 'プライバシーポリシー'],
     ['.lab-footer-base a[href="tos.html"]', 'terms', '使用條款', '利用規約']

@@ -22,10 +22,6 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
             rawMemories.forEach(raw => {
                 if (typeof window.summarizeAndSaveMemory === 'function') {
                     window.summarizeAndSaveMemory(raw);
-                } else {
-                    if (!Array.isArray(window.settings.memories)) window.settings.memories = [];
-                    window.settings.memories.push({ id: Date.now().toString(36), text: raw, source: 'model', createdAt: new Date().toISOString() });
-                    window.saveSettings();
                 }
             });
         }

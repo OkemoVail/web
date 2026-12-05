@@ -1,172 +1,96 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy | Labs21</title>
-    <link rel="icon" type="image/x-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
-    <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        (function () {
-            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-            function applyTheme(isDark) {
-                document.documentElement.classList.toggle('dark', isDark);
-            }
-            function resolveTheme() {
-                const stored = localStorage.getItem('vail_theme');
-                if (stored === 'dark') applyTheme(true);
-                else if (stored === 'light') applyTheme(false);
-                else applyTheme(mediaQuery.matches);
-            }
-            resolveTheme();
-            mediaQuery.addEventListener('change', () => {
-                const stored = localStorage.getItem('vail_theme');
-                if (!stored || stored === 'system') applyTheme(mediaQuery.matches);
-            });
-            window.addEventListener('storage', (e) => {
-                if (e.key === 'vail_theme') resolveTheme();
-            });
-        })();
-    </script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        parchment: 'var(--bg)',
-                        ivory: 'var(--bg-elevated)',
-                        'text-warm': 'var(--text-primary)',
-                        'olive-gray': 'var(--text-secondary)',
-                        'stone-gray': 'var(--text-tertiary)',
-                        rosewood: 'var(--accent)',
-                        'rose-light': 'var(--accent-light)',
-                        'border-cream': 'var(--border)',
-                        'border-warm': 'var(--border-strong)',
-                        'ring-warm': 'var(--shadow-ring)',
-                        'surf-dark': 'var(--surface-dark)',
-                        'deep-dark': 'var(--deep-dark)',
-                    },
-                    fontFamily: {
-                        serif: ['Century', 'Georgia', 'serif'],
-                        sans: ['Satoshi', 'Inter', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="../src/site.css?v=20261022-no-scroll-tint">
-    <link rel="stylesheet" href="../liquid-design/liquid-design.css?v=20261024-clear-visible">
-    <script src="../src/glass-navigation.js"></script>
-    <link rel="expect" href="#site-navigation-ready" blocking="render">
-    <script defer src="../liquid-design/liquid-design.js?v=20261024-adapt-fast"></script>
-    <script defer src="../src/liquid-design-site.js?v=20261007-api-audit"></script>
-    
-
-    
+    <title>Privacy Policy | Lorne</title>
+    <meta name="description" content="How Lorne handles chat history, account information, saved memories, files and browser storage.">
+    <link rel="icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
+    <script src="../src/legal-pages.js?v=20261205-titlebars-88"></script>
+    <link rel="stylesheet" href="../src/site.css?v=20261205-titlebars-88">
 </head>
-
-<body data-page="privacy"
-    class="home-base bg-parchment text-text-warm dark:bg-deep-dark min-h-screen flex flex-col font-sans selection:bg-rose-light selection:text-text-warm overflow-x-hidden">
-    <main class="max-w-4xl mx-auto px-6 pt-24 pb-12 lg:pt-28 lg:pb-24">
-        <div class="mb-16 text-center lg:text-left">
-            <h1 class="text-4xl md:text-6xl font-serif mb-6 tracking-tight">Privacy Policy</h1>
-            <p class="text-gray-500 dark:text-gray-400 max-w-2xl text-lg leading-relaxed">
-                The legal stuff — but we promise it's actually readable. No legalese, no tricks, no shadiness. Just
-                vibes and transparency.
-            </p>
-            <p class="text-gray-400 text-xs mt-4">Last updated: February 2026</p>
-        </div>
-
-
-        <div class="space-y-8">
-            <!-- TL;DR -->
-            <div class="card p-10 !bg-rosewood/10 !border-rosewood/20">
-                <div class="flex items-center gap-3 mb-4">
-                    <span class="text-2xl">⚡</span>
-                    <h2 class="text-sm font-black uppercase tracking-widest text-rosewood">TL;DR — The Quick Version
-                    </h2>
-                </div>
-                <ul class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
-                    <li>🙅 We don't sell your data. Ever.</li>
-                    <li>💾 Your chats live in <strong>your browser</strong>, not our servers.</li>
-                    <li>🔍 We don't track you, stalk you, or profile you.</li>
-                    <li>🌐 Web search queries might touch a third-party search API.</li>
-                    <li>😌 It's a small project run by humans who also hate creepy data practices.</li>
+<body data-page="privacy" class="legal-page">
+    <a class="legal-skip" href="#document">Skip to policy</a>
+    <header class="legal-header">
+        <a class="legal-brand" href="index.html">Lorne</a>
+        <nav aria-label="Legal pages">
+            <a href="privacy.html" aria-current="page">Privacy</a>
+            <a href="tos.html">Terms</a>
+            <button type="button" class="legal-theme" hidden>Dark mode</button>
+            <a href="chat.html">Back to chat</a>
+        </nav>
+    </header>
+    <main id="document" class="legal-layout" tabindex="-1">
+        <aside class="legal-index">
+            <nav aria-label="On this page">
+                <p>On this page</p>
+                <a href="#browser">Browser storage</a>
+                <a href="#requests">Messages and files</a>
+                <a href="#account">Accounts and sync</a>
+                <a href="#memories">Memories</a>
+                <a href="#services">Other services</a>
+                <a href="#controls">Your controls</a>
+                <a href="#questions">Questions</a>
+            </nav>
+        </aside>
+        <article class="legal-document">
+            <header class="legal-intro">
+                <h1>Privacy Policy</h1>
+                <p>This page explains what stays in your browser and what is sent to the services that run Lorne.</p>
+                <p class="legal-date">Last updated <time datetime="2026-12-05">December 5, 2026</time></p>
+            </header>
+            <section id="browser">
+                <h2>Browser storage</h2>
+                <p>Without account sync, Lorne saves chat history and each chat’s Canvas draft in your browser using IndexedDB. Preferences, profile settings and sign-in state use browser storage such as localStorage.</p>
+                <p>This storage is specific to your browser and device. Clearing site data can remove local chats and settings. Download anything you want to keep before clearing it.</p>
+            </section>
+            <section id="requests">
+                <h2>Messages and files</h2>
+                <p>When you send a message, Lorne sends your prompt and relevant conversation history to the configured backend to generate a response. Requests can also include your selected personality, approved memories, attached files and the current Canvas draft when the editor is open.</p>
+                <p>Files you attach may be sent as file data or extracted text. Voice features send recorded audio for transcription and response text for speech generation. Do not submit passwords, recovery keys or information you are not authorised to share.</p>
+                <p>Browser storage does not make sent messages private from the backend. This page does not promise that requests are never logged or that submitted content is immediately erased.</p>
+            </section>
+            <section id="account">
+                <h2>Accounts and sync</h2>
+                <p>Signing in uses an Okemo account. Your email address, credentials and verification information are submitted to the account service. A sign-in token is stored in your browser so it can authenticate later requests.</p>
+                <p>When account sync is active, chats and Canvas drafts can be saved on the account service rather than only on your device. Profile sync can also save your display name, profile picture, preferences, personality and memories. Some account information is shared across Lorne and Astra.</p>
+            </section>
+            <section id="memories">
+                <h2>Memories</h2>
+                <p>Memories are facts you choose to save for later conversations. You can add them yourself or approve a suggestion from Lorne. A model suggestion is not saved unless you select Save.</p>
+                <p>Saved memories are included as context in signed-in chat requests. You can review, edit or delete them in Settings → Memories. With profile sync, changes are also submitted to the account service.</p>
+            </section>
+            <section id="services">
+                <h2>Other services</h2>
+                <p>Web search sends the search query to the backend and its search providers. Opening a result takes you to a separate website with its own privacy policy.</p>
+                <p>Some features load libraries or assets from third-party hosts. Those hosts receive the network information needed to deliver them, such as your IP address. Hosting and network providers may also process request information when you visit the site.</p>
+                <p>If you configure a different backend, your messages and feature requests go to that service. Its data practices may differ from those described here.</p>
+            </section>
+            <section id="controls">
+                <h2>Your controls</h2>
+                <ul>
+                    <li>Use chat deletion and storage controls to manage saved conversations.</li>
+                    <li>Review or clear saved facts in Settings → Memories.</li>
+                    <li>Sign out on shared devices and clear browser site data when appropriate.</li>
+                    <li>Keep your own copies of chats and Canvas files you need.</li>
                 </ul>
-            </div>
-
-            <!-- Sections -->
-            <div class="grid grid-cols-1 gap-6">
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">Storage: Your data lives at home</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                        Everything you type into Labs21 — your chat history, display name, profile picture, settings — is
-                        stored using <strong>localStorage</strong> on your own device. We literally cannot see it. Your
-                        conversations never leave your machine unless you send a message to our backend for an AI
-                        response.
-                    </p>
-                </div>
-
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">AI Messages: Fresh requests only</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                        When you hit send, your message travels to our backend server. We do <strong>not</strong> log,
-                        store, or archive your messages after the response is sent. The backend is a fresh request each
-                        time — no persistent user identity on our end.
-                    </p>
-                </div>
-
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">Cookies & Tracking</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                        No analytics trackers. No third-party ad network pixels. Labs21 doesn't use cookies at all —
-                        preference storage is all localStorage, which stays on your device.
-                    </p>
-                </div>
-
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">Optional Google Sign-In</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                        If you sign in with Google, we use your public profile info only to display your avatar and name
-                        inside the app — locally. We don't store it on a server.
-                    </p>
-                </div>
-
-            </div>
-
-            <footer class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800/50 text-center">
-                <p class="text-gray-400 text-xs mb-6">
-                    This policy applies to Labs21 (operated by Labs21 / ar12c). We may update this occasionally.
-                </p>
-                <div class="flex justify-center gap-6">
-                    <a href="/AI/index.html"
-                        class="text-xs font-semibold text-gray-400 hover:text-rosewood transition-colors">← Back to
-                        Home</a>
-                    <a href="tos.html"
-                        class="text-xs font-semibold text-gray-400 hover:text-rosewood transition-colors">Terms of
-                        Service →</a>
-                </div>
+                <p>Clearing your browser does not by itself delete data saved to an account service. Removing a saved chat or memory also does not retract it from messages already sent.</p>
+            </section>
+            <section id="questions">
+                <h2>Questions about your data</h2>
+                <p>Contact the project maintainer through <a href="https://github.com/okemovail">OkemoVail on GitHub</a>. For a private data request, ask for a private contact route first; do not post account credentials or conversation content in a public issue.</p>
+                <p>This policy covers Lorne on this website. Changes to the policy will appear here with an updated date.</p>
+            </section>
+            <footer class="legal-footer">
+                <a href="tos.html">Read the Terms of Service</a>
+                <a href="#document">Back to top</a>
             </footer>
-        </div>
+        </article>
     </main>
-  <script>
-    window.NAV_CONFIG = {
-      variant: 'pages',
-      back: { label: 'Back to Labs21', href: '/AI/index.html' },
-      links: [
-        { label: 'Goals', href: '/AI/goals.html' },
-        { label: 'Research', href: '/AI/research.html' },
-        { label: 'Privacy', href: '/AI/privacy.html' },
-        { label: 'Terms', href: '/AI/tos.html' }
-      ],
-      primary: { label: 'Chat', href: '/AI/chat.html', icon: 'labs21' }
-    };
-  </script>
-  <script src="../src/nav.js"></script>
+<script src="../src/site-language.js?v=20261205-site-languages-121"></script>
+<script src="../src/site-language-copy.js?v=20261205-site-languages-121"></script>
+<script src="../src/site-language-app-copy.js?v=20261205-site-languages-121"></script>
+<script src="../src/site-language-legal-copy.js?v=20261205-site-languages-122"></script>
+<script src="../src/site-language-pages.js?v=20261205-site-languages-121"></script>
 </body>
-
 </html>

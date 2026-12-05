@@ -288,7 +288,7 @@ window.closeAllMenus = () => {
         if (overlay) overlay.classList.remove('active');
     }
 
-    if (window.innerWidth < 1024 && window.els.sidebar) {
+    if (window.innerWidth < 768 && window.els.sidebar) {
         window.els.sidebar.classList.add('-translate-x-full');
         const overlay = document.getElementById('sidebar-overlay');
         if (overlay) overlay.style.display = 'none';

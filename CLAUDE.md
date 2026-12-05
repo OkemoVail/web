@@ -1,5 +1,498 @@
 # CLAUDE.md
 
+Website publication request (2026-12-05): user explicitly selects all accumulated
+website changes to main, not only the latest header fix or current feature branch.
+Exclude .claude/settings.local.json, .playwright-mcp/, .taste-skill/ and Python
+caches; ignored local browser harnesses remain local. Fresh fetch confirms
+origin/main equals the local base eb1d5c9. Re-run header, shared-language, Lorne,
+legal/Word and account-storage browser checks pass. npm still 19 pass/1 recorded
+Cadance-versus-Cadence expectation failure/4 skips; prompts unchanged. Commit/push
+and live deployment must be verified separately; no backend/GPU/Passport work.
+
+Home header theme correction (2026-12-05): user reports top buttons do not
+follow light/dark. Reproduced hard-coded white 78% fill and dark teal theme
+icon in both modes from the later header-opacity CSS override. Home header now
+owns theme-aware white/charcoal frost and dark/light ink, including the closed
+language material and hover/opaque accessibility fallback. Existing 12px blur,
+44px shapes, bright gradient and language/theme animation remain unchanged;
+Labs retains its existing values. Home CSS tag home-header-theme-123. Chromium
+phone/desktop regression fails before and passes after for both control fills
+and ink, actual theme click, dark reload and reversal. Local only/unpublished.
+
+Shared website languages, in progress (2026-12-05): translation scope is all
+website pages, not Accounts alone. New SiteLanguage shares vail_home_language
+with accepted Home/Labs menus: EN, formal Hong Kong Traditional Chinese
+(stored zh-Hant, semantic zh-Hant-HK), JA. Authored copy bindings preserve native
+links, whitespace, user input/document text/names/chat titles and custom prompts;
+no live user-content DOM translation. Lorne bridge resolves interface copy and
+sets in-memory settings.lang without saveSettings/syncProfileToCloud on language
+selection. Three language segments and cross-tab updates added; existing Home/
+Labs motion controller retained. Accounts partial-delete status refresh no longer
+overwrites newer request status on locale change. Shared photo editor binds labels
+and failures; account script order now loads dictionaries before photo editor.
+Privacy/Terms body copy translated with native link destinations and exact English
+restoration checked. Word has partial toolbar/status translations and a selector;
+document title/content are never translated. Asset site-languages-122, local only.
+
+Actual verification: account-page four widths/both themes; storage, profile-editor,
+Security, hub integration and Accounts/Astra/login language suites three widths/
+both themes pass. Lorne language suite three widths/both themes passes actual
+segments, restoration, cross-tab updates, prompt/name retention, unchanged stored
+settings on selection and zero mocked cloud writes. Legal/Word language suite
+passes three widths: both legal bodies, original hrefs/exact English restoration,
+Word content/title/status isolation/no root overflow. JS syntax checks pass for
+shared runtime, legal dictionary, Lorne bridge, Word and photo editor. Phone dark
+Accounts HK capture reviewed (fixture name Save, not a real account). Tests use
+isolated browser state and mocked APIs; no real-account writes, service/backend/
+GPU/Passport changes, staging/commit/push or publication.
+
+Coverage is NOT complete: Astra generated/live result UI and some labels, Lorne
+dynamic menus/Memories/onboarding copy, authentication recovery messages, photo
+cloud-sync toast, Word AI/editor menus, Goals/Research/Manage bodies and other
+public pages/demos still need authored inventory and tests. Merely adding shared
+scripts to a page does not establish whole-page translation. Research/blog/user
+content must remain unmodified. Legal wording has no independent linguistic or
+legal review. npm remains 19 pass/1 existing Cadance-versus-Cadence preset failure/
+4 skips; custom prompts untouched. Full Word legacy suite still has its recorded
+ENOENT harness blocker; current language checks are not full editor regression.
+Backend DB/live authenticated persistence limitations remain as recorded below.
+
+Account origin-page return (2026-12-05): user says Back to Astra is wrong
+when entering through another page's PFP. Header now says Back, with a validated
+same-origin next route supplied by Home/Astra/Lorne, preserving query/hash.
+Falls back to same-origin referrer then Home for direct entry; rejects external
+URLs and account-page loops. Explicit route survives account-section history
+and reload, so Back does not merely traverse the last account tab. Lorne still
+awaits save and blocks departure on false. Mocked hub suite passes three widths
+both themes for Home/Astra/Lorne return and reload/section history. Asset
+account-return-120; local only, no real account writes or publication.
+
+Local preview restored (2026-12-05): user reports 127.0.0.1 down. Curl to
+8771/account.html failed with connection refused and ss confirmed no listener.
+Started only loopback Python static server rooted at this web directory on
+8771; same curl now returns HTTP 200. Prior process exit cause unverified.
+No backend/service/GPU changes or publication. Preview runs as a background
+session command with a 24-hour timeout, not a permanent service.
+
+Google Drive-style storage layout (2026-12-05): user rejects the prior storage
+appearance and requests copying Google. Reviewed an accessible Google Drive
+storage screenshot (MultCloud reference); authenticated Google One storage
+redirects to sign-in. Storage now uses one full-width quota summary and plain
+file list, compact search/sort/refresh toolbar, document icons and aqua selected
+rows. Download/Delete/Clear selection appear when selected; separate Select all
+and independent row checkboxes retained. Profile header and unrelated tool cards
+are omitted on storage only; Memories remains on Overview. No fake per-chat
+sizes, capacity, general uploads or trash added. Native progress uses actual
+server usage; very small usage can be visually subpixel. Protected documents,
+JSON exports, confirmation and session guards unchanged. Storage, profile-editor,
+Security and hub integration suites pass three widths/both themes; account-page
+passes four widths/both themes. Populated desktop/tablet light and selected phone
+dark captures reviewed; fixtures only, no real account writes. JS syntax passes;
+scoped whitespace check passes (unrelated .claude/settings.local.json retains
+existing whitespace). Asset account-drive-layout-119. Local/uncommitted and
+unpublished; no backend/service/GPU/Passport changes.
+
+Storage bar and explicit selection (2026-12-05): user requests usage bars and
+separate Select all so one chat does not select every chat. Added native aqua
+progress with server-reported used/limit and percentage; absent capacity hides
+bar rather than inventing a quota. Separate Select all (filtered results when
+searching) and Clear selection buttons replace header checkbox. Row checkboxes
+only affect their own ID. Asset account-storage-118; local only/unpublished.
+
+Okemo Accounts storage manager (2026-12-05): Data & storage now manages
+existing cloud chats directly: search, name/recent sort, visible-row selection,
+JSON downloads and confirmed permanent deletion. Reserved __vail_profile__
+(profile/photo/Memories/personality) is excluded. Not general file upload or a
+full Drive replacement; no trash/undo, local/downloaded copies remain, and an
+open Lorne tab may save a deleted chat again. Uses existing chat API contracts.
+Session/backend guards prevent continuing actions under a changed account;
+confirmation snapshots IDs, duplicate confirmation is blocked, partial deletion
+keeps failed selections and reports confirmed count, usage refresh failure is
+explicit. Storage operations temporarily block profile edits and sign-out.
+Mocked storage suite passes 3 widths/both themes; profile-editor, Security,
+account-page and hub integration suites pass. Phone dark confirmation and
+desktop light captures reviewed; screenshots contain isolated fixtures, not real
+accounts. No real account mutations, backend/service/GPU changes or publication.
+Website remains local/uncommitted. Assets account-storage-117.
+
+Security platform labels (2026-12-05): user requests just Mac/Windows/Linux/
+Android/iOS, not browser names or Device details unavailable. Session list now
+shows platform-only labels; current legacy session falls back to browser UA,
+with touch-enabled desktop-UA iPad detected as iOS. Other missing metadata
+remains Unknown device rather than inventing an OS. Backend auth fills missing
+session UA on authenticated reconnect, preserving existing metadata. Frontend
+asset account-device-platform-115. Local website remains unpublished.
+
+Device-list availability fix (2026-12-05): actual local/public /accounts/sessions
+returned 404: serving process predated the added Security routes. Restarted
+only aion-training.service after confirming serve_qwen.py/serve-only engine;
+separate GPU process 534695 remains untouched. Local route-registration check
+passes; public sessions now returns expected unauthenticated 401/Missing token
+with local-site Origin, not 404. Read-only DB schema check confirms user_agent
+and last_seen_at columns; serving reports accounts_ready=true/training_enabled=false.
+Mocked Security suite passes three widths/both themes. No real tokens read,
+accounts signed out or saved profiles edited; authenticated live list and
+all-device revocation remain user-verification pending. No website publication.
+
+Account name autosave correction (2026-12-05): user rejects Save/Cancel and
+boxed input. Name now edits as one transparent, square-edge underlined field,
+same 24px typography, saving on blur/Enter (Escape exits through save too).
+Unchanged name skips writes; blank/failed saves retain editable draft and
+visible status. No navigation or name dialog. Account-local aqua accent and
+neutral dialog/input tokens remove inherited pink focus/surface styling;
+no account gradients added. Asset account-name-autosave-114. Local only.
+
+Account avatar hover (2026-12-05): user requests a camera icon on PFP hover.
+Enabled avatar shows a white outlined camera over a circular dim overlay on
+hover/keyboard focus; pointer-inert decoration retains the existing photo
+editor click target. Reduced motion disables its fade. Local only.
+
+Account name in-place correction (2026-12-05): user wants the displayed name
+itself to turn into an input, not a separate dialog/page. Name click now swaps
+the profile heading for a focused/select-all input in the same profile row,
+with Save/Enter and Cancel/Escape. Failed save retains the inline draft;
+background refresh cannot replace it. Removed name dialog only; photo editor,
+Security and existing cloud merge/save contract unchanged. Asset
+account-inline-name-113. Local only, no publication or real account writes.
+
+Okemo Accounts direct editing & Security (2026-12-05): click the displayed
+name to open its focused name editor; click the avatar to crop/upload/remove
+the photo. Removed the separate username row and permanent editing form;
+Personal info retains email. Sign-in copy now says Okemo Services. Security
+replaces Your session (old #session remains an alias), listing authenticated
+browser sessions with current-instance marker and available activity times.
+Device labels are user-agent estimates, not verified physical-device identity;
+older sessions may lack details. Existing local-instance logout retained;
+all-device logout requires confirmation and successful server response before
+clearing only the matching auth token. Outage offers device-list retry, not
+fabricated sessions or a false successful all-device revocation.
+Local backend adds /sessions and /logout-all, user-agent/last-seen session
+columns and account-scoped revocation of sessions/pending login challenges.
+No tokens exposed in session-list responses. Backend DB tests added but blocked
+by test database connection; no successful backend execution/live verification
+claimed. Browser Security suite passes three widths/both themes, profile-editor
+suite three widths/both themes, account views/history suite four widths/both
+themes, hub integration three widths/both themes and existing Chromium chat
+photo regression pass. Asset account-security-112. Local only, unpublished;
+no real-account mutation, database setup/migration or service restart performed.
+
+Okemo Accounts inline profile editing (2026-12-05): user explicitly rejects
+opening Lorne chat to change name/PFP. /account.html now contains display-name
+Save, Edit photo and Remove photo in Personal info/Overview; no profile-editor
+link to chat. Reuses normalized photo-editor.js with an optional profile/onSave
+adapter, keeping chat's original local-save path. Account Save reads the latest
+reserved __vail_profile__ document, merges only edited fields and PUTs through
+the existing title/payload contract; preserves cloud Memories, personality and
+unknown fields rather than replacing them with stale local settings. Editing
+requires verified /me and a readable optional profile (404 permits a new one).
+Bounded requests, session guards, cloud-first local cache update, visible failed
+save/retry and photo Cancel/draft isolation retained. No username/email/password
+endpoint invented. Home/Astra verified account controls and Lorne profile/account
+row route to the hub; Lorne awaits save and blocks leaving when it returns false,
+instead of immediately logging out. Hash views include selected aria-current and
+Back/Forward support. Memories still links to its existing Lorne editor; this
+change centralizes name/photo editing, not a newly duplicated Memories editor.
+Account profile-editor and hub integration suites pass three widths x both themes;
+account routing/history/outage/retry/logout-isolation passes four widths x both
+themes. Existing Chromium chat photo-editor regression passes. Signed-in phone,
+tablet/desktop and crop-dialog captures reviewed; signed-out inspector retains
+hero-void warning (minimal sign-in state), not an all-green audit. Asset tags
+account-editor-111/account-hub-110. npm baseline retains prior Cadance/Cadence
+expectation failure (19 pass, 1 fail, 4 skips); custom prompts untouched.
+Local only: no publication, real-account mutation, backend/service change or
+verified live cross-device persistence for this inline-editor change.
+
+Home custom clear X (2026-12-05): user rejects browser blue search clear icon.
+Added matching 20px outlined SVG X/44px button before Search/Ask, visible only
+with text; clears input, dispatches input and restores focus. Native WebKit
+clear suppressed only once JS controller initializes (no-JS native retained).
+EN/HK/JA accessible labels/tooltips, reset/search/restored-page state supported.
+Chromium 3 widths × 3 languages passes visibility/clear/focus/Enter Search and
+44px target. CSS/home-flat/language assets home-clear-108; local only.
+
+Home wave seam (2026-12-05): user screenshot shows thin white line at solid
+teal/bottom wave join. Extended tools solid pseudo fill by 1px into both wave
+bands to prevent fractional-layout/antialiasing gap; wave mask/profile untouched.
+Chromium overlap checks and seam captures at 390/1440/2000px in both themes;
+2000px light capture reviewed with no hairline. CSS home-wave-seam-107;
+local only/no publication.
+
+Home lab teaser removed (2026-12-05): user requests removing Still making
+things / Models, experiments… / Explore Labs21 / Liquid Design block in all
+languages. Removed that whole hp-curated-lab section from homepage markup.
+Footer Labs21/Liquid Design navigation and actual pages retained; tools/waves
+unchanged. Shared translator finds no removed bindings. Local only/no publish.
+
+Home lower-section spacing (2026-12-05): user screenshot reports odd bottom
+spacing in all locales. Reproduced greeting whitespace imbalance: original
+56px top padding includes 32px wave, leaving only 24px above text vs 56 below.
+Home-only padding now 72/40px desktop, 64/32px phone to balance clear space.
+Tools top/bottom padding equalised and tightened (80px desktop/52px phone),
+heading-to-products gap 40/28px, lab/footer gaps 48/32px. Waves, first-screen
+boundary, copy and locale typography retained. tests/home-bottom-spacing.cjs
+fails before and passes after: four widths × three locales × both themes,
+balanced greeting clear space, equal tools padding, hero join/no overflow.
+Desktop/phone Chinese captures reviewed. CSS home-bottom-spacing-106; local
+only/no publication.
+
+Home English phrase size parity (2026-12-05): user requests English follow
+Chinese/Japanese changing text sizes too. EN shares 44px desktop, 34px phone,
+32px short viewport and 24px short landscape; existing weight, tracking, ink
+and English full stops retained. Greetings/other pages unchanged. Home CSS
+tag home-en-size-105; local only/no publication.
+
+Home Japanese phrase size parity (2026-12-05): user requests Japanese changing
+text match Chinese size. JA now shares HK responsive sizes: 44px desktop,
+34px phone, 32px short viewport, 24px short landscape. Japanese weight/spacing/
+ink, Chinese styling, English and greetings unchanged. Home CSS tag
+home-ja-size-104; local only/no publication.
+
+Home Chinese phrase slightly thicker (2026-12-05): user requests a little
+more weight. HK-only rotating phrase font-weight 250->300; smaller responsive
+sizes, .1em spacing, pure black and no full stops retained. Other locales and
+greeting unchanged. Home CSS tag home-hk-weight-103; local only.
+
+Home rotating phrase punctuation (2026-12-05): user requests no full stop
+only for Japanese/Traditional Chinese. Translation strips terminal dot from
+hp-search-title bindings (rotating words and stable accessible label) in those
+two locales; English stops, greetings and supporting copy stay unchanged.
+Home language asset home-phrase-no-stop-102; local only/no publication.
+
+Home HK phrase wider spacing (2026-12-05): user asks for larger spacing again.
+Increased Traditional Chinese rotating phrase tracking .04em->.1em; size,
+weight and pure black retained. Home CSS tag home-hk-spacing-101; local only.
+
+Home HK phrase spacing (2026-12-05): user requests slightly larger text spacing
+after HK phrase refinement. Set only Traditional Chinese hp-search-title letter
+spacing to .04em (was 0); smaller sizes/250 weight/pure black retained. Other
+languages and greeting unchanged. CSS tag home-hk-spacing-100; local only.
+
+Home Traditional Chinese rotating phrase (2026-12-05): user requests lighter,
+smaller and pure black. HK-only hp-search-title weight 350->250, ink #000 in
+both themes, desktop 56->44px/phone 44->34px/short 40->32px/landscape 28->24px.
+English/Japanese/greeting/copy/motion unchanged. Chromium five viewports × both
+themes confirms computed sizes/weight/black and no overflow; phone capture
+reviewed. Home CSS tag home-hk-phrase-99. Local only, no publication.
+
+Account management page (2026-12-05): Home signed-in PFP now links to
+/account.html instead of login. New native account-page.js reads verified /me
+and optional reserved cloud profile, showing photo/name, username/email and
+reported cloud storage usage, with links to Lorne and existing chat/folder
+management. Explicit Sign out clears only auth token and requests existing
+logout endpoint; local sign-out still succeeds when API is unavailable. Server
+errors/expired sessions keep credentials and offer recovery; stale/token guards
+and bounded requests retained. No profile/password editing or deletion controls
+invented. Neutral Satoshi, scoped light/dark account styles, no glass shell.
+tests/account-page.cjs passes four widths × both themes for PFP navigation,
+safe text rendering, cloud profile, outage/retry, signed-out state and isolated
+logout preserving settings/photo. Mobile light/dark captures reviewed; shown
+names and <b>Test</b> are isolated test data, not a real account. npm baseline
+still has prior Cadance/Cadence expectation failure. Asset account-page-98;
+local only/no publication, real-account mutation or backend/service changes.
+
+Home photo-only account (2026-12-05): signed-in header now shows only 44px
+circular photo, no visible name/prefix. Verified account name remains accessible
+and in tooltip. Reads reserved cloud profile for edited userPic/userName, with
+/me fallback; explicit null photo or failed image shows neutral account icon.
+Read-only GETs, no credential/profile writes. Signed-out Sign in to Astra kept.
+Assets home-account-photo-97; local only. npm baseline remains 19 pass, one
+pre-existing Cadance/Cadence prompt failure, four skips; prompts untouched.
+
+Outage cause confirmed (2026-12-05): active separate shell PID 488750 explicitly
+kill -9'd serving MainPID to free GPU for tools/train_lorne_8b_swe.py (PID
+488786), then plans merge/conversion/benchmarks before restart via EXIT trap.
+This explains 21:51:06 SIGKILL; not established OOM. User requests uptime.
+Added user-service availability.conf: serve-only description, on-failure
+restart after 15s, no restart-rate lockout, default.target install support.
+Do not start competing GPU server or kill the separate training job without
+user decision; current GPU free ~4.8GB. Existing serve-only launcher preserved.
+
+Account server outage diagnosis (2026-12-05): live /api/accounts/me returns
+Cloudflare HTTP 502. Local preview 8771 remains HTTP 200. Tunnel service is
+running but logs connection refused to 127.0.0.1:8001, with no listener there.
+aion-training.service actually runs tools/serve_qwen.py; it exited SIGKILL
+at 21:51:06 HKT. Cause of kill unconfirmed (kernel journal has no entries in
+checked window); do not claim OOM. No restart, backend edits, account mutation
+or publication performed. Earlier Home account browser checks mocked API and
+did not establish live login availability. Request approval before restarting
+this historically training-labelled serving service.
+
+Home account link (2026-12-05): user requests account next to language:
+Logged in as [name], or Sign in to Astra. New read-only home-account.js verifies
+existing vail_auth_token with /api/accounts/me, renders username/email safely
+via textContent, aborts stale requests, follows focus/storage/restored page and
+language changes. No token/account/profile writes; failed verification keeps
+sign-in link. Existing Astra login receives same-origin Home return. Phone
+hides only prefix visually, full accessible label/title retained; names ellipsize.
+Assets home-account-96; local only/no publication.
+
+Language menu direction (2026-12-05): user reports rightward expansion clips.
+Home dropdown now right-anchored at all widths (left:auto/right:0), expanding
+left from globe like existing Labs menu; controller animation/blur retained.
+Home CSS tag language-left-95. Local only, no publication.
+
+Gradient-to-wave (2026-12-05): user requests gradient extend behind moved wave.
+Same Home background host/live canvases extend 32px past fullscreen hero;
+below-content solid paint begins after wave band, replacing flat teal strip.
+No duplicated renderer, fade or first-screen wave; assets gradient-wave-94.
+Local only, no publication.
+
+Wave correction (2026-12-05): user wants wave moved down, not removed.
+Greeting's original six-cycle wave restored with top:0 inside below-fold
+greeting (hero ends first); solid greeting fill begins 32px below it. Fullscreen
+unfaded gradient retained. Local only.
+
+Fullscreen Home gradient (2026-12-05): user requests no bottom fade and no
+wave peeking into hero. Home host explicitly requests existing worker fullField
+at every width, separate unfaded static fallback (build --full-field) leaves
+Labs/chat artwork unchanged. Hero host clips overscanned blur, greeting wave
+removed at join; supporting tools waves retained below fold. Local only/tag 92.
+
+Search-first correction (2026-12-05): user explicitly retains Discover and
+the rotating phrases above Search. Restored visible phrase and balanced tracks
+so query stays centered; icon Search/Ask and below-fold greeting retained.
+
+Search-first Home (2026-12-05): user requests hero just Search plus adjacent
+Ask, icon buttons instead of text, less first-screen clutter until scrolling.
+Home header retains brand/theme/language; Labs/GitHub remain below in footer.
+Shared q input has native GET Search (default Enter) and Ask /AI/chat.html
+formaction, no extra model request or storage mutation. Greeting moves below
+first viewport; decorative rotating phrase hidden, existing background/Pause
+retained. Icons have translated accessible labels/tooltips in EN/HK/JA.
+Search opacity/blur unchanged; Home-only scope, local/unpublished. Tag search-first-91.
+
+Header opacity (2026-12-05): user requests more opacity, same as Search.
+Home/Labs header pills and closed language face now use 78% white (was 28%),
+88% hover for header links. Blur-only 12px, shape and content unchanged.
+Assets header-opacity-90; local only, no publication.
+
+Header blur pills (2026-12-05): user rejects disconnected bare Home controls,
+requests rounded pill backgrounds with blur only, no Liquid Glass. Home/Labs
+header links/theme and closed language face use 28% white/12px backdrop blur,
+no border/shadow/refraction/optics; language's existing no-stretch guard retained.
+44px controls, content and other title bars unchanged. Assets header-blur-pills-89;
+local only, no publication.
+
+Blur-pill follow-up verification: corrected older Labs theme selector overriding
+the new blur. Chromium Home/Labs × 390/1440px × light/dark now passes 999px
+corners, 12px backdrop blur, 28% white fill, no shadow, language-face blur and
+no horizontal overflow. Desktop Home screenshot reviewed. No publication.
+
+Title bars (2026-12-05): user requests header-only cleanup across website,
+keeping content intact, and explicitly removes the unused Version page.
+Shared nav now mounts ordinary links/native mobile details menu and theme icon,
+without glass enhancement; relevant document routes bypass the legacy shell.
+Home/Labs header controls lose resting frost/fills; legal theme uses sun/moon.
+Word/editor/manage title controls opt out of glass, keeping application actions.
+Standalone glass demos and content remain unchanged. Version HTML, footer links,
+Labs translation binding and shell route removed. Assets titlebars-88; local only.
+Chromium shared-titlebar regression passes seven pages × three widths × both
+themes, with real-browser shell guard disabled, menu bounds/Escape/theme and
+profile isolation. Legal 16-case/no-JS suite and chat tablet/sidebar suite pass.
+Word legacy harness cannot run: it resolves tests/word/index.html (ENOENT);
+phone Word header reviewed separately, not a full editor regression claim.
+npm retains the prior Cadance/Cadence preset failure (19 pass/1 fail/4 skips).
+
+Model picker label (2026-12-05): user requests Cadance 2.5 without Lorne in
+the header trigger and Model menu row. Picker-only display helper strips the
+Lorne prefix; model ID/name state, assistant branding and prompts untouched.
+chat-glass asset model-picker-name-86; local only, no publication.
+
+Tools menu selected contrast (2026-12-05): user reports unreadable selected
+Search/Canvas text. Selected rows previously used pale aqua text on aqua fill
+in light mode. Both now use theme-primary ink over the existing accent tint;
+icons inherit the same readable ink. UI asset tools-menu-contrast-85. Menu
+spacing and behavior retained; local only, no publication.
+
+Tools menu spacing (2026-12-05): user screenshot shows adjoining Search/Canvas
+selected highlights and cramped outer spacing. Add menu now has equal 8px
+padding, 4px row gaps and concentric 10px row corners inside 18px menu corners.
+44px row targets, existing selection colours/handlers retained. CSS asset
+tools-menu-insets-84; local only, no publication.
+
+Canvas enabled indicator (2026-12-05): user requests small enabled marker next
+to Add/upload and ordinary Search-style composer expansion. Existing Canvas
+indicator now shows for per-chat model mode with Canvas enabled accessible
+label; Add indicator group shows for Search or Canvas. Model Canvas selection
+uses existing multiline composer bottom-control layout, without opening editor.
+UI/main assets canvas-indicator-83; regression checks marker, bottom-row
+geometry and deselection/compact restoration. Local only, no publication.
+
+Canvas button roles (2026-12-05): user explicitly clarifies composer Canvas
+only toggles model mode; top-right Canvas opens/closes editor immediately.
+Separated composer menuitemcheckbox/canvasEnabled from editor open state.
+use_canvas is true for model mode or open editor; closed editor sends no draft.
+Mode remains per-chat, including tool selection before any message. Assets
+canvas-controls-82. Regression covers both actual button handlers and model
+request transport independently of editor context. No backend/publication.
+
+Per-chat Canvas and Memories (2026-12-05): user requests independent Canvas
+for each chat, re-enabled Memories and Astra's refreshed login branded Lorne.
+Canvas code/language/open state now persist on chat documents; switching/new
+chat/active deletion restores isolated state and clears old preview/output.
+Canvas-only drafts save too; legacy browser-wide draft key remains untouched,
+not assigned to all chats. Delayed sandbox results cannot overwrite a different
+chat or changed draft. Memories context now reaches every signed-in turn as
+labelled user context because backend discards client system messages; saved
+personality remains unchanged. Model memory suggestions require explicit Save.
+Manual add/delete/clear/regenerate dispatch existing cloud profile sync; empty
+cloud memory arrays restore explicitly. New AI/login.html reuses Astra CSS and
+shared auth/verification/profile refresh logic, with Lorne branding and safe
+same-origin return to Memories. Chat save is awaited before login navigation.
+Assets chat-memories-81. Isolated Chromium Canvas persistence/reload/isolation,
+six login width/theme cases, mocked verification/token/return, external-return
+rejection and Memories consent/add/delete/sync-dispatch checks pass. Existing
+ten-width sidebar/tablet and three-width Canvas preview suites pass; Astra
+contracts pass. npm: 18 pass/1 pre-existing Cadance-versus-Cadence failure/
+4 optional skips; user-edited prompts untouched. Real account/cloud persistence,
+live model recall, Safari and physical devices unverified. No backend edits,
+real saved-data mutation, staging/commit/push or publication. Local only.
+
+Tablet main-chat card (2026-12-05): user screenshot at Chrome responsive
+1047x1061 identifies missing framed main, not sidebar state. Legacy <=1099px
+workspace CSS removed main border/radius/padding even with desktop sidebar.
+Main card/12px workspace insets now apply >=768px; full-bleed main only below
+768px. Canvas shortcut/full-screen 1100px behavior retained. CSS tag
+tablet-chat-card-80. Eight-width both-theme card geometry passes including
+1047x1061; screenshot reviewed. Sidebar/resize suite passes; local persistent
+suite now asserts card edges/radius/border and includes 1047px. Local only,
+no profile/backend/publication changes. Expanded ten-width both-theme suite
+passes. Historical Canvas/files suite fails at its phone hidden shortcut
+spacing assertion (line 53); it expects the retired visible Canvas shortcut,
+so full Canvas/files regression is not claimed passing here.
+
+Tablet desktop sidebar (2026-12-05): user explicitly requests desktop sidebar
+on smaller tablets, retaining mobile drawer only on phones. Sidebar CSS/state/
+boot/smart mode/settings and chat/menu close paths now share 768px breakpoint.
+Desktop >=768px clears stale drawer translate class and Tailwind independent
+translate; 60px rail remains centred, expandable 228px sidebar remains in flow.
+Phone <768px drawer and breakpoint resize restoration retained. Canvas's
+separate 1100px full-screen/preview behavior unchanged. Tags tablet-desktop-79.
+Nine-width both-theme rail/drawer open-close and desktop/tablet/phone resize
+regression pass. Local only; no real saved-profile/backend/publication changes.
+
+Tablet sidebar resize correction (2026-12-05): user says rail remains misaligned
+in smaller tablet mode. Actual 1440px collapsed -> 900px resize reproduces
+stale body.sidebar-collapsed, -90deg drawer toolbar and hidden history; fresh
+width tests missed this. Rail morph CSS now begins at 1024px, matching JS.
+Sidebar state clears rail class in drawer mode; breakpoint changes close the
+drawer and restore prior desktop collapse choice on return. CSS/sidebar tags
+sidebar-tablet-resize-78. Resize repro passes 900/768/390 and desktop return;
+nine-width both-theme suite passes. Added persistent resize regression to the
+local suite. Prior unrelated Cadance/Cadence npm failure remains untouched.
+Local only; no backend, profile-data or publication changes.
+
+Collapsed sidebar alignment (2026-12-05): user reports off-axis rail controls.
+Chromium reproduces Search/Open +1px, avatar -1px and Settings +3px from the
+60px rail centre; Settings retained a legacy 52px button inside its 48px slot.
+Corrected collapsed toolbar/profile/footer anchors and scoped Settings to a
+48px border-box flex-centred target. Expanded geometry/motion unchanged.
+CSS tag sidebar-rail-align-77. Six desktop width/theme geometry cases and
+nine-width/both-theme open/close/reopen suite pass; regression added to local
+tests/chat-sidebar-tablet.cjs. Baseline npm has 17 pass/1 unrelated failure/
+4 skips because existing edited prompts say Cadance but contract expects
+Cadence; left that user work untouched. No saved-profile or backend changes.
+
 Website main publication (2026-12-04): user explicitly requests all website
 changes pushed to main and sets repo-local author okemovail /
 okemothebiggestmeower@gmail.com. Commit da8d876 contains 173 website paths;

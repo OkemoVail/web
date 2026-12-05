@@ -21,11 +21,11 @@ const THINKING_SEED = {
     zh: ['思考中', '琢磨中', '醞釀中', '整理思緒', '構思中', '推敲中', '沉思中', '翻找中', '拼湊中']
 };
 
-const THINKING_SYSTEM_PROMPT = `You are Lorne Cadence writing tiny status labels shown while you work on a reply.
+const THINKING_SYSTEM_PROMPT = `You are Lorne Cadance 2.5 writing tiny status labels shown while you work on a reply.
 Write 12 different labels. Each is ONE word of at most 10 letters, an -ing verb, playful but clear, like: Pondering, Brewing, Untangling.
 Output the labels separated by commas, nothing else.`;
 
-const THINKING_SYSTEM_PROMPT_ZH = `你是 Lorne Cadence，正在為「思考中」狀態寫極短的標籤。
+const THINKING_SYSTEM_PROMPT_ZH = `你是 Lorne Cadance 2.5，正在為「思考中」狀態寫極短的標籤。
 寫 12 個不同的標籤，每個最多 4 個繁體中文字，俏皮但清楚，例如：琢磨中、醞釀中、整理思緒。
 只輸出以逗號分隔的標籤，不要其他文字。`;
 

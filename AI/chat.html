@@ -29,7 +29,7 @@
     <!-- Monaco Editor -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
 
-    <link rel="stylesheet" href="../src/site.css?v=20261204-sidebar-new-chat-gap-76">
+    <link rel="stylesheet" href="../src/site.css?v=20261205-tools-menu-insets-84">
     <script src="../src/glass-navigation.js?v=20261012-native-chat"></script>
     <script defer src="js/plain-controls.js?v=20261204-menu-reverse-43"></script>
     
@@ -127,7 +127,7 @@
             letter-spacing: 0.01em;
         }
 
-        @media (max-width: 1023px) {
+        @media (max-width: 767px) {
 
             /* Hide top-right actions (personality/updates) on mobile after a chat starts (not empty) */
             body:not(.chat-empty) #top-right-actions {
@@ -423,7 +423,7 @@
                 <div id="user-profile-section">
                     <div class="sidebar-profile-dock">
                     <div class="sb-profile-slot">
-                    <div onclick="window.toggleSettingsPanel()" class="sb-profile-btn group" style="gap: 16px;" data-liquid-design="surface" data-liquid-design-independent>
+                    <a href="/account.html" onclick="event.preventDefault(); window.openAccountPage()" aria-label="Manage Okemo account" class="sb-profile-btn group" style="gap: 16px;" data-liquid-design="surface" data-liquid-design-independent>
                         <!-- 44px avatar slot — always visible, same centering as nav icons -->
                         <div id="profile-identity-glass" class="profile-identity-glass">
                         <div class="sb-nav-icon">
@@ -441,7 +441,7 @@
                                 data-t="storage_empty">Storage: —</span>
                         </div>
                         </div>
-                    </div>
+                    </a>
                     </div>
                     <div id="profile-row-actions" class="profile-row-actions-detached">
                         <div id="settings-submenu-wrap" data-liquid-design-component="options"
@@ -696,6 +696,7 @@
                                     </svg>
                                 </span>
                                 <span id="plus-canvas-indicator"
+                                    role="img" aria-label="Canvas enabled" title="Canvas enabled"
                                     class="w-6 h-6 flex items-center justify-center rounded-sm"
                                     style="display:none; color: var(--accent-color); background: var(--accent-tint)">
                                     <i data-feather="layout" class="w-3.5 h-3.5"></i>
@@ -711,7 +712,7 @@
                                 <i data-feather="globe" aria-hidden="true"></i>
                                 <span data-t="btn_search">Search</span>
                             </button>
-                            <button id="canvas-toggle-btn" type="button" role="menuitem" onclick="window.ChatCodeWorkspace.toggle()" aria-controls="canvas-container" aria-expanded="false">
+                            <button id="canvas-toggle-btn" type="button" role="menuitemcheckbox" onclick="window.toggleCanvasSetting()" aria-checked="false" title="Enable Canvas mode for model replies without opening the editor">
                                 <i data-feather="layout" aria-hidden="true"></i>
                                 <span data-t="btn_canvas">Canvas</span>
                             </button>
@@ -793,38 +794,42 @@
     <script src="js/storage.js"></script>
     <script src="js/cloud-storage.js?v=20261009-startup"></script>
     <script src="js/modals.js?v=20261204-delete-motion-64"></script>
-    <script src="js/i18n.js?v=lorne-cadence-20261202-settings-segments-38"></script>
+    <script src="js/i18n.js?v=20261205-site-languages-121"></script>
+    <script src="../src/site-language.js?v=20261205-site-languages-122"></script>
+    <script src="../src/site-language-copy.js?v=20261205-site-languages-121"></script>
+    <script src="../src/site-language-app-copy.js?v=20261205-site-languages-122"></script>
+    <script src="js/site-language-bridge.js?v=20261205-site-languages-122"></script>
     <script src="js/theme.js?v=20261204-settings-segments-38"></script>
     <script src="js/thought.js?v=20261204-thought-status-36"></script>
     <script src="js/content-features.js?v=20261204-canvas-live-preview-72"></script>
     <script src="js/api.js"></script>
 
     <script src="js/profile.js?v=20261204-chat-photo-editor-27"></script>
-    <script src="js/photo-editor.js?v=20261204-chat-photo-editor-27"></script>
-    <script src="js/sidebar.js?v=20261204-chat-flat-2"></script>
+    <script src="js/photo-editor.js?v=20261205-site-languages-122"></script>
+    <script src="js/sidebar.js?v=20261205-sidebar-tablet-desktop-79"></script>
     <script src="js/folders.js?v=20261204-mobile-sidebar-scroll-73"></script>
-    <script src="js/settings.js?v=20261204-chat-photo-editor-27"></script>
-    <script src="js/streaming.js?v=20261204-thought-status-36"></script>
+    <script src="js/settings.js?v=20261205-sidebar-tablet-desktop-79"></script>
+    <script src="js/streaming.js?v=20261205-chat-memories-81"></script>
     <script src="js/thinking-words.js?v=20261204-lorne-prompts"></script>
-    <script src="js/chat-management.js?v=20261204-lorne-prompts"></script>
+    <script src="js/chat-management.js?v=20261205-canvas-controls-82"></script>
     <script src="js/kv-context.js"></script>
-    <script src="js/canvas.js?v=20261204-canvas-live-preview-72"></script>
+    <script src="js/canvas.js?v=20261205-canvas-controls-82"></script>
     <script src="js/file_upload.js?v=20261204-canvas-files-46"></script>
     <script src="../src/motion.js"></script>
     <script src="js/send-morph.js?v=20261204-chat-centered-send-12"></script>
-    <script src="js/chat-actions.js?v=personality-20261202-lorne-prompts-20261204-tools-search-60"></script>
+    <script src="js/chat-actions.js?v=20261205-canvas-controls-82"></script>
     <script src="js/voice.js"></script>
     <script src="js/feedback.js"></script>
     <script src="js/history.js?v=20261204-folder-motion-drag-59"></script>
-    <script src="js/menus.js?v=20261013-plus-options-morph"></script>
+    <script src="js/menus.js?v=20261205-sidebar-tablet-desktop-79"></script>
     <script src="js/send-icon.js?v=20261013-stable-composer-icon"></script>
     <script src="js/research.js"></script>
     <script src="js/render.js?v=lorne-cadence-20261202-canvas-files-46"></script>
-    <script src="js/ui.js?v=20261204-tools-expanded-66"></script>
+    <script src="js/ui.js?v=20261205-tools-menu-contrast-85"></script>
     <script src="js/mini-logo.js"></script>
     <script src="js/loader.js?v=20261009-startup"></script>
-    <script src="js/account-modal.js?v=personality-20261202"></script>
-    <script src="js/main.js?v=personality-20261202-attachment-compact-69"></script>
+    <script src="js/account-modal.js?v=personality-20261202-chat-memories-81-account-hub-110"></script>
+    <script src="js/main.js?v=personality-20261202-attachment-compact-69-canvas-indicator-83-account-hub-110"></script>
 
     <div id="settings-overlay" onclick="window.toggleSettingsPanel()"></div>
 
@@ -897,7 +902,9 @@
                                 <button id="btn-lang-en" onclick="window.setLang('en')"
                                     type="button" class="settings-segment" aria-pressed="true">English</button>
                                 <button id="btn-lang-zh" onclick="window.setLang('zh')"
-                                    type="button" class="settings-segment" aria-pressed="false">中文</button>
+                                    type="button" class="settings-segment" aria-pressed="false">繁體中文</button>
+                                <button id="btn-lang-ja" onclick="window.setLang('ja')"
+                                    type="button" class="settings-segment" aria-pressed="false">日本語</button>
                             </div>
                         </div>
                     </div>
@@ -1156,7 +1163,7 @@
                     <div class="flex items-center justify-between mb-2.5">
                         <p class="Cadance-section-label mb-0">Memories</p>
                         <button
-                            onclick="if(confirm('Clear all memories?')){ window.settings.memories=[]; window.saveSettings(); window.renderMemoriesTab(); }"
+                            onclick="if(confirm('Clear all memories?')){ window.settings.memories=[]; window.saveSettings(); window.renderMemoriesTab(); window.syncProfileToCloud?.(); }"
                             class="text-[11px] font-bold px-3 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:border-red-400 hover:text-red-500 transition-all min-h-[32px]">
                             Clear all
                         </button>
@@ -1362,7 +1369,7 @@
         // Rename only exact built-in prompts, never arbitrary saved custom text.
         const legacyPersonalityPresets = window.PERSONALITY_PRESETS;
         window.PERSONALITY_PRESETS = legacyPersonalityPresets.map(p => ({
-            ...p, prompt: p.prompt.replace(/\bSaga\b/g, 'Lorne Cadence')
+            ...p, prompt: p.prompt.replace(/\bSaga\b/g, 'Lorne Cadance 2.5')
         }));
         const renamedPersonalityPresets = window.PERSONALITY_PRESETS;
         window.normalizeBuiltinPersonality = (prompt) => {
@@ -1472,14 +1479,27 @@
             if (e.target === this) window.closePersonality();
         });
 
-        // ── Memory consent card ──────────────────────────────────────
-        window.openMemoriesPanel = function () {
-            if (!localStorage.getItem('vail_auth_token')) {
-                window.showInputNotice('Memories require an account.', {
-                    action: { label: 'Sign In', fn: () => window.AccountModal.showModal() }
-                });
+        // Account navigation saves the current conversation before leaving.
+        window.openAccountPage = async function () {
+            if (await window.save?.() === false) {
+                window.showInputNotice('Your chat could not be saved. Try again before opening your account.');
                 return;
             }
+            location.assign('/account.html?next=' + encodeURIComponent(location.pathname + location.search + location.hash));
+        };
+
+        // ── Memory consent card ──────────────────────────────────────
+        window.openMemoriesLogin = async function () {
+            if (await window.save?.() === false) {
+                window.showInputNotice('Your chat could not be saved. Try again before signing in.');
+                return;
+            }
+            const next = new URL(location.href);
+            next.searchParams.set('settings', 'memories');
+            if (window.allChats[window.currentChatId]) next.searchParams.set('chat', window.currentChatId);
+            location.href = 'login.html?next=' + encodeURIComponent(next.pathname + next.search + next.hash);
+        };
+        window.openMemoriesPanel = function () {
             const modal = document.getElementById('memories-modal');
             if (!modal) return;
             modal.style.display = 'flex';
@@ -1501,7 +1521,7 @@
             const inp = document.getElementById('memories-add-input');
             if (!inp || !inp.value.trim()) return;
             window.addMemory(inp.value.trim(), 'user');
-            inp.value = '';
+            if (localStorage.getItem('vail_auth_token')) inp.value = '';
         };
 
         window.showInputNotice = function (message, opts) {
@@ -1606,7 +1626,7 @@
                     </div>
                     <p class="font-semibold text-zinc-700 dark:text-zinc-200 text-sm mb-1">Account required</p>
                     <p class="text-xs text-zinc-400 mb-4">Sign in so memories sync across all your devices.</p>
-                    <button onclick="window.AccountModal.showModal()"
+                    <button onclick="window.openMemoriesLogin()"
                         class="px-4 py-2 rounded-xl text-xs font-bold text-white transition-all active:scale-95"
                         style="background: var(--accent-color);">Sign In or Create Account</button>
                 </div>`;
@@ -1623,7 +1643,7 @@
                         <i data-feather="bookmark" class="w-5 h-5 opacity-40"></i>
                     </div>
                     <p class="font-medium">No memories yet</p>
-                    <p class="text-xs mt-1 opacity-70">Lorne will save facts as you chat, or add one manually.</p>
+                    <p class="text-xs mt-1 opacity-70">Approve facts Lorne suggests as you chat, or add one manually.</p>
                 </div>`;
             const itemsHTML = memories.map(m => `
                 <div class="flex items-start gap-3 px-3 py-2.5 group">
@@ -1656,7 +1676,7 @@
             if (!text || !text.trim()) return;
             if (!localStorage.getItem('vail_auth_token')) {
                 if (window.showInputNotice) window.showInputNotice('Sign in to save memories.', {
-                    action: { label: 'Sign In', fn: () => window.AccountModal.showModal() }
+                    action: { label: 'Sign In', fn: () => window.openMemoriesLogin() }
                 });
                 return;
             }
@@ -1669,12 +1689,14 @@
             });
             window.saveSettings();
             window.renderMemoriesTab();
+            window.syncProfileToCloud?.();
         };
 
         window.deleteMemory = function (id) {
             window.settings.memories = (window.settings.memories || []).filter(m => m.id !== id);
             window.saveSettings();
             window.renderMemoriesTab();
+            window.syncProfileToCloud?.();
         };
 
         window.regenerateMemory = async function (id, btn) {
@@ -1702,7 +1724,7 @@
                         model: window.currentModel.id,
                         messages: [
                             { role: 'system', content: 'Rewrite the following memory fact about the user into a single clear, concise sentence. Keep all factual information intact. Output only the rewritten sentence — no explanation, no tags, no quotes.' },
-                            { role: 'user', content: originalText }
+                            { role: 'user', content: 'Rewrite this saved memory as one concise factual sentence. Preserve its facts; output only that sentence:\n' + originalText }
                         ],
                         temperature: 0.4,
                         max_tokens: 60,
@@ -1720,6 +1742,7 @@
                         mem.text = newText;
                         mem.source = 'model';
                         window.saveSettings();
+                        window.syncProfileToCloud?.();
                     }
                 }
             } catch (e) {
@@ -1940,8 +1963,8 @@
   <!-- Chat does not use the shared floating nav; its own #top-right-actions cluster
        (save · memories · personality · language + theme toggle) serves as the top-right
        controls, using the shared floating-capsule look with an expand/collapse chevron. -->
-  <script src="js/chat-glass.js?v=20261204-chat-reasoning-28"></script>
-  <script src="js/workspace.js?v=20261204-canvas-live-preview-72"></script>
+  <script src="js/chat-glass.js?v=20261205-model-picker-name-86"></script>
+  <script src="js/workspace.js?v=20261205-canvas-controls-82"></script>
   <script src="js/empty-chat.js?v=20261204-chat-ultra-gradient-23"></script>
   <script src="../src/home-noise.js?v=20261204-chat-gradient-speed-71"></script>
   <script>

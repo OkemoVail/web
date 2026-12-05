@@ -9,6 +9,23 @@
   const connection = navigator.connection;
   const pressAnimations = new Map();
   const searchCopy = document.querySelector('.hp-intro-copy');
+  const queryInput = document.querySelector('#home-query');
+  const clearButton = document.querySelector('.hp-search-clear');
+  if (queryInput && clearButton) {
+    const syncClear = () => { clearButton.hidden = !queryInput.value; };
+    // Keep the native clear affordance when JavaScript is unavailable.
+    queryInput.setAttribute('data-custom-clear', '');
+    queryInput.addEventListener('input', syncClear);
+    queryInput.addEventListener('search', syncClear);
+    queryInput.form.addEventListener('reset', () => queueMicrotask(syncClear));
+    addEventListener('pageshow', syncClear);
+    clearButton.addEventListener('click', () => {
+      queryInput.value = '';
+      queryInput.dispatchEvent(new Event('input', {bubbles: true}));
+      queryInput.focus();
+    });
+    syncClear();
+  }
   document.addEventListener('pointerdown', () => root.setAttribute('data-home-search-pointer', ''), true);
   document.addEventListener('keydown', event => {
     if (event.key === 'Tab') root.removeAttribute('data-home-search-pointer');

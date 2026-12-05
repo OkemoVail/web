@@ -2,6 +2,8 @@
   'use strict';
 
   const $ = (id) => document.getElementById(id);
+  const say = (node, source, params) => window.SiteLanguage ? window.SiteLanguage.bind(typeof node === 'string' ? $(node) : node, source, params) : (typeof node === 'string' ? $(node) : node).textContent = source;
+  window.SiteLanguage?.capture(document.body);
 
   function backendBase() {
     let custom = '';
@@ -10,12 +12,13 @@
   }
 
   function safeReturnUrl() {
-    const raw = new URLSearchParams(location.search).get('next') || './';
+    const fallback = document.body.dataset.loginReturn || './';
+    const raw = new URLSearchParams(location.search).get('next') || fallback;
     try {
       const resolved = new URL(raw, location.href);
       if (resolved.origin === location.origin) return resolved.pathname + resolved.search + resolved.hash;
     } catch (_) {}
-    return './';
+    return fallback;
   }
 
   const returnHref = safeReturnUrl();
@@ -28,7 +31,7 @@
   let pendingChallenge = '';
 
   function showError(el, msg) {
-    el.textContent = msg || '';
+    say(el, msg || '');
     el.hidden = !msg;
   }
 
@@ -39,12 +42,14 @@
     $('al-tab-login').setAttribute('aria-selected', isLogin ? 'true' : 'false');
     $('al-tab-register').classList.toggle('on', !isLogin);
     $('al-tab-register').setAttribute('aria-selected', !isLogin ? 'true' : 'false');
-    $('al-heading').textContent = isLogin ? 'Sign in' : 'Create account';
-    $('al-subtitle').textContent = isLogin
+    say('al-heading', isLogin ? 'Sign in' : 'Create account');
+    say('al-subtitle', document.body.dataset.loginProduct === 'Lorne'
+      ? 'Use your Okemo account to save memories in Lorne.'
+      : isLogin
       ? 'Use your Okemo account across Astra and Lorne.'
-      : 'One Okemo account works across Astra and Lorne.';
+      : 'One Okemo account works across Astra and Lorne.');
     $('al-password').autocomplete = isLogin ? 'current-password' : 'new-password';
-    $('al-submit').textContent = isLogin ? 'Next' : 'Create account';
+    say('al-submit', isLogin ? 'Next' : 'Create account');
     showError($('al-error'), '');
   }
 
@@ -55,9 +60,9 @@
     $('al-auth-form').hidden = true;
     $('al-signed-in').hidden = true;
     $('al-verify-form').hidden = false;
-    $('al-heading').textContent = kind === 'login' ? 'Check your email' : 'Confirm your email';
-    $('al-subtitle').textContent = 'Enter the 6-digit verification code we sent.';
-    $('al-verify-copy').textContent = 'Sent to ' + email;
+    say('al-heading', kind === 'login' ? 'Check your email' : 'Confirm your email');
+    say('al-subtitle', 'Enter the 6-digit verification code we sent.');
+    say('al-verify-copy', 'Sent to {email}', {email});
     $('al-resend').hidden = kind === 'login';
     $('al-code').value = '';
     showError($('al-verify-error'), '');
@@ -76,8 +81,8 @@
     $('al-auth-form').hidden = true;
     $('al-verify-form').hidden = true;
     $('al-signed-in').hidden = false;
-    $('al-heading').textContent = 'Signed in';
-    $('al-subtitle').textContent = 'Your Okemo account is active on this device.';
+    say('al-heading', 'Signed in');
+    say('al-subtitle', 'Your Okemo account is active on this device.');
     const name = (profile && (profile.username || profile.email)) || 'Okemo account';
     const email = (profile && profile.email) || '';
     $('al-account-name').textContent = name;
@@ -139,8 +144,8 @@
     }
     const btn = $('al-submit');
     btn.disabled = true;
-    const prevLabel = btn.textContent;
-    btn.textContent = mode === 'login' ? 'Signing in…' : 'Creating…';
+    const prevLabel = mode === 'login' ? 'Next' : 'Create account';
+    say(btn, mode === 'login' ? 'Signing in…' : 'Creating…');
     try {
       const endpoint = mode === 'login' ? 'login' : 'register';
       const res = await fetch(backendBase() + '/api/accounts/' + endpoint, {
@@ -173,7 +178,7 @@
       showError($('al-error'), 'Could not reach the account server.');
     } finally {
       btn.disabled = false;
-      btn.textContent = prevLabel;
+      say(btn, prevLabel);
     }
   });
 
@@ -187,7 +192,7 @@
     }
     const btn = $('al-verify-submit');
     btn.disabled = true;
-    btn.textContent = 'Verifying…';
+    say(btn, 'Verifying…');
     try {
       const endpoint = verifyKind === 'login' ? 'verify-login' : 'verify-email';
       const payload = verifyKind === 'login'
@@ -211,7 +216,7 @@
       showError($('al-verify-error'), 'Could not reach the account server.');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Verify';
+      say(btn, 'Verify');
     }
   });
 
@@ -219,7 +224,7 @@
     if (!pendingEmail) return;
     const btn = $('al-resend');
     btn.disabled = true;
-    btn.textContent = 'Sending…';
+    say(btn, 'Sending…');
     showError($('al-verify-error'), '');
     try {
       const res = await fetch(backendBase() + '/api/accounts/resend-verification', {
@@ -234,7 +239,7 @@
       showError($('al-verify-error'), 'Could not reach the account server.');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Resend';
+      say(btn, 'Resend');
     }
   });
 

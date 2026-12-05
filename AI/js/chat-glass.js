@@ -81,6 +81,7 @@
     const modelPicker = document.getElementById('chat-model-picker');
     const modelChevron = document.getElementById('chat-model-chevron');
     const thinkingEfforts = window.THINKING_EFFORTS;
+    const pickerModelName = model => (model?.name || 'Model').replace(/^Lorne\s+/, '');
     Object.entries(window.MODELS || {}).forEach(([key, model]) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -88,7 +89,7 @@
         button.setAttribute('data-liquid-design', '');
         button.dataset.modelKey = key;
         button.setAttribute('role', 'radio');
-        button.innerHTML = `<span>${model.name}</span><i data-feather="check" aria-hidden="true"></i>`;
+        button.innerHTML = `<span>${pickerModelName(model)}</span><i data-feather="check" aria-hidden="true"></i>`;
         button.addEventListener('click', () => {
             window.selectModel?.(key);
             setModelMenuOpen(false, true);
@@ -102,7 +103,7 @@
     }
     function syncHeaderControls() {
         const selected = Object.entries(window.MODELS || {}).find(([, model]) => model.id === window.currentModel?.id);
-        modelTriggerName.textContent = selected?.[1].name || window.currentModel?.name || 'Model';
+        modelTriggerName.textContent = pickerModelName(selected?.[1] || window.currentModel);
         modelTrigger.setAttribute('aria-label', `Choose model, current model ${modelTriggerName.textContent}`);
         modelOptions.querySelectorAll('.chat-model-option').forEach(button => {
             const active = button.dataset.modelKey === selected?.[0];
@@ -169,16 +170,16 @@
     const sidebarNavigation = document.getElementById('chat-mobile-navigation');
     const sidebarPanel = document.getElementById('sidebar');
     function syncSidebarControl() {
-        const collapsed = innerWidth < 1024
+        const collapsed = innerWidth < 768
             ? sidebarPanel.classList.contains('-translate-x-full')
             : document.body.classList.contains('sidebar-collapsed');
-        document.body.classList.toggle('sidebar-drawer-open', innerWidth < 1024 && !collapsed);
+        document.body.classList.toggle('sidebar-drawer-open', innerWidth < 768 && !collapsed);
         const button = document.getElementById('menu-toggle-btn');
         button.setAttribute('aria-label', collapsed ? 'Open sidebar' : 'Collapse sidebar');
         button.setAttribute('aria-expanded', String(!collapsed));
         button.setAttribute('aria-controls', 'sidebar-full-content');
         // The desktop rail keeps its toolbar, Settings and profile usable.
-        sidebar.inert = collapsed && innerWidth < 1024;
+        sidebar.inert = collapsed && innerWidth < 768;
     }
     new MutationObserver(syncSidebarControl).observe(sidebarPanel, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(syncSidebarControl).observe(document.body, { attributes: true, attributeFilter: ['class'] });

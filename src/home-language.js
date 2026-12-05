@@ -37,7 +37,8 @@
     title: 'OkemoVail — 對話、搜尋及寫作工具'
   };
   const english = {
-    pause: 'Pause background', lightTheme: 'Switch to light theme', darkTheme: 'Switch to dark theme'
+    pause: 'Pause background', lightTheme: 'Switch to light theme', darkTheme: 'Switch to dark theme',
+    entryLabel: 'Search the web or ask Lorne', entryPlaceholder: 'Search or ask anything', searchAction: 'Search the web', askAction: 'Ask Lorne', clearAction: 'Clear search'
   };
   const japanese = {
     skip: '本文へ移動', greeting: '僕はOkemoです.',
@@ -75,6 +76,8 @@
     Object.assign(chinese, window.LabsLanguageCopy.chinese);
     Object.assign(japanese, window.LabsLanguageCopy.japanese);
   }
+  Object.assign(chinese, {entryLabel: '搜尋網頁或向 Lorne 提問', entryPlaceholder: '搜尋或提出問題', searchAction: '搜尋網頁', askAction: '向 Lorne 提問', clearAction: '清除搜尋'});
+  Object.assign(japanese, {entryLabel: 'ウェブを検索、またはLorneに質問', entryPlaceholder: '検索、または質問', searchAction: 'ウェブを検索', askAction: 'Lorneに質問', clearAction: '検索をクリア'});
   // Save only authored copy. Never replace link children, input values or live controls.
   const bindings = [...document.querySelectorAll('[data-home-copy]')].map(node => ({node, key: node.dataset.homeCopy}));
   const attributes = [
@@ -83,7 +86,7 @@
     ['.lab-header nav', 'aria-label', 'navLabel'],
     ['.lab-footer-links', 'aria-label', 'footerLabel'],
     ['.lab-composer', 'aria-label', 'askLabel'],
-    ['#home-query', 'placeholder', 'placeholder'],
+    ['#home-query', 'placeholder', document.body.classList.contains('hp-search-home') ? 'entryPlaceholder' : 'placeholder'],
     ['.hp-brand', 'aria-label', 'brandLabel'],
     ['.hp-header nav', 'aria-label', 'navLabel'],
     ['.hp-footer-links', 'aria-label', 'footerLabel'],
@@ -123,7 +126,9 @@
     // Site-owned state keeps typography stable if the browser normalizes lang.
     root.dataset.homeLanguage = language;
     bindings.forEach(({node, key}) => {
-      node.textContent = text(key);
+      const copy = text(key);
+      node.textContent = language !== 'en' && node.closest('.hp-search-title')
+        ? copy.replace(/[.。]$/, '') : copy;
       if (key === 'greeting' && language === 'zh-Hant') {
         // Keep the introduction together; narrow screens break after the comma,
         // not between 我 and 是. Exact authored text is unchanged for copying/AT.
@@ -137,6 +142,10 @@
       }
     });
     attributes.forEach(({node, attribute, key}) => { node.setAttribute(attribute, text(key)); });
+    document.querySelectorAll('[data-home-entry]').forEach(node => {
+      node.setAttribute('aria-label', text(node.dataset.homeEntry));
+      node.title = text(node.dataset.homeEntry);
+    });
     labLabels.forEach(node => node.setAttribute('aria-label', text(node.dataset.labLabel)));
     document.title = text('title');
     button.lang = root.lang;

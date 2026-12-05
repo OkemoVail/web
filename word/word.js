@@ -2,6 +2,11 @@
         const BACKEND_URL = 'https://api.okemovail.com';
         const DOC_KEY = 'okemo_word_docs_v1';
         const LAST_KEY = 'okemo_word_last';
+        const wordText = (source, params) => window.SiteLanguage?.text(source, params) || source;
+        const wordSay = (node, source, params) => {
+            if (window.SiteLanguage) window.SiteLanguage.bind(node, source, params);
+            else node.textContent = source;
+        };
 
         let currentModel = 'Octan-1.2B';
         let isGenerating = false;
@@ -248,12 +253,11 @@
             const words = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0;
             const chars = text.length;
             const mins = Math.ceil(words / 200);
-            const read = mins < 1 ? '< 1 min read' : `${mins} min read`;
-
-            document.getElementById('st-words').textContent = `${words.toLocaleString()} word${words !== 1 ? 's' : ''}`;
-            document.getElementById('st-chars').textContent = `${chars.toLocaleString()} char${chars !== 1 ? 's' : ''}`;
-            document.getElementById('st-read').textContent = read;
-            document.getElementById('hdr-word-count').textContent = `${words.toLocaleString()} words`;
+            const locale = window.SiteLanguage?.locale;
+            wordSay(document.getElementById('st-words'), words === 1 ? '{count} word' : '{count} words', {count:words.toLocaleString(locale)});
+            wordSay(document.getElementById('st-chars'), chars === 1 ? '{count} char' : '{count} chars', {count:chars.toLocaleString(locale)});
+            wordSay(document.getElementById('st-read'), mins < 1 ? '< 1 min read' : '{count} min read', {count:mins.toLocaleString(locale)});
+            wordSay(document.getElementById('hdr-word-count'), '{count} words', {count:words.toLocaleString(locale)});
         }
 
         // ─── Document persistence ──────────────────────────────────────
@@ -266,14 +270,14 @@
 
         function markUnsaved() {
             const el = document.getElementById('st-save');
-            el.textContent = 'Unsaved changes';
+            wordSay(el, 'Unsaved changes');
             el.style.color = 'var(--accent)';
         }
 
         function markSaved() {
             const el = document.getElementById('st-save');
-            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            el.textContent = `Saved ${now}`;
+            const now = new Date().toLocaleTimeString(window.SiteLanguage?.locale, { hour: '2-digit', minute: '2-digit' });
+            wordSay(el, 'Saved {time}', {time:now});
             el.style.color = 'var(--text-tertiary)';
         }
 
@@ -304,13 +308,13 @@
         }
 
         function newDoc() {
-            if (editor.innerHTML.trim() && !confirm('Start a new document? Unsaved changes will be lost.')) return;
+            if (editor.innerHTML.trim() && !confirm(wordText('Start a new document? Unsaved changes will be lost.'))) return;
             editor.innerHTML = '';
             document.getElementById('doc-title').value = 'Untitled Document';
             localStorage.removeItem(LAST_KEY);
             updateStats();
             const el = document.getElementById('st-save');
-            el.textContent = 'Not saved';
+            wordSay(el, 'Not saved');
             el.style.color = 'var(--text-tertiary)';
         }
 
@@ -383,7 +387,7 @@
         let toastTimer = null;
         function showToast(msg) {
             const t = document.getElementById('ow-toast');
-            t.textContent = msg;
+            wordSay(t, msg);
             t.style.opacity = '1';
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 2200);

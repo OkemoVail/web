@@ -1,12 +1,11 @@
 // js/canvas.js
-window.canvasEnabled = localStorage.getItem('oaky_canvas_enabled') !== 'false';
+window.canvasEnabled = false;
 window.currentCanvasCode = '';
 window.currentCanvasLang = 'plaintext';
 window.monacoEditorInstance = null;
 
 function toggleCanvasSetting() {
     window.canvasEnabled = !window.canvasEnabled;
-    localStorage.setItem('oaky_canvas_enabled', window.canvasEnabled);
     if(window.showToast) {
         window.showToast(`Canvas mode ${window.canvasEnabled ? 'enabled' : 'disabled'}`);
     } else {
@@ -15,7 +14,7 @@ function toggleCanvasSetting() {
     if (window.updateUI) {
         window.updateUI();
     }
-    if (window.chatHistory && window.chatHistory.length > 0 && typeof window.save === 'function') {
+    if (typeof window.save === 'function') {
         window.save();
     }
 }

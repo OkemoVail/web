@@ -100,7 +100,8 @@
     if (last) time+=Math.min((now-last)/1000,.8) * (host.classList.contains('chat-empty-field') ? 2 : 1);
     last=now; busy=true;
     target=front===0?1:0;
-    const fullField=host.classList.contains('chat-empty-field') && matchMedia('(min-width: 1100px)').matches;
+    const fullField=host.hasAttribute('data-home-full-field') ||
+      (host.classList.contains('chat-empty-field') && matchMedia('(min-width: 1100px)').matches);
     worker.postMessage({id:++id,size:tier==='low'?96:144,time,buffer:target,theme:'light',fullField});
     watchdog=setTimeout(fail,2000);
   }

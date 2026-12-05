@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Lorne</title>
+<meta name="description" content="Sign in to your Okemo account to continue to Lorne and Memories.">
+<script>
+  (function () {
+    let stored; try { stored = localStorage.getItem('vail_theme'); } catch (_) {}
+    if (stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  })();
+</script>
+<link rel="stylesheet" href="../src/site.css?v=20261205-chat-memories-81">
+</head>
+<body data-page="astra-login" data-login-product="Lorne" data-login-return="chat.html?settings=memories">
+<div class="site-language-corner"><select class="site-language-select" data-site-language-select aria-label="Language" hidden><option value="en">English</option><option value="zh-Hant">繁體中文</option><option value="ja">日本語</option></select></div>
+<main class="al-shell">
+  <section class="al-card" aria-labelledby="al-heading">
+    <div class="al-intro">
+      <a class="al-brand" href="chat.html" aria-label="Back to Lorne">
+        <svg class="astra-compass" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3-2-7-2-10-1v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1Z"/><path d="M12 5v15"/></svg>
+        <span>Lorne</span>
+      </a>
+      <h1 id="al-heading">Sign in</h1>
+      <p id="al-subtitle" class="al-sub">Use your Okemo account to save memories in Lorne.</p>
+    </div>
+    <div class="al-pane">
+      <div id="al-signed-in" class="al-signed-in" hidden>
+        <div class="al-account-chip">
+          <span class="al-avatar" id="al-avatar" aria-hidden="true">O</span>
+          <div class="al-account-meta"><strong id="al-account-name">Okemo account</strong><span id="al-account-email"></span></div>
+        </div>
+        <div class="al-actions">
+          <button class="skuo skuo-neutral" id="al-signout-btn" type="button">Sign out</button>
+          <a class="skuo skuo-accent" id="al-continue-link" href="chat.html?settings=memories">Continue to Lorne</a>
+        </div>
+      </div>
+      <form id="al-auth-form" class="al-form" novalidate>
+        <div class="al-tabs" role="tablist" aria-label="Account mode">
+          <button class="al-tab on" id="al-tab-login" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button class="al-tab" id="al-tab-register" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <label class="al-field"><span>Email</span><input id="al-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label class="al-field"><span>Password</span><input id="al-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
+        <p id="al-error" class="al-error" role="alert" aria-live="polite" hidden></p>
+        <div class="al-actions"><a class="al-back-link" id="al-back-link" href="chat.html?settings=memories">Back to Lorne</a><button class="skuo skuo-accent" id="al-submit" type="submit">Next</button></div>
+      </form>
+      <form id="al-verify-form" class="al-form" hidden novalidate>
+        <p class="al-verify-copy" id="al-verify-copy">Enter the 6-digit code sent to your email.</p>
+        <label class="al-field"><span>6-digit code</span><input id="al-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="000000"></label>
+        <p id="al-verify-error" class="al-error" role="alert" aria-live="polite" hidden></p>
+        <div class="al-actions">
+          <button class="al-back-link" id="al-verify-back" type="button">Back</button>
+          <div class="al-actions-right"><button class="skuo skuo-neutral" id="al-resend" type="button">Resend</button><button class="skuo skuo-accent" id="al-verify-submit" type="submit">Verify</button></div>
+        </div>
+      </form>
+    </div>
+  </section>
+  <footer class="al-foot"><a href="chat.html">Lorne</a><a href="privacy.html">Privacy</a><a href="tos.html">Terms</a></footer>
+</main>
+<script src="js/cloud-storage.js?v=20261204-astra-profile-sync-8"></script>
+<script src="../src/site-language.js?v=20261205-site-languages-122"></script>
+<script src="../src/site-language-copy.js?v=20261205-site-languages-121"></script>
+<script src="../src/site-language-app-copy.js?v=20261205-site-languages-121"></script>
+<script src="../search/login.js?v=20261205-site-languages-121"></script>
+</body>
+</html>

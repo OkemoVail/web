@@ -116,6 +116,49 @@
 
   function mount() {
     if (!document.body) return;
+    // Site chrome is ordinary navigation. The standalone glass examples keep
+    // their own controls; they are not a skin for the website's title bars.
+    mountPlainNavigation();
+    return;
+  }
+
+  function mountPlainNavigation() {
+    var nav = document.createElement('nav');
+    nav.id = 'site-navigation-ready';
+    nav.className = 'ov-nav ov-nav--plain';
+    nav.setAttribute('data-lg-plain', '');
+    nav.setAttribute('aria-label', 'Primary');
+    var back = cfg.back;
+    var backHtml = back ? '<a class="ov-plain-back" href="' + esc(back.href || '/index.html') + '">' + CHEVRON_SVG + '<span>' + esc(back.label || 'Back') + '</span></a>' : '';
+    var plainLinks = links.map(function (link) {
+      return '<a href="' + esc(link.href) + '"' + (isExternal(link.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(link.label) + '</a>';
+    }).join('');
+    nav.innerHTML = backHtml + '<div class="ov-plain-actions">' +
+      '<div class="ov-plain-links">' + plainLinks + '</div>' +
+      '<details class="ov-plain-menu"><summary aria-label="Page navigation">Menu</summary><div>' + plainLinks + '</div></details>' +
+      (showThemeToggle ? '<button class="ov-plain-theme" type="button">' + MOON_SVG + SUN_SVG + '</button>' : '') +
+      (primary ? '<a class="ov-plain-primary" href="' + esc(primary.href) + '">' + esc(primary.label) + '</a>' : '') + '</div>';
+    document.body.insertBefore(nav, document.body.firstChild);
+    var theme = nav.querySelector('.ov-plain-theme');
+    function labelTheme() {
+      if (theme) theme.setAttribute('aria-label', document.documentElement.classList.contains('dark') ? 'Switch to light theme' : 'Switch to dark theme');
+    }
+    labelTheme();
+    if (theme) theme.addEventListener('click', function () {
+      var dark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('vail_theme', dark ? 'dark' : 'light'); } catch (_) {}
+      labelTheme();
+    });
+    new MutationObserver(labelTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+    var menu = nav.querySelector('details');
+    document.addEventListener('click', function (event) { if (!menu.contains(event.target)) menu.open = false; });
+    nav.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+    });
+  }
+
+  function mountLegacyNavigation() {
+    if (!document.body) return;
     var nav = document.createElement('nav');
     nav.id = 'site-navigation-ready';
     nav.className = 'ov-nav';

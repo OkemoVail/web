@@ -1,188 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terms of Service | Labs21</title>
-    <link rel="icon" type="image/x-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
-    <link rel="apple-touch-icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        (function () {
-            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-            function applyTheme(isDark) {
-                document.documentElement.classList.toggle('dark', isDark);
-            }
-            function resolveTheme() {
-                const stored = localStorage.getItem('vail_theme');
-                if (stored === 'dark') applyTheme(true);
-                else if (stored === 'light') applyTheme(false);
-                else applyTheme(mediaQuery.matches);
-            }
-            resolveTheme();
-            mediaQuery.addEventListener('change', () => {
-                const stored = localStorage.getItem('vail_theme');
-                if (!stored || stored === 'system') applyTheme(mediaQuery.matches);
-            });
-            window.addEventListener('storage', (e) => {
-                if (e.key === 'vail_theme') resolveTheme();
-            });
-        })();
-    </script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        parchment: 'var(--bg)',
-                        ivory: 'var(--bg-elevated)',
-                        'text-warm': 'var(--text-primary)',
-                        'olive-gray': 'var(--text-secondary)',
-                        'stone-gray': 'var(--text-tertiary)',
-                        rosewood: 'var(--accent)',
-                        'rose-light': 'var(--accent-light)',
-                        'border-cream': 'var(--border)',
-                        'border-warm': 'var(--border-strong)',
-                        'ring-warm': 'var(--shadow-ring)',
-                        'surf-dark': 'var(--surface-dark)',
-                        'deep-dark': 'var(--deep-dark)',
-                    },
-                    fontFamily: {
-                        serif: ['Century', 'Georgia', 'serif'],
-                        sans: ['Satoshi', 'Inter', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="../src/site.css?v=20261022-no-scroll-tint">
-    <link rel="stylesheet" href="../liquid-design/liquid-design.css?v=20261024-clear-visible">
-    <script src="../src/glass-navigation.js"></script>
-    <link rel="expect" href="#site-navigation-ready" blocking="render">
-    <script defer src="../liquid-design/liquid-design.js?v=20261024-adapt-fast"></script>
-    <script defer src="../src/liquid-design-site.js?v=20261007-api-audit"></script>
-    
-
-    
+    <title>Terms of Service | Lorne</title>
+    <meta name="description" content="Terms for using Lorne, including acceptable use, AI output, your content and service availability.">
+    <link rel="icon" href="https://avatars.githubusercontent.com/u/179893130?v=4">
+    <script src="../src/legal-pages.js?v=20261205-titlebars-88"></script>
+    <link rel="stylesheet" href="../src/site.css?v=20261205-titlebars-88">
 </head>
-
-<body data-page="tos"
-    class="home-base bg-parchment text-text-warm dark:bg-deep-dark min-h-screen flex flex-col font-sans selection:bg-rose-light selection:text-text-warm overflow-x-hidden">
-    <main class="max-w-4xl mx-auto px-6 pt-24 pb-12 lg:pt-28 lg:pb-24">
-        <div class="mb-16 text-center lg:text-left">
-            <h1 class="text-4xl md:text-6xl font-serif mb-6 tracking-tight">Terms of Service</h1>
-            <p class="text-gray-500 dark:text-gray-400 max-w-2xl text-lg leading-relaxed">
-                Relax — this isn't a 47-page document designed to trick you. We kept it human. By using Labs21, you
-                agree
-                to these terms.
-            </p>
-            <p class="text-gray-400 text-xs mt-4">Last updated: February 2026</p>
-        </div>
-
-
-        <div class="space-y-8">
-            <!-- TL;DR -->
-            <div class="card p-10 !bg-rosewood/10 !border-rosewood/20">
-                <div class="flex items-center gap-3 mb-4">
-                    <span class="text-2xl">⚡</span>
-                    <h2 class="text-sm font-black uppercase tracking-widest text-rosewood">TL;DR — The Quick Version
-                    </h2>
-                </div>
-                <ul class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
-                    <li>✅ Use Labs21 for legal, creative, and helpful things.</li>
-                    <li>🚫 Don't use it to harm people or generate illegal content.</li>
-                    <li>🤝 We provide this for free — please don't abuse it.</li>
-                    <li>🧠 AI can be wrong. Double-check important stuff.</li>
+<body data-page="tos" class="legal-page">
+    <a class="legal-skip" href="#document">Skip to terms</a>
+    <header class="legal-header">
+        <a class="legal-brand" href="index.html">Lorne</a>
+        <nav aria-label="Legal pages">
+            <a href="privacy.html">Privacy</a>
+            <a href="tos.html" aria-current="page">Terms</a>
+            <button type="button" class="legal-theme" hidden>Dark mode</button>
+            <a href="chat.html">Back to chat</a>
+        </nav>
+    </header>
+    <main id="document" class="legal-layout" tabindex="-1">
+        <aside class="legal-index">
+            <nav aria-label="On this page">
+                <p>On this page</p>
+                <a href="#agreement">Using Lorne</a>
+                <a href="#use">Acceptable use</a>
+                <a href="#output">AI output</a>
+                <a href="#content">Your content</a>
+                <a href="#accounts">Accounts and data</a>
+                <a href="#availability">Availability</a>
+                <a href="#responsibility">Responsibility</a>
+                <a href="#questions">Questions</a>
+            </nav>
+        </aside>
+        <article class="legal-document">
+            <header class="legal-intro">
+                <h1>Terms of Service</h1>
+                <p>These terms apply to your use of Lorne on this website, including chat, Canvas and account features.</p>
+                <p class="legal-date">Last updated <time datetime="2026-12-05">December 5, 2026</time></p>
+            </header>
+            <section id="agreement">
+                <h2>Using Lorne</h2>
+                <p>By using Lorne, you agree to these terms. If you do not agree, do not use the service. Lorne is a project maintained by OkemoVail.</p>
+                <p>You may use it for lawful activities such as writing, coding, research, learning and personal productivity.</p>
+            </section>
+            <section id="use">
+                <h2>Acceptable use</h2>
+                <p>Do not use the service to:</p>
+                <ul>
+                    <li>Generate illegal content or facilitate illegal activity.</li>
+                    <li>Harass, threaten or harm other people.</li>
+                    <li>Access another person’s account or data without permission.</li>
+                    <li>Spam, attack or disrupt the service or its servers.</li>
+                    <li>Attempt to reverse-engineer the AI service where prohibited by applicable law.</li>
                 </ul>
-            </div>
-
-            <!-- Sections -->
-            <div class="grid grid-cols-1 gap-6">
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">Acceptance</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                        When you open Labs21 and start chatting, you're agreeing to these Terms. If you do not agree,
-                        that's totally fine, just close the tab. No hard feelings.
-                    </p>
-                </div>
-
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">The Golden Rules</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-                        <div class="p-4 rounded-2xl bg-green-500/5 border border-green-500/10">
-                            <p class="text-[10px] font-black uppercase tracking-widest text-green-500 mb-3">✅ YOU CAN
-                            </p>
-                            <ul class="text-xs space-y-2 text-gray-500 dark:text-gray-400">
-                                <li>• Creative writing & coding</li>
-                                <li>• Research & learning</li>
-                                <li>• Sharing with friends</li>
-                                <li>• Personal productivity</li>
-                            </ul>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-red-500/5 border border-red-500/10">
-                            <p class="text-[10px] font-black uppercase tracking-widest text-red-500 mb-3">🚫 YOU CANNOT
-                            </p>
-                            <ul class="text-xs space-y-2 text-gray-500 dark:text-gray-400">
-                                <li>• Illegal content generation</li>
-                                <li>• Reverse-engineering AI</li>
-                                <li>• Spamming/attacking servers</li>
-                                <li>• Harassment or harm</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">AI Disclaimer</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                        AI models can hallucinate. Always verify important information. We aren't liable for decisions
-                        made based on AI output.
-                    </p>
-                </div>
-
-                <div class="card p-10">
-                    <h3 class="text-xl font-bold mb-4">Intellectual Property</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                        The interface and Labs21 metadata belong to us. Any content <strong>you</strong> generate —
-                        that's
-                        yours. Go build something cool.
-                    </p>
-                </div>
-
-            </div>
-
-            <footer class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800/50 text-center">
-                <p class="text-gray-400 text-xs mb-6">
-                    These terms govern your use of Labs21 and services operated by Okemo / ar12c.
-                </p>
-                <div class="flex justify-center gap-6">
-                    <a href="privacy.html"
-                        class="text-xs font-semibold text-gray-400 hover:text-rosewood transition-colors">← Privacy
-                        Policy</a>
-                    <a href="/AI/index.html"
-                        class="text-xs font-semibold text-gray-400 hover:text-rosewood transition-colors">Back to
-                        Home</a>
-                </div>
+            </section>
+            <section id="output">
+                <h2>AI output</h2>
+                <p>Lorne can produce incorrect facts, misleading citations or unsafe code. Check important information against reliable sources and review generated code before running it.</p>
+                <p>Responses are not a substitute for advice from a qualified medical, legal or financial professional. You are responsible for deciding whether an output is suitable for your situation.</p>
+            </section>
+            <section id="content">
+                <h2>Your content</h2>
+                <p>You keep your rights to the content you submit. Only upload material you have permission to use and share with the service.</p>
+                <p>We do not claim ownership of the content you generate with Lorne. This does not guarantee that an output is unique, eligible for copyright protection or free of third-party rights. Check those rights before publishing or distributing it.</p>
+                <p>The website interface and project materials remain the property of their respective owners. These terms do not override licences that apply to open-source code or third-party materials.</p>
+            </section>
+            <section id="accounts">
+                <h2>Accounts and data</h2>
+                <p>Keep your sign-in credentials and verification codes private. Sign out when using a shared device.</p>
+                <p>The <a href="privacy.html">Privacy Policy</a> explains browser storage, account sync and the information sent with requests. Keep your own backups of important work; browser storage and account sync are not a guarantee against data loss.</p>
+            </section>
+            <section id="availability">
+                <h2>Service availability</h2>
+                <p>Lorne is provided as available. Features may change, be interrupted or become unavailable. We do not guarantee uninterrupted access, a particular response time or error-free results.</p>
+                <p>Search results, external websites and any backend you configure separately are subject to their own terms. We do not control their content or availability.</p>
+            </section>
+            <section id="responsibility">
+                <h2>Responsibility</h2>
+                <p>To the extent permitted by applicable law, the service is provided without warranties, and the maintainer is not liable for losses arising from reliance on AI output or interruptions to the service.</p>
+                <p>Nothing in these terms excludes rights or liabilities that cannot be excluded under applicable law.</p>
+            </section>
+            <section id="questions">
+                <h2>Questions and changes</h2>
+                <p>Questions about the project can be directed to <a href="https://github.com/okemovail">OkemoVail on GitHub</a>. Do not include private account information in a public issue.</p>
+                <p>Revisions to these terms will be posted on this page with an updated date.</p>
+            </section>
+            <footer class="legal-footer">
+                <a href="privacy.html">Read the Privacy Policy</a>
+                <a href="#document">Back to top</a>
             </footer>
-        </div>
+        </article>
     </main>
-  <script>
-    window.NAV_CONFIG = {
-      variant: 'pages',
-      back: { label: 'Back to Labs21', href: '/AI/index.html' },
-      links: [
-        { label: 'Goals', href: '/AI/goals.html' },
-        { label: 'Research', href: '/AI/research.html' },
-        { label: 'Privacy', href: '/AI/privacy.html' },
-        { label: 'Terms', href: '/AI/tos.html' }
-      ],
-      primary: { label: 'Chat', href: '/AI/chat.html', icon: 'labs21' }
-    };
-  </script>
-  <script src="../src/nav.js"></script>
+<script src="../src/site-language.js?v=20261205-site-languages-121"></script>
+<script src="../src/site-language-copy.js?v=20261205-site-languages-121"></script>
+<script src="../src/site-language-app-copy.js?v=20261205-site-languages-121"></script>
+<script src="../src/site-language-legal-copy.js?v=20261205-site-languages-122"></script>
+<script src="../src/site-language-pages.js?v=20261205-site-languages-121"></script>
 </body>
-
 </html>

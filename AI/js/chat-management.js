@@ -2,7 +2,7 @@
 
 const TITLE_META_RE = /^(the user|user is|this (chat|conversation|is)|in this (chat|conversation))/i;
 
-const TITLE_SYSTEM_PROMPT = `You are Lorne Cadence naming this conversation for a sidebar list. Write ONE line (4-12 words) that makes the topic instantly obvious — someone scanning the list should know what this chat is at a glance.
+const TITLE_SYSTEM_PROMPT = `You are Lorne Cadance 2.5 naming this conversation for a sidebar list. Write ONE line (4-12 words) that makes the topic instantly obvious — someone scanning the list should know what this chat is at a glance.
 
 Voice: you at your most chaotic — puns, CAPS for emphasis, dry jokes, punctuation play (! ... —), lowercase by default. The joke decorates the topic; it never replaces it. If the digest shows the chat drifted between topics, name the arc or the dominant topic.
 
@@ -217,11 +217,12 @@ window.renameCurrentChat = () => {
 };
 
 window.save = () => {
-    if (!window.chatHistory.length) return;
+    const canvas = window.ChatCodeWorkspace?.snapshot();
+    if (!window.chatHistory.length && !canvas?.code && !window.canvasEnabled && !window.allChats[window.currentChatId]) return;
 
     const existingChat = window.allChats[window.currentChatId];
     let chatTitle = existingChat?.title;
-    const defaultFallbackTitle = window.chatHistory[0][0].substring(0, 30);
+    const defaultFallbackTitle = window.chatHistory[0]?.[0]?.substring(0, 30) || 'Canvas draft';
 
     if (!chatTitle || chatTitle === defaultFallbackTitle) {
         chatTitle = defaultFallbackTitle;
@@ -237,11 +238,12 @@ window.save = () => {
         isDeepResearch: window.isDeepResearch,
         isThinkingEnabled: window.isThinkingEnabled,
         thinkingEffort: window.thinkingEffort,
-        canvasEnabled: window.canvasEnabled
+        canvasEnabled: window.canvasEnabled,
+        ...(canvas ? { canvas } : {})
     };
     window.allChats[window.currentChatId] = chat;
 
-    window.StorageController.saveChat(chat).then(() => {
+    return window.StorageController.saveChat(chat).then(() => {
         if (typeof requestIdleCallback === 'function') {
             requestIdleCallback(() => {
                 window.renderHistory();
@@ -255,8 +257,10 @@ window.save = () => {
                 if (window.isGoogleSignedIn) window.syncChatsToGoogle();
             }, 100);
         }
+        return true;
     }).catch(err => {
         console.error('Save failed:', err);
+        return false;
     });
 };
 
@@ -282,7 +286,10 @@ window.delChat = async (id) => {
                 window.currentChatId = window.createId();
                 window.updateChatTokens();
                 window.chatHistory = [];
+                window.canvasEnabled = false;
+                window.ChatCodeWorkspace?.restore();
                 window.render();
+                window.updateUI();
             }
             window.renderHistory();
             window.updateStorageUsage();
@@ -294,10 +301,7 @@ window.delChat = async (id) => {
 window.loadChat = (id) => {
     if (!window.allChats[id]) return;
 
-    // Exit canvas when loading another chat
-    if (typeof window.closeCanvas === 'function') {
-        window.closeCanvas();
-    }
+    window.save();
 
     const chat = window.allChats[id];
     // Restore toggles if saved, or default to false
@@ -311,6 +315,7 @@ window.loadChat = (id) => {
     window.currentChatId = id;
     window.updateChatTokens();
     window.chatHistory = chat.history;
+    window.ChatCodeWorkspace?.restore(chat);
     const tokenDisplay = document.getElementById('token-count-display');
     if (tokenDisplay) tokenDisplay.innerText = window.formatTokenCount(chat.tokensUsed || 0);
     window.render();
@@ -318,7 +323,7 @@ window.loadChat = (id) => {
     if (window.updateTitleFeedbackUI) window.updateTitleFeedbackUI(id);
     window.renderHistory();
 
-    if (window.innerWidth < 1024 && window.els.sidebar) {
+    if (window.innerWidth < 768 && window.els.sidebar) {
         window.els.sidebar.classList.add('-translate-x-full');
         const overlay = document.getElementById('sidebar-overlay');
         if (overlay) overlay.style.display = 'none';
@@ -411,11 +416,8 @@ window.selectModel = (key) => {
     window.closeAllMenus();
 };
 
-window.resetChat = () => {
-    // Exit canvas when creating a new chat
-    if (typeof window.closeCanvas === 'function') {
-        window.closeCanvas();
-    }
+window.resetChat = ({ saveCurrent = true } = {}) => {
+    if (saveCurrent) window.save();
 
     // Evict KV cache for outgoing chat
     const oldChatId = window.currentChatId;
@@ -433,6 +435,7 @@ window.resetChat = () => {
     window.toggleSendIcon('send');
     if (window.isGenerating && window.currentJob) window.currentJob.cancel();
     window.currentChatId = window.createId(); window.chatHistory = []; window.isGenerating = false;
+    window.ChatCodeWorkspace?.restore();
     const tokenDisplay = document.getElementById('token-count-display');
     if (tokenDisplay) tokenDisplay.innerText = window.formatTokenCount(0);
 
@@ -441,7 +444,7 @@ window.resetChat = () => {
     document.body.classList.add("chat-empty");
     if (window.initChatUI) window.initChatUI();
 
-    if (window.innerWidth < 1024 && window.els.sidebar) {
+    if (window.innerWidth < 768 && window.els.sidebar) {
         window.els.sidebar.classList.add('-translate-x-full');
         const overlay = document.getElementById('sidebar-overlay');
         if (overlay) overlay.style.display = 'none';
@@ -454,12 +457,13 @@ window.clearAll = async () => {
     window.allChats = {};
     await window.StorageController.clearAll();
     if (window.isGoogleSignedIn) window.deleteChatsFromGoogle();
-    window.resetChat();
+    window.resetChat({ saveCurrent: false });
     window.renderHistory();
     window.updateStorageUsage();
 };
 
 window.switchToChat = async function (newChatId) {
+    window.save();
     if (window.KVContext) {
         const outgoing = window.currentChatId;
         if (outgoing && outgoing !== newChatId) {
@@ -470,6 +474,8 @@ window.switchToChat = async function (newChatId) {
     } else {
         window.currentChatId = newChatId;
     }
+    window.canvasEnabled = !!window.allChats[newChatId]?.canvasEnabled;
+    window.ChatCodeWorkspace?.restore(window.allChats[newChatId]);
 };
 
 window.updateStorageUsage = async () => {
