@@ -21,7 +21,9 @@ try {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   $zip = Join-Path $work $asset
   Invoke-WebRequest -UseBasicParsing "$base/$asset" -OutFile $zip
-  $checksum = (Invoke-WebRequest -UseBasicParsing "$base/$asset.sha256").Content.Split()[0]
+  $checksumFile = Join-Path $work "$asset.sha256"
+  Invoke-WebRequest -UseBasicParsing "$base/$asset.sha256" -OutFile $checksumFile
+  $checksum = (Get-Content -LiteralPath $checksumFile -Raw).Split()[0]
   if ($checksum -notmatch '^[a-f0-9]{64}$' -or (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne $checksum) { throw 'Checksum mismatch; nothing installed.' }
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $archive = [IO.Compression.ZipFile]::OpenRead($zip)
