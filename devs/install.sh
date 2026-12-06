@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-VERSION=0.1.0
-ASSET=mote-code-0.1.0-linux-x86_64.tar.gz
-BASE=https://github.com/OkemoVail/web/releases/download/mote-code-0.1.0
+VERSION=0.1.1
+BASE=https://github.com/OkemoVail/web/releases/download/mote-code-0.1.1
 fail() { printf 'Mote: %s\n' "$*" >&2; exit 1; }
-[[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail 'This preview supports Linux x86-64 only.'
-for tool in python3 curl tar getconf; do
+case "$(uname -s):$(uname -m)" in
+  Linux:x86_64) PLATFORM=linux-x86_64 ;;
+  Darwin:arm64) PLATFORM=macos-arm64 ;;
+  Darwin:x86_64) PLATFORM=macos-x86_64 ;;
+  *) fail 'Use Linux x86-64 or macOS Apple Silicon/Intel; Windows uses install.ps1.' ;;
+esac
+ASSET="mote-code-$VERSION-$PLATFORM.tar.gz"
+for tool in python3 curl tar; do
   command -v "$tool" >/dev/null || fail "Install $tool first."
 done
+if [[ "$PLATFORM" == linux-x86_64 ]]; then
 GLIBC="$(getconf GNU_LIBC_VERSION 2>/dev/null)" || fail 'glibc 2.39 or newer is required.'
 python3 - "$GLIBC" <<'PY' || fail 'glibc 2.39 or newer is required.'
 import sys
@@ -17,6 +23,7 @@ try:
 except (ValueError, AssertionError):
     sys.exit(1)
 PY
+fi
 DEST="$HOME/.local/share/mote-code/$VERSION"
 BIN="$HOME/.local/bin/mote"
 [[ ! -e "$DEST" && ! -L "$DEST" ]] || fail "Already installed at $DEST; refusing to overwrite."
@@ -39,6 +46,6 @@ with tarfile.open(p) as archive:
             raise SystemExit('Unsafe archive member')
 PY
 mkdir -p -- "$DEST" "$(dirname -- "$BIN")"
-tar -xzf "$WORK/$ASSET" --strip-components=1 -C "$DEST" --no-same-owner
+tar -xzf "$WORK/$ASSET" --strip-components=1 -C "$DEST"
 ln -s -- "$DEST/bin/mote" "$BIN"
 printf 'Mote Code %s installed.\nRun: export PATH="$HOME/.local/bin:$PATH"\nThen: cd your-project && mote\n' "$VERSION"

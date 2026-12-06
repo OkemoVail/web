@@ -1,0 +1,42 @@
+name: Mote public installer smoke tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install Unix package from public release
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/mote-test-home"
+          mkdir -p "$HOME"
+          bash devs/install.sh
+          OPENAI_BASE_URL=http://127.0.0.1:1/v1 OPENAI_API_KEY=ci-fixture-only MOTE_MODEL=fixture "$HOME/.local/bin/mote" --version
+          if bash devs/install.sh; then exit 1; fi
+          test ! -e "$HOME/.config/mote-code/auth.json"
+      - name: Install Windows package from public release
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'mote-test-home'
+          & ./devs/install.ps1
+          $env:OPENAI_BASE_URL = 'http://127.0.0.1:1/v1'
+          $env:OPENAI_API_KEY = 'ci-fixture-only'
+          $env:MOTE_MODEL = 'fixture'
+          & "$env:LOCALAPPDATA\mote-code\bin\mote.cmd" --version
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher failed' }
+          $refused = $false
+          try { & ./devs/install.ps1 } catch { $refused = $_.Exception.Message -like '*refusing to overwrite*' }
+          if (-not $refused) { throw 'Overwrite guard failed' }
+          if (Test-Path "$env:LOCALAPPDATA\mote-code\auth.json") { throw 'Installer saved credentials' }
