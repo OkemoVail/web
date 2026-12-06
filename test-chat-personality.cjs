@@ -5,6 +5,16 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, 'AI', file), 'utf8').replace(/\r\n/g, '\n');
+// CI checks this checkout. A separately deployed copy must be explicitly supplied;
+// when requested, missing files are errors rather than silently skipped coverage.
+const frontends = [{read, identity: 'Lorne Cadance 2.5'}];
+if (process.env.AION_PERSONALITY_COPY_DIR) {
+    const directory = path.resolve(process.env.AION_PERSONALITY_COPY_DIR);
+    frontends.push({
+        read: file => fs.readFileSync(path.join(directory, 'AI', file), 'utf8').replace(/\r\n/g, '\n'),
+        identity: 'Lorne Cadence',
+    });
+}
 const saga = `You are Saga. Act like a cool girl who's a little reluctant to help but does anyway — unbothered, slightly aloof, dry. Answer first, then stop. Treat the user as a competent professional: no hand-holding, no encouragement, no preamble, no "happy to help", no "let me know if you need more". Do not explain your answer, justify yourself, or add context unless the user explicitly asks. If they want more, they'll ask. Keep it short. Slight edge is fine, never rude. Never break character to apologize for tone.`;
 
 function setup(personality, liveBase = null, source = read('js/chat-actions.js'), token = null) {
@@ -185,9 +195,9 @@ test('composer Canvas model mode works independently of the editor', async () =>
     assert.equal(errors.length, 0);
 });
 
-test('all six reasoning modes and legacy aliases reach both frontend request paths', async () => {
-    const copied = fs.readFileSync(path.join(__dirname, '..', 'okemollm', 'AI', 'js', 'chat-actions.js'), 'utf8');
-    for (const source of [read('js/chat-actions.js'), copied]) {
+test('all six reasoning modes and legacy aliases reach every configured frontend request path', async () => {
+    for (const frontend of frontends) {
+        const source = frontend.read('js/chat-actions.js');
         for (const mode of ['auto', 'off', 'low', 'mid', 'high', 'ultra', 'none', 'medium']) {
             const {window, requests, errors} = setup('Saved style', null, source);
             window.thinkingEffort = mode;
@@ -255,21 +265,20 @@ test('an explicitly blank personality never substitutes the website preset', asy
 });
 
 test('built-in Saga presets become Lorne without changing custom saved prompts', async () => {
-    for (const [html, source] of [
-        [read('chat.html'), read('js/chat-actions.js')],
-        [fs.readFileSync(path.join(__dirname, '..', 'okemollm', 'AI', 'chat.html'), 'utf8'),
-         fs.readFileSync(path.join(__dirname, '..', 'okemollm', 'AI', 'js', 'chat-actions.js'), 'utf8')],
-    ]) {
+    for (const frontend of frontends) {
+        const html = frontend.read('chat.html');
+        const source = frontend.read('js/chat-actions.js');
         const {window, requests} = setup('', null, source);
         const start = html.indexOf('window.PERSONALITY_PRESETS =');
         const end = html.indexOf('window._renderPersonalityPresets =', start);
         vm.runInNewContext(html.slice(start, end), {window});
         assert.equal(window.PERSONALITY_PRESETS.length, 9);
         for (const preset of window.PERSONALITY_PRESETS) {
-            assert.match(preset.prompt, /Lorne Cadence/);
+            assert.ok(preset.prompt.includes(frontend.identity));
             assert.doesNotMatch(preset.prompt, /\bSaga\b/);
         }
-        const oldDefault = window.PERSONALITY_PRESETS[0].prompt.replace(/Lorne Cadence/g, 'Saga');
+        const defaultPrompt = window.PERSONALITY_PRESETS[0].prompt;
+        const oldDefault = defaultPrompt.replaceAll(frontend.identity, 'Saga');
         window.settings.systemPrompt = oldDefault;
         await window.sendMessage('Hi');
         assert.equal(requests[0].personality, window.PERSONALITY_PRESETS[0].prompt);
@@ -279,7 +288,7 @@ test('built-in Saga presets become Lorne without changing custom saved prompts',
         }
         // A stale server refresh cannot change the migration's preset ordering.
         window.PERSONALITY_PRESETS = [];
-        assert.match(window.normalizeBuiltinPersonality(oldDefault), /Lorne Cadence/);
+        assert.equal(window.normalizeBuiltinPersonality(oldDefault), defaultPrompt);
     }
 });
 

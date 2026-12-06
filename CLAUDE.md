@@ -1,5 +1,15 @@
 # CLAUDE.md
 
+GitHub contract diagnosis (2026-12-06): run 47609802321 failed because two
+tests unconditionally read ../okemollm, absent on hosted runners (ENOENT).
+The canonical preset assertion also had an outdated Cadence expectation;
+actual approved prompts say Lorne Cadance 2.5. Tests now always exercise this
+checkout and optionally include the separate copy via
+`AION_PERSONALITY_COPY_DIR=../okemollm npm test`; explicitly requested missing
+copies still fail. Identity expectations are copy-specific, and stale-refresh
+migration asserts exact prompt equality. No runtime branding or saved/custom
+personality changes. Node action deprecation warning was not the test failure.
+
 Publication request (2026-12-06): user asks git push of accumulated website
 changes. Fresh origin/main matches HEAD 9b40deb; include canonical website/
 regression changes, exclude local permissions, screenshots, taste scratch and
