@@ -11,6 +11,7 @@ spec.loader.exec_module(auth)
 os.environ['XDG_CONFIG_HOME'] = tempfile.mkdtemp()
 run = subprocess.run
 def diagnostic(*args, **kwargs):
+    kwargs['env'] = {key: value for key, value in kwargs['env'].items() if key.upper() != 'PSMODULEPATH'}
     result = run(*args, **kwargs)
     if result.returncode:
         print('[MOTE-ACL-REGRESSION]', result.stderr.decode(errors='replace'))
