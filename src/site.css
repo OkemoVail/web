@@ -11353,6 +11353,18 @@ font-family: 'Satoshi', 'Inter', sans-serif;
         background: var(--hp-header-opaque, #e8f5f3); --lgp-clear-fill: var(--hp-header-opaque, #e8f5f3); backdrop-filter: none; -webkit-backdrop-filter: none;
     }
 }
+/* Keep the globe and the engine's return clone in the selected header theme. */
+:is([data-page="home-flat"] .hp-header, [data-page="labs21"] .lab-header) .hp-language-menu :is(.hp-language, .lgc-exit) {
+    --liquid-design-color: var(--hp-header-ink);
+    color: var(--hp-header-ink);
+}
+@media (forced-colors: active) {
+    :is([data-page="home-flat"] .hp-header, [data-page="labs21"] .lab-header) .hp-language-menu { --lgp-clear-fill: ButtonFace; }
+    :is([data-page="home-flat"] .hp-header, [data-page="labs21"] .lab-header) .hp-language-menu:not(:has([aria-expanded="true"])) > .lgc-material {
+        background: ButtonFace; --lgp-clear-fill: ButtonFace;
+    }
+    :is([data-page="home-flat"] .hp-header, [data-page="labs21"] .lab-header) .hp-language-menu :is(.hp-language, .lgc-exit) { --liquid-design-color: ButtonText; color: ButtonText; }
+}
 [data-page="word"] .ow-header .wordmark { background: transparent; color: var(--word-ink); }
 [data-page="word"] .ow-header .hdr-btn { background: transparent; box-shadow: none; border: 0; }
 :is([data-page="editor"], [data-page="manage"]) > header .header-island {
