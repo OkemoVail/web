@@ -15,7 +15,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download mote-code-0.1.1 --repo OkemoVail/web --pattern mote-code-0.1.1-source.tar.gz
-          tar -xzf mote-code-0.1.1-source.tar.gz
+          gh release download mote-code-0.1.1 --repo OkemoVail/web --pattern mote-code-0.1.1-windows-source.tar.gz
+          tar -xzf mote-code-0.1.1-windows-source.tar.gz
       - name: Reproduce private credential save and load
         run: python scripts/test-mote-windows-acl.py
