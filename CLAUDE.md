@@ -1,5 +1,16 @@
 # CLAUDE.md
 
+Mote download (2026-12-06): fourth Home tool and /devs installation manual.
+Linux x86-64 preview requires glibc >=2.39 and Python 3. Installer verifies
+checksum/archive paths, refuses overwrite, does not authenticate or need sudo.
+Modified source/upstream MIT license accompany binary release. Four auth tests,
+248 isolated serialized CLI tests, npm 24 pass/4 optional skips and Chromium
+320/390/768/1440 both themes pass. Copy, no-JS command, bounded layout and four
+Home tools checked. Immediate scoped theme switching fixes contrast race.
+No live account/provider tool accuracy, Windows/macOS/ARM or full design-audit
+claim. Simple manual intentionally omits stock images/decorative motion.
+Only task-scoped changes copied into this clean origin/main publication tree.
+
 GitHub contract diagnosis (2026-12-06): run 47609802321 failed because two
 tests unconditionally read ../okemollm, absent on hosted runners (ENOENT).
 The canonical preset assertion also had an outdated Cadence expectation;

@@ -9427,7 +9427,7 @@ html:not([data-home-search-pointer]) [data-page="home-flat"] .hp-search:has(inpu
 [data-page="home-flat"] .hp-tools-story::after { top: 0; height: var(--hp-story-wave); mask: url('../images/home/hero-sine-wave.svg?v=20261203-grooves-2') center / 100% 100% no-repeat; }
 [data-page="home-flat"] .hp-tools-story-intro { display: block; }
 [data-page="home-flat"] .hp-tools-story h2 { font-size: 56px; line-height: 1.05; letter-spacing: -.04em; font-weight: 350; text-wrap: balance; overflow-wrap: anywhere; }
-[data-page="home-flat"] .hp-tools-story-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; margin-top: 56px; }
+[data-page="home-flat"] .hp-tools-story-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 56px; }
 [data-page="home-flat"] .hp-tools-story-list::after { content: ''; position: absolute; z-index: -1; left: calc((100% - 100cqw) / 2); bottom: 0; width: 100cqw; height: var(--hp-story-wave); background: var(--hp-story-fill); mask: url('../images/home/hero-sine-wave.svg?v=20261203-grooves-2') center / 100% 100% no-repeat; transform: scaleY(-1); pointer-events: none; }
 [data-page="home-flat"] .hp-tools-story article { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 [data-page="home-flat"] .hp-tools-story h3 { margin-bottom: 16px; font-size: 32px; line-height: 1.1; letter-spacing: -.025em; font-weight: 720; }
@@ -14919,4 +14919,53 @@ body[data-page="chat"] #sidebar .sb-profile-btn .sb-nav-icon { background: trans
   body[data-page="chat"] #send-btn > .lgp-material { background: ButtonFace !important; }
   body[data-page="chat"] #input-inner #send-btn { color: ButtonText !important; background: ButtonFace; }
   body[data-page="chat"] #chat-composer-dock .input-box-wrap { border-color: CanvasText; }
+}
+
+/* Mote download manual: site Satoshi, neutral canvas, the actual aqua mascot. */
+[data-page="mote-devs"] { --mote-ground: #fff; --mote-ink: #202020; --mote-stage: #f1f1f1; --mote-accent: #85ced1; margin: 0; background: var(--mote-ground); color: var(--mote-ink); font-family: 'Satoshi', sans-serif; font-size: 18px; line-height: 1.6; }
+.dark [data-page="mote-devs"] { --mote-ground: #202020; --mote-ink: #ededed; --mote-stage: #2c2c2c; }
+[data-page="mote-devs"], [data-page="mote-devs"] * { transition: none; }
+[data-page="mote-devs"] :is(pre, button, .mote-install) { color: var(--mote-ink); }
+[data-page="mote-devs"] :is(main, .mote-nav, .mote-footer) { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
+[data-page="mote-devs"] a { color: inherit; text-underline-offset: .2em; }
+[data-page="mote-devs"] button { font: inherit; color: inherit; background: var(--mote-stage); border: 0; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+[data-page="mote-devs"] button[hidden] { display: none; }
+[data-page="mote-devs"] :is(button, .mote-action):active { transform: scale(.97); }
+[data-page="mote-devs"] :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+[data-page="mote-devs"] .mote-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 24px; }
+[data-page="mote-devs"] .mote-nav nav { display: flex; align-items: center; gap: 24px; }
+[data-page="mote-devs"] .mote-intro { display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 40px; padding-block: 64px 80px; }
+[data-page="mote-devs"] h1 { font-size: clamp(56px, 7vw, 100px); line-height: 1; letter-spacing: -.05em; font-weight: 550; margin: 0 0 32px; }
+[data-page="mote-devs"] h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; letter-spacing: -.025em; font-weight: 550; margin: 0 0 24px; }
+[data-page="mote-devs"] p { margin: 0 0 24px; max-width: 65ch; }
+[data-page="mote-devs"] .mote-intro p { max-width: 42ch; font-size: 22px; }
+[data-page="mote-devs"] .mote-intro img { width: 100%; height: auto; image-rendering: pixelated; }
+[data-page="mote-devs"] .mote-action { display: inline-flex; align-items: center; gap: 32px; min-height: 48px; padding: 12px 24px; background: var(--mote-accent); color: #143b38; text-decoration: none; }
+[data-page="mote-devs"] main > section:not(.mote-intro) { margin-bottom: 80px; }
+[data-page="mote-devs"] .mote-install { background: var(--mote-stage); padding: 40px; }
+[data-page="mote-devs"] pre { margin: 24px 0; padding: 20px; background: var(--mote-ground); overflow-x: auto; font-size: 16px; line-height: 1.7; border: 0; border-radius: 0; box-shadow: none; }
+[data-page="mote-devs"] code { font-size: .9em; overflow-wrap: anywhere; }
+[data-page="mote-devs"] pre code { font-size: inherit; overflow-wrap: normal; }
+[data-page="mote-devs"] .mote-command pre { margin-bottom: 8px; }
+[data-page="mote-devs"] .mote-command button { background: var(--mote-accent); color: #143b38; }
+[data-page="mote-devs"] #mote-copy-status:empty { display: none; }
+[data-page="mote-devs"] .mote-connect { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; }
+[data-page="mote-devs"] .mote-connect > div { min-width: 0; }
+[data-page="mote-devs"] .mote-footer { padding-bottom: 40px; }
+[data-page="mote-devs"] .mote-footer p { margin-top: 24px; }
+@media (max-width: 900px) {
+  [data-page="mote-devs"] .mote-connect { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 600px) {
+  [data-page="mote-devs"] { font-size: 16px; }
+  [data-page="mote-devs"] :is(main, .mote-nav, .mote-footer) { width: calc(100% - 32px); }
+  [data-page="mote-devs"] .mote-nav { align-items: flex-start; }
+  [data-page="mote-devs"] .mote-nav nav { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  [data-page="mote-devs"] .mote-nav button { padding: 8px; }
+  [data-page="mote-devs"] .mote-intro { grid-template-columns: 1fr; gap: 16px; padding-block: 40px; }
+  [data-page="mote-devs"] .mote-intro img { width: 230px; justify-self: center; }
+  [data-page="mote-devs"] .mote-intro p { font-size: 20px; }
+  [data-page="mote-devs"] .mote-install { padding: 24px 16px; }
+  [data-page="mote-devs"] .mote-connect { grid-template-columns: 1fr; gap: 0; }
+  [data-page="mote-devs"] main > section:not(.mote-intro) { margin-bottom: 56px; }
 }

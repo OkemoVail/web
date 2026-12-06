@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mote Code — OkemoVail</title>
+  <meta name="description" content="Mote Code brings the Claw coding agent to your terminal. Download the Linux preview and connect an Okemo account or your own provider.">
+  <link rel="canonical" href="https://okemovail.com/devs/">
+  <script>try{const t=localStorage.getItem('vail_theme');document.documentElement.classList.toggle('dark',t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches))}catch{}</script>
+  <link rel="stylesheet" href="/src/site.css?v=mote-devs-1">
+  <script src="/src/mote-devs.js?v=mote-devs-1" defer></script>
+</head>
+<body data-page="mote-devs">
+  <header class="mote-nav"><a href="/">OkemoVail</a><nav aria-label="Mote"><a href="#install">Install</a><a href="#connect">Connect</a><button id="mote-theme" type="button" hidden>Change theme</button></nav></header>
+  <main>
+    <section class="mote-intro" aria-labelledby="mote-title">
+      <div><h1 id="mote-title">Mote Code</h1><p>A little companion for your terminal. Talk through a change, then build it with the Claw coding engine.</p><a class="mote-action" href="#install">Get Mote Code <span aria-hidden="true">↓</span></a></div>
+      <img src="/devs/mote.svg" width="360" height="240" alt="Mote: an aqua, rounded little character with antennae, dark slit eyes and a smile">
+    </section>
+    <section id="install" aria-labelledby="install-title" class="mote-install">
+      <h2 id="install-title">Meet your terminal.</h2>
+      <p>Linux x86-64 preview. Requires glibc 2.39 or newer, Python 3, curl and tar. No sudo, model download or account setup during installation.</p>
+      <div class="mote-command"><pre><code id="install-command">curl -fsSL https://okemovail.com/devs/install.sh | bash</code></pre><button id="mote-copy" type="button" hidden>Copy command</button></div>
+      <p id="mote-copy-status" role="status" aria-live="polite"></p>
+      <p>Prefer to read it first? <a href="/devs/install.sh">Inspect the installer</a> or <a href="https://github.com/OkemoVail/web/releases/tag/mote-code-0.1.0">download the archive and source</a>. The installer verifies the archive’s SHA-256 checksum, then installs to <code>~/.local/share/mote-code/0.1.0</code> with a <code>~/.local/bin/mote</code> launcher. It refuses to replace an existing installation.</p>
+      <pre><code>export PATH="$HOME/.local/bin:$PATH"
+cd your-project
+mote</code></pre>
+    </section>
+    <section id="connect" aria-labelledby="connect-title" class="mote-connect">
+      <h2 id="connect-title">Your account. Your model.</h2>
+      <div><p>First launch walks you through an Okemo account, an Okemo API key, or another OpenAI-compatible provider. Account sign-in uses the website’s email-code flow; provider setup asks for your base URL, API key and exact model ID.</p>
+      <pre><code>mote login     # Okemo account
+mote setup     # choose account or provider
+mote logout    # revoke account session / remove saved key</code></pre>
+      <p>Credentials are stored as private plaintext in <code>~/.config/mote-code/auth.json</code> (or your XDG config directory), not an encrypted keychain. Passwords are not saved. Use <code>OKEMO_API_KEY</code>, or <code>OPENAI_BASE_URL</code> + <code>OPENAI_API_KEY</code> + <code>MOTE_MODEL</code>, to supply keys without saving them through setup.</p></div>
+    </section>
+    <section aria-labelledby="work-title" class="mote-work">
+      <h2 id="work-title">Plan first. Build when ready.</h2>
+      <p><code>/plan</code> works from your conversation without executing tools or reading files. <code>/build</code> enables the upstream file and coding tools with permission checks. Double Esc clears an idle draft or asks an active turn to stop.</p>
+      <p>Run <code>mote --kitty</code> for a dedicated Kitty window with copy-on-select and scroll-wheel mappings. Other terminals keep their native selection behavior.</p>
+      <p>This is an early preview, not a promise that every model will call tools correctly. Third-party support uses OpenAI-compatible APIs, not native Anthropic or Gemini authentication. macOS, Windows and ARM binaries are not included.</p>
+    </section>
+  </main>
+  <footer class="mote-footer"><a href="/">Back to OkemoVail</a><p>Mote Code is a modified <a href="https://github.com/ultraworkers/claw-code">Claw Code</a>. Upstream MIT license and notices are included in the download.</p></footer>
+</body>
+</html>
