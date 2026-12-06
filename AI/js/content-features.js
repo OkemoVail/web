@@ -18,7 +18,6 @@ window.applyContentFeatures = (el) => {
         window.canvasEnabled = true;
         try { localStorage.setItem('oaky_canvas_enabled', 'true'); } catch (e) {}
         if (window.updateUI) window.updateUI();
-        if (window.showToast) window.showToast('Canvas auto-enabled for HTML');
     }
 
     const canvasOn = !window.ChatCodeWorkspace && window.canvasEnabled !== false;

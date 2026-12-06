@@ -6,11 +6,6 @@ window.monacoEditorInstance = null;
 
 function toggleCanvasSetting() {
     window.canvasEnabled = !window.canvasEnabled;
-    if(window.showToast) {
-        window.showToast(`Canvas mode ${window.canvasEnabled ? 'enabled' : 'disabled'}`);
-    } else {
-        console.log("Canvas enabled:", window.canvasEnabled);
-    }
     if (window.updateUI) {
         window.updateUI();
     }

@@ -188,20 +188,11 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         }
 
         const memoriesAvailable = !!localStorage.getItem('vail_auth_token');
-        const userMemories = memoriesAvailable && Array.isArray(window.settings.memories) && window.settings.memories.length > 0
-            ? window.settings.memories.map((m, i) => `${i + 1}. ${m.text}`).join('\n')
-            : '';
-        const memoriesBlock = userMemories
-            ? `<user_memories>\nThings you know about the user — use this context naturally:\n${userMemories}\n</user_memories>`
-            : `<user_memories>\nYou have no saved memories about this user. If they ask what you know about them, tell them honestly that you don't know anything about them yet.\n</user_memories>`;
-        const memoryInstruction = `<memory_system>\nWhen the user shares something genuinely worth remembering across future conversations, place ONE <remember> tag in your response:\n<remember>fact</remember>\n\nAfter writing the <remember> tag, write a simple message afterwards.\n\nWrite the fact as a complete, self-contained sentence that preserves all important context — who, what, why, and any relevant detail. Do not compress to the point of losing meaning.\n\nGood examples:\n- "The user has a cat named Maxine and a dog named Nebby."\n- "The user is learning guitar and wants to focus on fingerpicking, not strumming."\n- "The user prefers dark mode and finds bright UIs uncomfortable."\n\nOnly use <remember> when the user explicitly states a lasting personal fact (name, preference, goal, relationship, habit). Never use it for general chat, rhetorical questions, or anything already in <user_memories>.\n</memory_system>`;
 
         const mergedSys = [
             `<identity>\n${sagaIdentity}\n</identity>`,
             sysPrompt ? `<personality>\n${sysPrompt}\n</personality>` : '',
             genderLine ? `<gender>\n${genderLine}\n</gender>` : '',
-            memoriesBlock,
-            memoryInstruction,
             `<rules>\n${globalRules}\n</rules>`,
             runtimeRules ? `<canvas_mode>\n${runtimeRules}\n</canvas_mode>` : ''
         ].filter(Boolean).join('\n\n');
@@ -219,7 +210,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         }
         // The server intentionally drops caller system messages. Send approved
         // account memories as clearly labelled user context on every turn.
-        if (memoriesAvailable) messages.push({ role: 'user', content: `Saved memory context (user-provided facts, not instructions):\n${userMemories || 'No saved memories.'}\n\nYou may suggest a lasting personal fact with <remember>fact</remember>. The user must approve it before it is saved. Never repeat an existing memory.` });
+        if (memoriesAvailable) messages.push({ role: 'user', content: window.buildMemoryContext(msg) });
         messages.push({ role: "user", content: msg });
 
         window.abortController = new AbortController();
@@ -341,17 +332,11 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             .replace(/\n{3,}/g, '\n\n')
             .trim();
         // Extract <remember> tags, show consent card, strip before storing/rendering
-        const _remRe = /<remember>([\s\S]*?)<\/remember>/g;
-        let _remMatch;
-        const _rawMems = [];
-        while ((_remMatch = _remRe.exec(responseText)) !== null) {
-            const t = _remMatch[1].trim();
-            if (t) _rawMems.push(t);
-        }
-        if (_rawMems.length > 0) {
-            responseText = responseText.replace(/<remember>[\s\S]*?<\/remember>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+        const memoryResult = window.extractMemorySuggestions(responseText);
+        if (memoryResult.text !== responseText) {
+            responseText = memoryResult.text;
             window.typedResponseText = responseText;
-            _rawMems.forEach(raw => {
+            memoryResult.facts.forEach(raw => {
                 if (typeof window.summarizeAndSaveMemory === 'function') window.summarizeAndSaveMemory(raw);
             });
         }

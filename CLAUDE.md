@@ -1,5 +1,130 @@
 # CLAUDE.md
 
+Publication request (2026-12-06): user asks git push of accumulated website
+changes. Fresh origin/main matches HEAD 9b40deb; include canonical website/
+regression changes, exclude local permissions, screenshots, taste scratch and
+Python caches. Browser Memories theme regression passes; npm 23 pass/1 known
+Cadance-versus-Cadence expectation failure/4 skips. No branding changes to hide
+that baseline. Git push and live deployment are separate verification steps.
+
+Home Lorne page links (2026-12-06): user requests /AI/ rather than chat.html.
+Home tools/footer Lorne anchors now target /AI/. Direct Ask composer submit
+still targets chat with its query; Labs Chat entry unchanged. Local/unpublished.
+
+Mobile wave depth (2026-12-06): user requests shallower/smoother mobile waves
+on every page. Existing wave inventory is Home greeting/tools top+bottom and
+Labs21 hero. All <=600px now 10px (was 20px Home tools and 32px current greeting/
+Labs); original six-cycle SVG and desktop 32px unchanged. Greeting solid join
+and mobile gradient extension match 10px to avoid a flat strip. Chromium
+320/390/600/1440 both routes/themes verifies all depths and no root overflow.
+Asset mobile-wave-134; local only/unpublished, no runtime/backend changes.
+
+Labs21 dark controls (2026-12-06): user identifies /AI/ pale theme/language/
+Chat and adds bottom Pause. Reproduced all four white fills under .dark:
+shared header rules fell back to white because only Home owned theme tokens;
+Pause had fixed white pseudo fill. Labs header now owns matching theme-aware
+frost/ink tokens; Pause gets charcoal/light ink in dark with accessibility
+fallbacks. Shapes/blur/runtime unchanged. Chromium 390/1440 dark/light/dark
+checks pass all four actual fills and dark ink. Asset labs-dark-controls-133.
+Local only/unpublished; no backend, saved data or service changes.
+
+Memories dark list fix (2026-12-06): user screenshot shows white populated
+list in dark modal. Reproduced light-OS/dark-site list at near-white oklch(.985).
+List used Tailwind dark utilities rather than reliable site-owned theme rules.
+Scoped modal/Settings list now #292929 dark/#f8f8f8 light, row text uses site
+ink; dark badges/dividers explicit. No saved-memory or handler changes.
+tests/memories-dark.cjs fails before and passes after at 390/1440 with dark/
+light/dark reversal under light OS, isolated fixture/mocked API. npm baseline
+23 pass/1 existing Cadance/Cadence failure/4 skips. Asset memories-dark-132;
+local only/unpublished, no backend/service or real account changes.
+
+Transparent aqua tool icons (2026-12-06): user clarifies no icon background.
+Canvas/globe glyphs now Aqua Splash #85ced1 on transparent icon wrappers;
+grey chip hover retained. Asset tool-icons-aqua-131. Local only/unpublished.
+
+Search globe/grey hover (2026-12-06): user restores Search globe and wants
+grey rather than aqua hover highlights. Search chip now has matching globe
+tile; both chips keep blue icon tiles but hover/focus fills are #ededed/light,
+#383838/dark. Immediate feedback avoids inherited slow background transition.
+Compact <=350px spacing prevents restored globe overlapping Send. Chromium
+four widths/both themes passes actual grey hover, globe presence/Send bounds.
+Asset tool-chip-grey-130; local only/unpublished, no backend changes.
+
+Canvas chip icon/highlight (2026-12-06): user retains light-blue Canvas icon
+and requests hover highlight. Bottom Canvas chip now has layout glyph on Aqua
+Splash #85ced1 tile/dark teal ink; enabled chips highlight on hover/keyboard
+focus, existing X removal retained. CSS asset canvas-chip-highlight-129.
+Mocked isolated Chromium 320/390/900/1440 both themes passes actual icon fill,
+hover fill change, shared y/Send clearance and independent Canvas disable.
+npm baseline retains existing Cadance/Cadence failure. Local only/unpublished.
+
+Composer tool chips (2026-12-06): user requests bottom Canvas [x] Search [x].
+Enabled modes now show labelled removable chips in that order between Add and
+Send on expanded composer row; old inside-Add icon group hidden. Each chip
+disables only its own mode through existing handlers; editor/draft unchanged.
+Assets tool-chips-128. Isolated Chromium 320/390/900/1440px checks pass same-y,
+input/Send noncollision and real independent chip clicks/hiding. APIs mocked;
+no real chats/account mutation. npm baseline 23 pass/1 existing branding fail/
+4 skips. Local only, no backend edits or publication.
+
+Quiet Canvas toggle (2026-12-06): user requests removing the top Canvas mode
+enabled notification. Removed enable/disable toast and legacy HTML auto-enable
+toast only; mode state, updateUI, saving and selected composer marker retained.
+Assets canvas-quiet-127. Actual toggle isolated VM check passes both directions,
+two UI/save calls and zero toasts. npm baseline run before edits retains existing
+Cadance/Cadence failure. Local only; no publication or backend changes.
+
+Memory row buttons (2026-12-06): screenshot requests always-visible, same-y
+Regenerate/Delete. Shared Settings/modal row now has a horizontal, vertically
+centred action group, 44px targets/16px glyphs and accessible labels; hover-only
+opacity/vertical stack removed. Existing card appearance and handlers retained.
+CSS tag memory-actions-126. Chromium isolated fixture checks pass 320/390/900/
+1440px in both themes: visible non-hover actions, equal y centres, target sizes
+and bounds. APIs mocked, no real memory mutation. npm baseline retains existing
+Cadance/Cadence failure; local only, no backend changes or publication.
+
+Live chat 400 (2026-12-06): actual production Friend/Discord Friend requests
+exceeded backend 5% instruction budget. Compact versions now 368/371 characters,
+retaining casual tone and requested-design isolation. Canonical chat fallback
+and exact legacy transport mapping updated; no custom/saved profile mutation.
+Backend maps exact old Saga/Lorne preset copies in memory and serves compact
+presets from /api/system_prompts; live older frontend works without publication.
+Only serve-only aion-training.service restarted; training/tunnel/Passport untouched.
+Live browser legacy and compact requests HTTP 200; backend 18 tests pass.
+Frontend 23 pass/1 pre-existing Cadance/Cadence failure/4 skips. Local HTML change
+not published, no commit/push. Base identity and 5% budget remain unchanged.
+
+Astra mobile spacing (2026-12-06): user screenshot shows language/theme/PFP
+consuming the results query field. At <=768px results header now has three
+in-flow tracks: brand, full-width search, then language left/theme+account right,
+with 12px gaps and unchanged 44px controls. Desktop/home header, typography,
+search behavior and saved data retained. CSS tag astra-mobile-space-125.
+Chromium spacing regression passes four widths x three locales x both themes,
+including enlarged language text, query retention, suggestions bounds/Enter and
+no root overflow. Existing ten width/theme Astra desk interaction cases and
+helper/contracts pass; light phone and populated dark phone captures reviewed.
+Mocked APIs/isolated state only, no physical-device/Safari/live search proof.
+Local only; no backend/service/GPU/Passport changes or publication.
+
+Memory efficiency (2026-12-05): canonical web chat now sends one bounded memory
+context as user-level data on every signed-in turn, with concise suggestion rules
+that reach the backend (client system messages are discarded). Small profiles
+retain all unique facts; >8k-character profiles rank lexical matches then recency,
+include whole facts within an 8k JSON budget and disclose partial coverage.
+No embedding/model call added, stored facts/personality unchanged. Shared tag
+extraction ignores reasoning/code examples, caps suggestions at one/1000 chars,
+and strips incomplete tags. Consent/Save reject exact normalized duplicates;
+pending identical cards are suppressed, Save remains explicit and account-gated.
+Assets memory-efficiency-124. Node regressions added for bounds/dedup/extraction
+and real Save; existing Cadance-versus-Cadence preset failure remains untouched.
+No live model recall/semantic retrieval or browser/cloud persistence verification,
+backend/frontend copy sync, service/GPU/Passport access or publication performed.
+
+Local preview restart after publication (2026-12-05): prior background server
+was cancelled when the harness restarted. User requests restart; confirmed no
+8771 listener, restarted loopback-only Python static preview with a 24-hour
+timeout and verified Home HTTP 200. No backend/GPU restart or further publication.
+
 Website publication request (2026-12-05): user explicitly selects all accumulated
 website changes to main, not only the latest header fix or current feature branch.
 Exclude .claude/settings.local.json, .playwright-mcp/, .taste-skill/ and Python

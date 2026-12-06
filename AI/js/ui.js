@@ -142,8 +142,15 @@ window.updateUI = () => {
     if (plusActiveIcon) {
         // Thinking has no indicator here (the model trigger shows it); an empty
         // flex span still adds the button's gap and pushes "+" off centre.
-        plusActiveIcon.style.display = (window.isWebSearch || window.canvasEnabled) ? 'flex' : 'none';
+        plusActiveIcon.style.display = 'none';
     }
+
+    const activeTools = document.getElementById('composer-active-tools');
+    const canvasChip = document.getElementById('composer-canvas-chip');
+    const searchChip = document.getElementById('composer-search-chip');
+    if (activeTools) activeTools.hidden = !(window.canvasEnabled || window.isWebSearch);
+    if (canvasChip) canvasChip.hidden = !window.canvasEnabled;
+    if (searchChip) searchChip.hidden = !window.isWebSearch;
 
     window.refreshInputLayout?.();
 

@@ -36,7 +36,7 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
             )};
         }})}};
     };
-    vm.runInNewContext(source, {
+    vm.runInNewContext(read('js/utils.js') + '\n' + source, {
         window, fetch, localStorage: {getItem: key => key === 'vail_auth_token' ? token : null},
         console: {log() {}, warn() {}, error: (...args) => errors.push(args)}, AbortController, TextDecoder,
         clearInterval, setTimeout,
@@ -97,6 +97,60 @@ test('Search reaches the request and retired Research cannot activate', async ()
     await window.sendMessage('Answer without search');
     assert.equal(requests[1].web_search, false);
     assert.equal(errors.length, 0);
+});
+
+test('memory context deduplicates facts and bounds large profiles without changing saved data', async () => {
+    const {window, requests, errors} = setup('Saved style', null, undefined, 'fixture-token');
+    window.settings.memories = [{text: 'I prefer Python.'}, {text: '  I prefer PYTHON!  '},
+        ...Array.from({length: 100}, (_, i) => ({text: `My hobby ${i} is ${'gardening '.repeat(20)}.`})),
+        {text: 'My preferred Python framework is Django.'}];
+    const before = JSON.stringify(window.settings.memories);
+    await window.sendMessage('Which Python framework do I prefer?');
+    const context = requests[0].messages.at(-2).content;
+    assert.ok(context.length < 9000);
+    assert.match(context, /Django/);
+    assert.match(context, /subset/);
+    assert.match(context, /corrections take precedence/);
+    assert.match(context, /never claim it is already saved/);
+    assert.equal(JSON.stringify(window.settings.memories), before);
+    assert.ok(!requests[0].messages.filter(m => m.role === 'system').some(m => /Django/.test(m.content)));
+    window.settings.memories = [{text: 'I prefer Python.'}, {text: '  I prefer PYTHON!  '}];
+    assert.equal((window.buildMemoryContext('Python').match(/I prefer/g) || []).length, 1);
+    assert.equal(errors.length, 0);
+});
+
+test('memory extraction ignores reasoning and code and allows at most one bounded suggestion', () => {
+    const {window} = setup('');
+    const result = window.extractMemorySuggestions('<think><remember>Reasoning</remember></think>\n' +
+        '```xml\n<remember>Example</remember>\n```\n`<remember>Inline</remember>`\n' +
+        'Answer. <remember> I prefer  Python. </remember><remember>Second</remember>');
+    assert.equal(JSON.stringify(result.facts), JSON.stringify(['I prefer Python.']));
+    assert.ok(!result.text.includes('<remember>'));
+    assert.equal(window.extractMemorySuggestions('<think><remember>Not finished</remember>').facts.length, 0);
+    assert.equal(window.extractMemorySuggestions(`<remember>${'x'.repeat(1001)}</remember>`).facts.length, 0);
+    assert.equal(window.extractMemorySuggestions('Answer. <remember>unfinished').text, 'Answer.');
+});
+
+test('real memory Save rejects duplicates and signed-out writes', () => {
+    const html = read('chat.html');
+    const source = html.match(/window\.addMemory = function \(text, source\) \{[\s\S]*?\n        \};/)[0];
+    const {window} = setup('');
+    let saves = 0, syncs = 0, token = 'fixture';
+    window.settings.memories = [{text: 'I prefer Python.'}];
+    window.saveSettings = () => saves++;
+    window.syncProfileToCloud = () => syncs++;
+    window.renderMemoriesTab = () => {};
+    vm.runInNewContext(source, {window, localStorage: {getItem: () => token}});
+    assert.equal(window.addMemory('  I prefer PYTHON! ', 'model'), false);
+    assert.equal(saves, 0);
+    assert.equal(syncs, 0);
+    assert.equal(window.addMemory('My cat is named Maxine.', 'model'), true);
+    assert.equal(saves, 1);
+    assert.equal(syncs, 1);
+    token = null;
+    window.addMemory('PRIVATE', 'model');
+    assert.equal(window.settings.memories.length, 2);
+    assert.equal(saves, 1);
 });
 
 test('Canvas sends the active draft and files without replacing personality', async () => {
@@ -168,7 +222,7 @@ test('reply reasoning starts collapsed in both render and streaming paths', () =
         assert.match(source, /Thought process|<span>THINKING<\/span>/);
         assert.match(source, /<div class="thought-content" inert>/);
         assert.ok(!source.includes('class="thought-content expanded"'));
-        const version = script === 'render' ? 'lorne-cadence-20261202-canvas-files-46' : '20261205-chat-memories-81';
+        const version = script === 'render' ? 'lorne-cadence-20261202-canvas-files-46' : '20261205-memory-efficiency-124';
         assert.ok(read('chat.html').includes(`js/${script}.js?v=${version}`));
     }
 });
@@ -226,6 +280,31 @@ test('built-in Saga presets become Lorne without changing custom saved prompts',
         // A stale server refresh cannot change the migration's preset ordering.
         window.PERSONALITY_PRESETS = [];
         assert.match(window.normalizeBuiltinPersonality(oldDefault), /Lorne Cadence/);
+    }
+});
+
+test('compact friend presets preserve tone and migrate only exact built-ins on every turn', async () => {
+    const html = read('chat.html');
+    const start = html.indexOf('window.PERSONALITY_PRESETS =');
+    const end = html.indexOf('window._renderPersonalityPresets =', start);
+    const {window, requests} = setup('');
+    vm.runInNewContext(html.slice(start, end), {window});
+    const originals = vm.runInNewContext(html.slice(start, html.indexOf('// Rename only exact built-in', start)) + ';window.PERSONALITY_PRESETS', {window: {}});
+    for (const id of ['friend', 'discord-friend']) {
+        const old = originals.find(p => p.id === id).prompt;
+        const compact = window.PERSONALITY_PRESETS.find(p => p.id === id).prompt;
+        assert.ok(compact.length < 450);
+        assert.ok(compact.length < old.length / 3);
+        assert.match(compact, /chat only|only to chat/);
+        assert.match(compact, /requested style/);
+        for (const saved of [old, old.replace(/\bSaga\b/g, 'Lorne Cadance 2.5')]) {
+            assert.equal(window.normalizeBuiltinPersonality(saved), compact);
+            window.settings.systemPrompt = saved;
+            await window.sendMessage('Hi');
+            assert.equal(requests.at(-1).personality, compact);
+            assert.equal(window.settings.systemPrompt, saved);
+        }
+        assert.equal(window.normalizeBuiltinPersonality(old + ' My custom addition.'), old + ' My custom addition.');
     }
 });
 
@@ -316,7 +395,7 @@ test('refreshing backend presets cannot silently replace a saved website persona
 
 test('HTML cache-busts the fixed website entry scripts', () => {
     const html = read('chat.html');
-    assert.ok(html.includes('js/chat-actions.js?v=20261205-canvas-controls-82'));
+    assert.ok(html.includes('js/chat-actions.js?v=20261205-memory-efficiency-124'));
     for (const script of ['main']) {
         assert.ok(html.includes(`js/${script}.js?v=personality-20261202-attachment-compact-69`), `${script} needs a version bump`);
     }

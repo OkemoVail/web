@@ -7,19 +7,13 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
     if (thinkingPlaceholder) thinkingPlaceholder.remove();
 
     if (isFinal) {
-        // Extract <remember> tags → summarize via API, strip from displayed text
-        const rememberRe = /<remember>([\s\S]*?)<\/remember>/g;
-        let remMatch;
-        const rawMemories = [];
-        while ((remMatch = rememberRe.exec(text)) !== null) {
-            const memText = remMatch[1].trim();
-            if (memText) rawMemories.push(memText);
-        }
-        if (rawMemories.length > 0) {
-            text = text.replace(/<remember>[\s\S]*?<\/remember>/g, '').replace(/\n{3,}/g, '\n\n').trim();
+        // Same extraction as network completion; consent never needs another API call.
+        const memoryResult = window.extractMemorySuggestions(text);
+        if (memoryResult.text !== text) {
+            text = memoryResult.text;
             window.typedResponseText = text;
             if (window.chatHistory.length > 0) window.chatHistory[window.chatHistory.length - 1][1] = text;
-            rawMemories.forEach(raw => {
+            memoryResult.facts.forEach(raw => {
                 if (typeof window.summarizeAndSaveMemory === 'function') {
                     window.summarizeAndSaveMemory(raw);
                 }
