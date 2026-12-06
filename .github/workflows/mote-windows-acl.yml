@@ -1,0 +1,21 @@
+name: Mote Windows credential regression
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  credentials:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download mote-code-0.1.1 --repo OkemoVail/web --pattern mote-code-0.1.1-source.tar.gz
+          tar -xzf mote-code-0.1.1-source.tar.gz
+      - name: Reproduce private credential save and load
+        run: python scripts/test-mote-windows-acl.py
