@@ -2,6 +2,12 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {JSDOM} = require('jsdom');
 const {render} = require('./search/live-data.js');
+const fs = require('node:fs');
+
+test('live AI seed does not repeat the long feed description', () => {
+  const source = fs.readFileSync(require.resolve('./search/astra.js'), 'utf8');
+  assert.match(source, /r\.live_data \? '' : ' — ' \+ \(r\.description \|\| ''\)/);
+});
 
 test('weather renders timestamps, forecast and safe source without interpreting markup', () => {
   const dom = new JSDOM('<ul><li></li></ul>');

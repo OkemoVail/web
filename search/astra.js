@@ -1598,7 +1598,8 @@
     threadQuery = q;
     threadResults = results;
     const snippets = results.slice(0, 5)
-      .map((r, i) => '[' + (i + 1) + '] ' + (r.title || '') + ' — ' + (r.description || '') + ' (' + r.url + ')')
+      .map((r, i) => '[' + (i + 1) + '] ' + (r.title || '') +
+        (r.live_data ? '' : ' — ' + (r.description || '')) + ' (' + r.url + ')')
       .join('\n');
     thread = [{ role: 'user', content: q + '\n\nSources:\n' + (snippets || '(no sources — answer from knowledge)') }];
   }
