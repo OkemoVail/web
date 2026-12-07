@@ -3,6 +3,52 @@
 // Per-chat tracking of last sent system prompt — only re-send on first turn or change.
 const _sentSysPromptPerChat = {};
 
+// Use the server's source numbers, never infer a provider from answer text.
+window.safeSourceUrl = value => {
+    try {
+        const url = new URL(value);
+        return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
+    } catch { return null; }
+};
+window.sourcesButton = (pairIdx) => {
+    const sources = window.chatHistory[pairIdx]?.[5];
+    if (!Array.isArray(sources) || !sources.some(s => window.safeSourceUrl(s?.url))) return '';
+    return `<button type="button" onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View sources" aria-label="Sources"><i data-feather="link" class="w-4 h-4"></i><span>Sources</span><span class="sources-count">${sources.length}</span></button>`;
+};
+window.linkReplySources = (row, pairIdx) => {
+    const content = row.querySelector('.main-response-content');
+    const sources = window.chatHistory[pairIdx]?.[5];
+    if (!content || !Array.isArray(sources)) return;
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+        if (!walker.currentNode.parentElement.closest('a, code, pre, button, .katex')) nodes.push(walker.currentNode);
+    }
+    for (const node of nodes) {
+        const text = node.textContent;
+        const fragment = document.createDocumentFragment();
+        let end = 0;
+        for (const match of text.matchAll(/\[(\d+)\]/g)) {
+            const source = sources.find(s => Number(s?.idx) === Number(match[1]));
+            const url = window.safeSourceUrl(source?.url);
+            if (!url) continue;
+            fragment.append(document.createTextNode(text.slice(end, match.index)));
+            const link = document.createElement('a');
+            link.textContent = match[0];
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.title = `Source ${match[1]}: ${source.title || new URL(url).hostname}`;
+            fragment.append(link);
+            end = match.index + match[0].length;
+        }
+        if (end) {
+            fragment.append(document.createTextNode(text.slice(end)));
+            node.replaceWith(fragment);
+        }
+    }
+};
+
 window.handleAction = async () => {
     console.log("handleAction: isGenerating?", window.isGenerating);
     if (window.isGenerating) {
@@ -74,7 +120,7 @@ window.finalizeLastAIMessage = () => {
                 <button onclick="window.copyMsg(${pairIdx}, this)" class="ai-action-btn" title="Copy"><i data-feather="copy" class="w-4 h-4"></i></button>
                 <button onclick="window.regenMsg(${pairIdx})" class="ai-action-btn" title="Regenerate"><i data-feather="rotate-cw" class="w-4 h-4"></i></button>
                 ${window.factCheckButton?.(pairIdx) || ''}
-                ${sources.length ? `<button onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View ${sources.length} sources"><i data-feather="link" class="w-4 h-4"></i><span class="sources-count">${sources.length}</span></button>` : ''}
+                ${window.sourcesButton(pairIdx)}
             </div>
             <div class="ai-actions-right">
                 <button onclick="window.sendFeedback(${pairIdx}, 'good', this)" class="ai-action-btn feedback-btn" title="Good response"><i data-feather="thumbs-up" class="w-4 h-4"></i></button>
@@ -87,6 +133,7 @@ window.finalizeLastAIMessage = () => {
         window.refreshChatActionGlass?.(aiRow);
     }
 
+    window.linkReplySources(aiRow, window.chatHistory.length - 1);
     // 3. Settle scroll at the bottom.
     if (window.els.chatCont) window.els.chatCont.scrollTop = window.els.chatCont.scrollHeight;
 };
@@ -453,7 +500,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
 window.showSources = (idx) => {
     const entry = window.chatHistory[idx];
-    const sources = entry && entry[5];
+    const sources = Array.isArray(entry?.[5]) ? entry[5].filter(s => window.safeSourceUrl(s?.url)) : [];
     if (!sources || !sources.length) return;
 
     let overlay = document.getElementById('sources-modal-overlay');
@@ -461,6 +508,9 @@ window.showSources = (idx) => {
 
     overlay = document.createElement('div');
     overlay.id = 'sources-modal-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Sources');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:var(--z-dialog);background:rgba(0,0,0,0.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:1rem;animation:chat-fadeIn 0.18s ease;';
 
     const card = document.createElement('div');
@@ -474,7 +524,7 @@ window.showSources = (idx) => {
             <i data-feather="link" style="width:18px;height:18px;color:var(--accent-color);"></i>
             <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Sources <span style="color:var(--text-secondary);font-weight:500;font-size:0.85rem;">(${sources.length})</span></div>
         </div>
-        <button class="sources-close-btn" style="background:transparent;border:none;cursor:pointer;color:var(--text-secondary);padding:0.35rem;border-radius:8px;display:flex;">
+        <button aria-label="Close sources" class="sources-close-btn" style="background:transparent;border:none;cursor:pointer;color:var(--text-secondary);padding:0.35rem;border-radius:8px;display:flex;">
             <i data-feather="x" style="width:18px;height:18px;"></i>
         </button>
     `;
@@ -484,17 +534,18 @@ window.showSources = (idx) => {
 
     sources.forEach(s => {
         const item = document.createElement('a');
-        item.href = s.url || '#';
+        item.href = window.safeSourceUrl(s.url);
         item.target = '_blank';
         item.rel = 'noopener noreferrer';
         item.style.cssText = 'display:flex;gap:0.75rem;padding:0.85rem;border-radius:12px;border:1px solid var(--border);background:transparent;text-decoration:none;color:inherit;transition:background 0.15s ease, transform 0.15s ease;';
         item.onmouseenter = () => { item.style.background = 'var(--bg-hover, rgba(127,127,127,0.08))'; };
         item.onmouseleave = () => { item.style.background = 'transparent'; };
         const host = (() => { try { return new URL(s.url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
-        const safeTitle = (s.title || s.url || 'Untitled').replace(/[<>]/g, '');
-        const safeSnippet = (s.snippet || '').replace(/[<>]/g, '');
+        const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const safeTitle = escape(s.title || s.url || 'Untitled');
+        const safeSnippet = escape(s.snippet || '');
         item.innerHTML = `
-            <div style="flex:0 0 28px;height:28px;border-radius:8px;background:var(--accent-glow,rgba(127,127,127,0.12));color:var(--accent-color);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;">${s.idx || ''}</div>
+            <div style="flex:0 0 28px;height:28px;border-radius:8px;background:var(--accent-glow,rgba(127,127,127,0.12));color:var(--accent-color);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;">${escape(s.idx || '')}</div>
             <div style="min-width:0;flex:1;">
                 <div style="font-weight:600;font-size:0.88rem;color:var(--text-primary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${safeTitle}</div>
                 ${host ? `<div style="font-size:0.72rem;color:var(--text-secondary);margin-top:2px;">${host}</div>` : ''}
@@ -508,14 +559,23 @@ window.showSources = (idx) => {
     card.appendChild(list);
     overlay.appendChild(card);
 
-    const close = () => overlay.remove();
+    const previousFocus = document.activeElement;
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', esc); previousFocus?.focus(); };
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     header.querySelector('.sources-close-btn').addEventListener('click', close);
-    document.addEventListener('keydown', function esc(e) {
-        if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
-    });
+    function esc(e) {
+        if (e.key === 'Escape') close();
+        if (e.key === 'Tab') {
+            const targets = [...overlay.querySelectorAll('button, a[href]')];
+            const first = targets[0], last = targets.at(-1);
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+    }
+    document.addEventListener('keydown', esc);
 
     document.body.appendChild(overlay);
+    header.querySelector('.sources-close-btn').focus();
     if (window.feather) feather.replace({ 'stroke-width': 2 }, overlay);
 };
 

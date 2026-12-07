@@ -126,7 +126,7 @@ window.render = () => {
                             <button onclick="window.copyMsg(${pairIdx}, this)" class="ai-action-btn" title="Copy"><i data-feather="copy" class="w-4 h-4"></i></button>
                             <button onclick="window.regenMsg(${pairIdx})" class="ai-action-btn" title="Regenerate"><i data-feather="rotate-cw" class="w-4 h-4"></i></button>
                             ${window.factCheckButton?.(pairIdx) || ''}
-                            ${(sources && sources.length) ? `<button onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View ${sources.length} sources"><i data-feather="link" class="w-4 h-4"></i><span class="sources-count">${sources.length}</span></button>` : ''}
+                            ${window.sourcesButton(pairIdx)}
                         </div>
                         <div class="ai-actions-right">
                             <button onclick="window.sendFeedback(${pairIdx}, 'good', this)" class="ai-action-btn feedback-btn" style="${feedback === 'good' ? 'color:#22c55e' : ''}" title="Good response"><i data-feather="thumbs-up" class="w-4 h-4"></i></button>
@@ -139,6 +139,7 @@ window.render = () => {
             `;
             window.els.chatMsgs.appendChild(aiRow);
             window.applyContentFeatures(aiRow);
+            window.linkReplySources(aiRow, pairIdx);
         }
     });
 

@@ -59,6 +59,22 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
     return {window, requests, errors};
 }
 
+test('reply Sources is labelled and accepts only real HTTP source destinations', () => {
+    const window = {chatHistory: [['Question', 'Answer [1]', null, null, null,
+        [{idx:1, title:'Open-Meteo', url:'https://open-meteo.com/'}]]]};
+    vm.runInNewContext(read('js/chat-actions.js'), {window, URL});
+    assert.match(window.sourcesButton(0), /<span>Sources<\/span>/);
+    assert.match(window.sourcesButton(0), /window.showSources\(0\)/);
+    assert.equal(window.safeSourceUrl('https://open-meteo.com/'), 'https://open-meteo.com/');
+    for (const url of ['javascript:alert(1)', 'data:text/html,test', '/missing', null]) {
+        assert.equal(window.safeSourceUrl(url), null);
+    }
+    window.chatHistory[0][5] = [{idx:1, url:'javascript:alert(1)'}];
+    assert.equal(window.sourcesButton(0), '');
+    window.chatHistory[0][5] = [];
+    assert.equal(window.sourcesButton(0), '');
+});
+
 test('title requests explicitly name the task and language without modifying chats or personality', async () => {
     const requests = [];
     const window = {settings: {lang: 'ja', systemPrompt: saga}, currentModel: {id: 'saga-0.7b'}, randomSeed: () => 42};
@@ -455,7 +471,7 @@ test('reply reasoning starts collapsed in both render and streaming paths', () =
         assert.match(source, /Thought process|<span>THINKING<\/span>/);
         assert.match(source, /<div class="thought-content" inert>/);
         assert.ok(!source.includes('class="thought-content expanded"'));
-        const version = script === 'render' ? '20261207-fact-check-156' : '20261207-search-language-154';
+        const version = script === 'render' ? '20261208-sources-170' : '20261207-search-language-154';
         assert.ok(read('chat.html').includes(`js/${script}.js?v=${version}`));
     }
 });
@@ -631,7 +647,7 @@ test('HTML cache-busts the fixed website entry scripts', () => {
     assert.ok(html.includes('js/menus.js?v=20261207-history-outward-160'));
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
     for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
-        const version = ['chat-actions', 'render'].includes(file) ? '20261207-fact-check-156' : '20261207-search-language-154';
+        const version = ['chat-actions', 'render'].includes(file) ? '20261208-sources-170' : '20261207-search-language-154';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }
     assert.ok(html.includes('js/utils.js?v=20261207-memory-extractive-153'));

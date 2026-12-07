@@ -29,7 +29,8 @@ window.factoryReset = async () => {
  * Called by render.js when user clicks the Sources button on an AI message.
  * pairIdx is the index into window.chatHistory where sources are stored at [5].
  */
-window.showSources = (pairIdx) => {
+// Keep the safe, shared Sources dialog installed by chat-actions.js.
+window.showSources = window.showSources || ((pairIdx) => {
     const pair = window.chatHistory[pairIdx];
     if (!pair) return;
     const sources = pair[5];
@@ -67,4 +68,4 @@ window.showSources = (pairIdx) => {
     modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
     document.body.appendChild(modal);
     if (window.feather) feather.replace({ 'stroke-width': 2, 'width': 16, 'height': 16 }, modal);
-};
+});
