@@ -30,17 +30,16 @@
       <p id="mote-copy-status" role="status" aria-live="polite"></p>
       <p class="mote-install-note">Paste into your terminal (PowerShell on Windows). Then open your project and run <code>mote</code>.</p>
       <details class="mote-install-details"><summary>Requirements &amp; manual downloads</summary>
-        <p>Public 0.1.1 preview: Linux x86-64, macOS Apple Silicon / Intel, and Windows x64. Python 3 is required; Linux requires glibc 2.39 or newer. No sudo, model download or account setup during installation.</p>
-        <p>Inspect the <a href="/devs/install.sh">macOS/Linux installer</a> or <a href="/devs/install.ps1">Windows installer</a>, or <a href="https://github.com/OkemoVail/web/releases/tag/mote-code-0.1.1">download archives and source</a>. Installers verify SHA-256 and refuse to replace existing installations.</p>
-        <p>macOS/Linux installs under <code>~/.local/share/mote-code/0.1.1</code>; add <code>~/.local/bin</code> to PATH if needed. Windows installs under <code>%LOCALAPPDATA%\mote-code\0.1.1</code>; follow the printed launch command or add <code>%LOCALAPPDATA%\mote-code\bin</code> to your user PATH.</p>
+        <p>Public 0.1.2 preview: Linux x86-64, macOS Apple Silicon / Intel, and Windows x64. Python 3 is required; Linux requires glibc 2.39 or newer. No sudo, model download or account setup during installation.</p>
+        <p>Inspect the <a href="/devs/install.sh">macOS/Linux installer</a> or <a href="/devs/install.ps1">Windows installer</a>, or <a href="https://github.com/OkemoVail/web/releases/tag/mote-code-0.1.2">download archives and source</a>. Installers verify SHA-256 and refuse to replace existing installations.</p>
+        <p>macOS/Linux installs under <code>~/.local/share/mote-code/0.1.2</code>; add <code>~/.local/bin</code> to PATH if needed. Windows installs under <code>%LOCALAPPDATA%\mote-code\0.1.2</code>; follow the printed launch command or add <code>%LOCALAPPDATA%\mote-code\bin</code> to your user PATH.</p>
         <p>Packages are unsigned and not notarized. Follow your organization’s security policy; checksums are not code signing. If PowerShell blocks unsigned scripts, use the ZIP and its <code>bin\mote.cmd</code> launcher instead of changing system-wide policy. ARM Windows is not included.</p>
       </details>
     </section>
     <section id="connect" aria-labelledby="connect-title" class="mote-connect">
       <h2 id="connect-title">One Okemo account.</h2>
       <div><p>Mote belongs alongside <a href="/AI/">Lorne</a>, <a href="/search/">Astra</a> and <a href="/word/">Word</a> in Okemo Services. Connect your Okemo account to use Lorne, or bring an API key for another OpenAI-compatible model.</p>
-      <p>The public 0.1.1 downloads still use terminal account setup. The newer local preview opens immediately in the same terminal; <code>/login</code> opens Okemo Services in your browser for explicit approval, and <code>/logout</code> signs out without closing Mote. Browser approval uses the same Okemo session: signing out of that session also signs Mote out. That preview is not yet included in these downloads.</p>
-      <p>For the public packages, first launch walks you through account or provider setup. Provider setup asks for your base URL, API key and exact model ID.</p>
+      <p>Plain <code>mote</code> opens in your current terminal. Use <code>/login</code> for browser sign-in and explicit approval, or <code>mote setup</code> to choose an Okemo API key or another OpenAI-compatible provider. Only sign-in attempts expire after five minutes; successful sessions stay signed in. Dashboard <code>/logout</code> signs out without closing Mote.</p>
       <pre><code>mote login     # Okemo account
 mote setup     # choose account or provider
 mote logout    # revoke account session / remove saved key</code></pre>
@@ -49,7 +48,7 @@ mote logout    # revoke account session / remove saved key</code></pre>
     <section aria-labelledby="work-title" class="mote-work">
       <h2 id="work-title">Plan first. Build when ready.</h2>
       <p><code>/plan</code> works from your conversation without executing tools or reading files. <code>/build</code> enables the upstream file and coding tools with permission checks. Double Esc clears an idle draft or asks an active turn to stop.</p>
-      <p>Run <code>mote</code> in your project’s terminal. The local preview keeps the white composer at the bottom, shows activity beside the conversation, and copies visible text when you drag and release (requires terminal support for OSC52 clipboard writes). Public 0.1.1 packages instead offer an optional <code>mote --kitty</code> window on macOS/Linux; other terminals keep native selection.</p>
+      <p>Drag and release inside Mote to select and auto-copy visible text. Clipboard acceptance depends on your terminal’s OSC52 policy; Mote does not change global terminal settings. On macOS/Linux, <code>mote --kitty</code> remains an optional dedicated window.</p>
       <p>This is an early preview, not a promise that every model will call tools correctly. Third-party support uses OpenAI-compatible APIs, not native Anthropic or Gemini authentication. Native build and launcher smoke tests do not establish live model behavior or a full interactive test on each OS.</p>
     </section>
   </main>
