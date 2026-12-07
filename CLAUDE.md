@@ -1,5 +1,12 @@
 # CLAUDE.md
 
+Fact check icon (2026-12-07): user requests stacked tick/line and cross/line
+and no adjacent text. Existing button now uses18px outlined SVG in36px target,
+retaining localized accessible name/tooltip, handler and green/red highlights.
+Assets fact-icon-158. Local41 frontend tests and six mocked browser cases pass;
+scoped publication requested, unrelated work excluded. No backend/copy sync,
+real account/index/Passport access; live deployment not yet verified.
+
 Fact check inline highlights (2026-12-07): source-supported reply prose uses
 green fill/solid underline; contradicted uses red fill/wavy underline and verdict
 tooltips. Mixed/unverified/uncited claims stay neutral. Original history, code,

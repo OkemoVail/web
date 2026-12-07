@@ -7,7 +7,7 @@
         zh: ['事實查核', '正在查核來源…', '取消', '有證據支持', '與證據矛盾', '證據不一致', '未能核實'],
         ja: ['ファクトチェック', '出典を確認中…', 'キャンセル', '裏付けあり', '矛盾あり', '証拠が混在', '未確認']
     }[window.settings.lang] || ['Fact check', 'Checking sources…', 'Cancel', 'Supported', 'Contradicted', 'Mixed', 'Unverified']);
-    window.factCheckButton = idx => `<button type="button" onclick="window.factCheckReply(${idx})" class="ai-action-btn fact-check-btn" title="${labels()[0]}" aria-label="${labels()[0]}"><i data-feather="shield" class="w-4 h-4"></i><span>${labels()[0]}</span></button>`;
+    window.factCheckButton = idx => `<button type="button" onclick="window.factCheckReply(${idx})" class="ai-action-btn fact-check-btn" title="${labels()[0]}" aria-label="${labels()[0]}"><svg class="fact-check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 4-4M13 6h8M3 14l5 5m0-5-5 5M13 16.5h8"/></svg></button>`;
     const node = (tag, text, className) => {
         const el = document.createElement(tag);
         if (text) el.textContent = text;
