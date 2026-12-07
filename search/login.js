@@ -6,7 +6,7 @@
   window.SiteLanguage?.capture(document.body);
 
   function backendBase() {
-    if (returnHref.startsWith('/devs/auth.html?')) return 'https://api.okemovail.com';
+    if (/^\/devs\/auth(?:\.html)?\?/.test(returnHref)) return 'https://api.okemovail.com';
     let custom = '';
     try { custom = localStorage.getItem('vail_custom_backend_url') || ''; } catch (_) {}
     return (custom || 'https://api.okemovail.com').replace(/\/$/, '');
