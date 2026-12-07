@@ -23,7 +23,7 @@
       <h3>macOS / Linux</h3>
       <div class="mote-command"><pre><code id="install-command">curl -fsSL https://okemovail.com/devs/install.sh | bash</code></pre><button id="mote-copy" type="button" hidden>Copy command</button></div>
       <p id="mote-copy-status" role="status" aria-live="polite"></p>
-      <p>Prefer to read it first? <a href="/devs/install.sh">Inspect the installer</a> or <a href="https://github.com/OkemoVail/web/releases/tag/mote-code-0.1.1">download the archives and source</a>. The installer chooses your architecture and verifies SHA-256, then installs to <code>~/.local/share/mote-code/0.1.1</code> with a <code>~/.local/bin/mote</code> launcher. It refuses to replace an existing installation.</p>
+      <p>Prefer to read it first? <a href="/devs/install.sh">Inspect the installer</a> or <a href="https://github.com/OkemoVail/web/releases/tag/mote-code-0.1.2">download the archives and source</a>. The installer chooses your architecture and verifies SHA-256, then installs to <code>~/.local/share/mote-code/0.1.2</code> with a <code>~/.local/bin/mote</code> launcher. It refuses to replace an existing installation.</p>
       <pre><code>export PATH="$HOME/.local/bin:$PATH"
 cd your-project
 mote</code></pre>
@@ -31,12 +31,12 @@ mote</code></pre>
       <pre><code>Invoke-WebRequest https://okemovail.com/devs/install.ps1 -OutFile mote-install.ps1
 Get-Content .\mote-install.ps1
 &amp; .\mote-install.ps1</code></pre>
-      <p><a href="/devs/install.ps1">Inspect the Windows installer</a> before running it. It verifies SHA-256 and installs under <code>%LOCALAPPDATA%\mote-code\0.1.1</code>. Follow its printed command to launch, or add <code>%LOCALAPPDATA%\mote-code\bin</code> to your user PATH. If your policy blocks unsigned scripts, use the ZIP download and run its <code>bin\mote.cmd</code>; no system-wide policy change is needed.</p>
+      <p><a href="/devs/install.ps1">Inspect the Windows installer</a> before running it. It verifies SHA-256 and installs under <code>%LOCALAPPDATA%\mote-code\0.1.2</code>. Follow its printed command to launch, or add <code>%LOCALAPPDATA%\mote-code\bin</code> to your user PATH. If your policy blocks unsigned scripts, use the ZIP download and run its <code>bin\mote.cmd</code>; no system-wide policy change is needed.</p>
       <p>These are unsigned preview packages, not notarized macOS apps or signed Windows installers. Follow your organization’s security policy; checksum verification is not code signing. ARM Windows is not included.</p>
     </section>
     <section id="connect" aria-labelledby="connect-title" class="mote-connect">
       <h2 id="connect-title">Your account. Your model.</h2>
-      <div><p>First launch walks you through an Okemo account, an Okemo API key, or another OpenAI-compatible provider. Account sign-in uses the website’s email-code flow; provider setup asks for your base URL, API key and exact model ID.</p>
+      <div><p>Plain <code>mote</code> opens in your current terminal. Use <code>/login</code> for browser sign-in and explicit approval, or <code>mote setup</code> to choose an Okemo API key or another OpenAI-compatible provider. Only sign-in attempts expire after five minutes; successful sessions stay signed in. Dashboard <code>/logout</code> signs out without closing Mote.</p>
       <pre><code>mote login     # Okemo account
 mote setup     # choose account or provider
 mote logout    # revoke account session / remove saved key</code></pre>
@@ -45,7 +45,7 @@ mote logout    # revoke account session / remove saved key</code></pre>
     <section aria-labelledby="work-title" class="mote-work">
       <h2 id="work-title">Plan first. Build when ready.</h2>
       <p><code>/plan</code> works from your conversation without executing tools or reading files. <code>/build</code> enables the upstream file and coding tools with permission checks. Double Esc clears an idle draft or asks an active turn to stop.</p>
-      <p>On macOS/Linux, run <code>mote --kitty</code> for a dedicated Kitty window with copy-on-select and scroll-wheel mappings. Windows Terminal and other terminals keep their native selection behavior.</p>
+      <p>Drag and release inside Mote to select and auto-copy visible text. Clipboard acceptance depends on your terminal’s OSC52 policy; Mote does not change global terminal settings. On macOS/Linux, <code>mote --kitty</code> remains an optional dedicated window.</p>
       <p>This is an early preview, not a promise that every model will call tools correctly. Third-party support uses OpenAI-compatible APIs, not native Anthropic or Gemini authentication. Native build and launcher smoke tests do not establish live model behavior or a full interactive test on each OS.</p>
     </section>
   </main>

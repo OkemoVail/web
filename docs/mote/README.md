@@ -16,8 +16,9 @@ The Windows PowerShell module-path fix is included in the unified source.
 - Source asset: `mote-code-0.1.2-source.tar.gz`
 
 The native workflow verifies that exact source before building four platforms.
-Existing assets are never silently overwritten. Installer links should move to
-0.1.2 only after all native packages and checksums have been published.
+Existing assets are never silently overwritten. All four native builds and
+launcher/private-credential smoke tests passed in run `47778485381`; packages
+and checksums are published. Installer links now target 0.1.2.
 
 Local release-snapshot checks: 253 serialized Rust CLI tests and 18 isolated
 Python auth tests passed. See `RELEASE-0.1.2.md` for behavior and verification
