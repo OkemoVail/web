@@ -10808,13 +10808,13 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 /* Layout display rules must not reveal inactive account steps. */
 [data-page="astra-login"] [hidden] { display: none !important; }
 [data-page="astra-login"] :is(button, input, a.skuo) { font-family: inherit; }
-[data-page="astra-login"] .al-shell { width: min(520px, 100%); display: flex; flex-direction: column; gap: 18px; }
+[data-page="astra-login"] .al-shell { width: min(860px, 100%); display: flex; flex-direction: column; gap: 18px; }
 [data-page="astra-login"] .al-card {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px;
   padding: 40px; border-radius: 24px; background: var(--bg-white);
-  border: 1px solid var(--border-strong); align-items: start;
+  border: 1px solid var(--border-strong); align-items: center;
 }
-[data-page="astra-login"] .al-intro { text-align: center; min-width: 0; }
+[data-page="astra-login"] .al-intro { text-align: left; min-width: 0; }
 [data-page="astra-login"] .al-services { margin: 0 0 12px; font-size: 16px; font-weight: 500; color: var(--text-secondary); }
 [data-page="astra-login"] .al-brand {
   display: inline-flex; align-items: center; gap: 10px;
@@ -10827,7 +10827,7 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 [data-page="astra-login"] h1 { margin: 22px 0 10px; font-size: 32px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
 [data-page="astra-login"] .al-sub { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
 [data-page="astra-login"] .al-pane { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-[data-page="astra-login"] .al-pane > :is(.al-verify-copy, .al-error) { text-align: center; overflow-wrap: anywhere; line-height: 1.5; }
+[data-page="astra-login"] .al-pane > :is(.al-verify-copy, .al-error) { text-align: left; overflow-wrap: anywhere; line-height: 1.5; }
 [data-page="astra-login"] .al-form { display: flex; flex-direction: column; gap: 16px; }
 [data-page="astra-login"] .al-tabs {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -10850,7 +10850,7 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 [data-page="astra-login"] .al-error { margin: 0; font-size: 13px; color: #c43d35; }
 .dark [data-page="astra-login"] .al-error { color: #ff8c82; }
 [data-page="astra-login"] .al-actions {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 8px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 8px;
 }
 [data-page="astra-login"] .al-actions-right { display: flex; align-items: center; gap: 8px; }
 [data-page="astra-login"] .al-back-link {
@@ -10878,7 +10878,7 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 [data-page="astra-login"] .al-account-meta { display: flex; flex-direction: column; min-width: 0; }
 [data-page="astra-login"] .al-account-meta strong { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 [data-page="astra-login"] .al-account-meta span { font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; }
-[data-page="astra-login"] .al-foot { display: flex; justify-content: center; gap: 20px; padding: 0 8px; font-size: 12px; }
+[data-page="astra-login"] .al-foot { display: flex; justify-content: flex-end; gap: 20px; padding: 0 8px; font-size: 12px; }
 [data-page="astra-login"] .al-foot a { color: var(--text-secondary); text-decoration: none; }
 [data-page="astra-login"] .al-foot a:hover { color: var(--text-primary); }
 @media (max-width: 720px) {
