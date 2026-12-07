@@ -14,12 +14,93 @@
         if (className) el.className = className;
         return el;
     };
+    const clearHighlights = bubble => {
+        bubble.querySelectorAll('mark.fact-check-highlight').forEach(mark => mark.replaceWith(...mark.childNodes));
+        bubble.querySelector('.main-response-content')?.normalize();
+    };
+    const highlightClaims = (bubble, result) => {
+        const content = bubble.querySelector('.main-response-content');
+        if (!content) return;
+        // Match rendered prose, not HTML or markdown syntax. Never touch code,
+        // reasoning, math, buttons or their handlers, or change the saved reply.
+        const excluded = 'pre, code, .katex, .MathJax, button, script, style';
+        const blocks = 'p, li, h1, h2, h3, h4, h5, h6, td, th';
+        const groups = new Map();
+        const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const text = walker.currentNode;
+            const block = text.parentElement.closest(blocks) || content;
+            if (!groups.has(block)) groups.set(block, []);
+            groups.get(block).push(text);
+        }
+        const normalize = text => text.replace(/\s+/g, ' ').trim();
+        const claims = (result.claims || []).slice(0, 8).map(claim => {
+            const template = document.createElement('template');
+            template.innerHTML = marked.parse(window.sanitizeText(String(claim.claim || '')));
+            const supported = claim.verdict === 'supported';
+            const contradicted = claim.verdict === 'contradicted';
+            const cited = (claim.citations || []).some(idx => result.sources?.some(source =>
+                source.idx === idx && /^https?:\/\//i.test(source.url)));
+            return {text: normalize(template.content.textContent),
+                verdict: cited && (supported || contradicted) ? claim.verdict : null,
+                label: labels()[supported ? 3 : 4]};
+        }).filter(claim => claim.text && claim.verdict);
+        for (const texts of groups.values()) {
+            let prose = '';
+            const positions = [];
+            for (const text of texts) {
+                if (text.parentElement.closest(excluded)) { prose += '\0'; positions.push(null); continue; }
+                for (let offset = 0; offset < text.length; offset++) {
+                    const char = /\s/.test(text.data[offset]) ? ' ' : text.data[offset];
+                    if (char === ' ' && prose.endsWith(' ')) continue;
+                    prose += char;
+                    positions.push({text, offset});
+                }
+            }
+            const occupied = new Set();
+            const segments = [];
+            for (const claim of claims) {
+                let start = prose.indexOf(claim.text);
+                while (start !== -1) {
+                    const end = start + claim.text.length;
+                    // No substring colouring inside a different word or an
+                    // overlapping assessment; missing matches stay uncoloured.
+                    const word = char => char && /[\p{L}\p{N}_]/u.test(char);
+                    if (!(word(claim.text[0]) && word(prose[start - 1])) &&
+                        !(word(claim.text.at(-1)) && word(prose[end])) &&
+                        !positions.slice(start, end).some((pos, i) => !pos || occupied.has(start + i))) {
+                        let segment;
+                        for (let i = start; i < end; i++) {
+                            occupied.add(i);
+                            const pos = positions[i];
+                            if (!segment || segment.text !== pos.text) {
+                                segment = {text: pos.text, start: pos.offset, end: pos.offset + 1, claim};
+                                segments.push(segment);
+                            } else segment.end = pos.offset + 1;
+                        }
+                    }
+                    start = prose.indexOf(claim.text, end);
+                }
+            }
+            // Split from the end so earlier offsets and inline formatting hold.
+            segments.sort((a, b) => texts.indexOf(b.text) - texts.indexOf(a.text) || b.start - a.start);
+            for (const segment of segments) {
+                const selected = segment.text.splitText(segment.start);
+                selected.splitText(segment.end - segment.start);
+                const mark = node('mark', '', `fact-check-highlight fact-check-${segment.claim.verdict}`);
+                mark.title = segment.claim.label;
+                selected.replaceWith(mark);
+                mark.append(selected);
+            }
+        }
+    };
     window.refreshFactChecks = () => {
         for (const state of active) {
             if (state.chat !== window.currentChatId || !window.chatHistory.includes(state.pair) || state.pair[1] !== state.answer) state.controller.abort();
         }
         window.els.chatMsgs?.querySelectorAll('[data-fact-check-pair]').forEach(bubble => {
             bubble.querySelector('.fact-check-results')?.remove();
+            clearHighlights(bubble);
             const pair = window.chatHistory[Number(bubble.dataset.factCheckPair)];
             const state = pair && checks.get(pair);
             if (!state || state.answer !== pair[1]) return;
@@ -36,7 +117,11 @@
             if (state.error) panel.append(node('p', state.error));
             if (state.result) {
                 const result = state.result;
-                panel.append(node('p', result.note, 'fact-check-note'));
+                highlightClaims(bubble, result);
+                const details = node('details', '', 'fact-check-details');
+                details.append(node('summary', {en: 'Sources and explanations', zh: '來源及解釋', ja: '出典と説明'}[window.settings.lang] || 'Sources and explanations'));
+                panel.append(details);
+                details.append(node('p', result.note, 'fact-check-note'));
                 if (result.partial) panel.append(node('p', 'Partial check: up to eight prose claims were assessed.'));
                 if (result.retryable) panel.append(node('p', 'Check incomplete. Use Fact check to retry.'));
                 if (result.summary) panel.append(node('p', result.summary));
@@ -56,7 +141,7 @@
                         link.rel = 'noopener noreferrer';
                         item.append(link);
                     }
-                    panel.append(item);
+                    details.append(item);
                 }
             }
             bubble.append(panel);

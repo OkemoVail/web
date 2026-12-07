@@ -603,7 +603,7 @@ test('refreshing backend presets cannot silently replace a saved website persona
 
 test('HTML cache-busts the fixed website entry scripts', () => {
     const html = read('chat.html');
-    assert.ok(html.includes('js/fact-check.js?v=20261207-fact-check-156'));
+    assert.ok(html.includes('js/fact-check.js?v=20261207-fact-highlight-157'));
     for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
         const version = ['chat-actions', 'render'].includes(file) ? '20261207-fact-check-156' : '20261207-search-language-154';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));

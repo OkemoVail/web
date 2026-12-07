@@ -1,5 +1,15 @@
 # CLAUDE.md
 
+Fact check inline highlights (2026-12-07): source-supported reply prose uses
+green fill/solid underline; contradicted uses red fill/wavy underline and verdict
+tooltips. Mixed/unverified/uncited claims stay neutral. Original history, code,
+reasoning and math remain unchanged; transient marks clear on Close/retry/stale
+reply and restore on rerender. Sources/explanations are collapsed underneath.
+Assets fact-highlight-157; local npm41 pass/4 skips, six mocked width/theme
+browser cases and eight code-width regressions pass. Scoped publication request;
+no backend restart, copy sync, real account/index/Passport access. Push and live
+deployment must be confirmed separately.
+
 Website publication (2026-12-07): user explicitly selects all accumulated website
 changes to main. Fresh origin/main b2a7a82 merged with local website delta in
 /tmp/opencode/website-publish-156; local permissions/screenshots/caches and ignored

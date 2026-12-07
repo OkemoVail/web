@@ -7329,6 +7329,15 @@ body[data-page="chat"] .ai-msg-actions .ai-action-btn svg { width: 16px; height:
 body[data-page="chat"] .ai-msg-actions .sources-btn { width: auto; min-width: 44px; padding: 0 8px; }
 body[data-page="chat"] .ai-msg-actions .ai-timestamp { display: none; }
 body[data-page="chat"] .ai-msg-actions .fact-check-btn { width: auto; padding: 0 8px; gap: 6px; font: 500 12px 'Satoshi', sans-serif; }
+[data-page="chat"] mark.fact-check-highlight { color: inherit; padding: 0; border-radius: 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+[data-page="chat"] mark.fact-check-supported { background: #c9f0d4; text-decoration: underline solid #237a3c; text-underline-offset: 3px; }
+[data-page="chat"] mark.fact-check-contradicted { background: #ffd8d8; text-decoration: underline wavy #b52b2b; text-underline-offset: 3px; }
+.dark [data-page="chat"] mark.fact-check-supported { background: #214c30; text-decoration-color: #80d99a; }
+.dark [data-page="chat"] mark.fact-check-contradicted { background: #602c2c; text-decoration-color: #ffa0a0; }
+[data-page="chat"] .fact-check-details summary { cursor: pointer; min-height: 36px; display: list-item; align-content: center; }
+@media (forced-colors: active) {
+  [data-page="chat"] mark.fact-check-highlight { background: Canvas; color: CanvasText; text-decoration-color: CanvasText; }
+}
 [data-page="chat"] .fact-check-results { position: relative; margin: 12px 0 0; padding: 12px 16px; max-width: 100%; color: var(--text-primary); background: var(--bg-elevated); border-radius: 12px; overflow-wrap: anywhere; font-size: 14px; }
 [data-page="chat"] .ai-bubble-container:has(.fact-check-results) { width: calc(100% - 8px); max-width: calc(100% - 8px); }
 [data-page="chat"] .fact-check-results h3 { margin: 0 64px 8px 0; font-size: 14px; font-weight: 600; }
