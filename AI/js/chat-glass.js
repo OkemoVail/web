@@ -22,9 +22,6 @@
         ['Regenerate title', 'rotate-cw', () => window.regenerateCurrentTitle()],
         ['Good title', 'thumbs-up', () => window.setTitleFeedback(window.currentChatId, 'good', document.getElementById('header-feedback-good'))],
         ['Bad title', 'thumbs-down', () => window.setTitleFeedback(window.currentChatId, 'bad', document.getElementById('header-feedback-bad'))],
-        ['Memories', 'book', () => window.openMemoriesPanel()],
-        ['Personality', 'smile', () => window.openPersonality()],
-        ['Settings', 'settings', () => window.toggleSettingsPanel()],
         ['Toggle theme', 'sun', () => window.toggleTheme()]
     ];
     actions.forEach(([label, icon, action]) => {
@@ -37,7 +34,7 @@
         // Let Options close and restore its trigger before opening a dialog.
         button.addEventListener('click', () => setTimeout(action, 0));
         menu.appendChild(button);
-        if (label === 'Bad title' || label === 'Settings') {
+        if (label === 'Bad title') {
             const divider = document.createElement('div');
             divider.className = 'chat-menu-separator';
             divider.setAttribute('role', 'separator');

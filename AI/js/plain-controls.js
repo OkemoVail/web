@@ -43,10 +43,11 @@
             function placePanel() {
                 panel.style.translate = '';
                 if (portaled) {
-                    const sidebar = document.getElementById('sidebar').getBoundingClientRect();
                     const anchor = trigger.getBoundingClientRect();
-                    panel.style.left = `${sidebar.right + 8}px`;
-                    panel.style.top = `${anchor.top - 12 - panel.getBoundingClientRect().height}px`;
+                    const rect = panel.getBoundingClientRect();
+                    const left = Math.max(12, Math.min(innerWidth - 12 - rect.width, anchor.left));
+                    panel.style.left = `${left}px`;
+                    panel.style.top = `${anchor.top - 8 - rect.height}px`;
                     panel.style.transformOrigin = 'bottom left';
                 } else if (panel.id === 'plus-menu') {
                     const shell = trigger.closest('#chat-composer-dock').getBoundingClientRect();
