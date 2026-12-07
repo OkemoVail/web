@@ -100,6 +100,10 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     const canvasContext = window.ChatCodeWorkspace?.context() || null;
     if (!msg && !attachment) return;
     if (!msg && attachment) msg = attachment.isImage ? `[Image: ${attachment.name}]` : `[File: ${attachment.name}]`;
+    if (window.currentChatId === 'newchat') {
+        window.currentChatId = window.createId();
+        window.syncChatUrl?.();
+    }
 
     let displayMsg = msg;
     if (displayMsg.startsWith('/search ')) {
@@ -126,6 +130,9 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     let lastProse = null;
 
     window.chatHistory.push([displayMsg, null, null, Date.now(), attachment]);
+    // Persist the submitted prompt before waiting for the model, so a refresh
+    // can restore this UUID even while the first response is still pending.
+    window.save();
     window.currentGenerationIsSearch = window.isWebSearch || forceSearch;
     window.isGenerating = true;
     window.currentJobId = Math.random().toString(36).substring(7);
@@ -214,16 +221,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         messages.push({ role: "user", content: msg });
 
         window.abortController = new AbortController();
-        const response = await fetch(baseUrl + "/v1/chat/completions", {
-            method: "POST",
-            signal: window.abortController.signal,
-            headers: {
-                "Content-Type": "application/json",
-                "ngrok-skip-browser-warning": "true",
-                "bypass-tunnel-reminder": "true",
-                ...(window.settings.apiKey ? { "Authorization": `Bearer ${window.settings.apiKey.trim()}` } : {})
-            },
-            body: JSON.stringify({
+        const requestBody = {
                 model: window.currentModel.id,
                 messages: messages,
                 personality: sysPrompt,
@@ -234,7 +232,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                 thinking_effort: ({ none: 'off', medium: 'mid' })[window.thinkingEffort] || window.thinkingEffort || 'auto',
                 use_canvas: !!window.canvasEnabled || !!canvasContext,
                 canvas_context: canvasContext,
-                deep_research: false, // Research has been retired from the chat tools.
+                deep_research: false,
                 temperature: window.settings.temp,
                 seed: window.randomSeed(),
                 top_p: window.settings.top_p || 0.9,
@@ -242,7 +240,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                 chat_id: window.currentChatId,
                 job_id: window.currentJobId,
                 user_name: (window.settings && window.settings.userName) || "",
-                user_token: null, // The current backend accepts web_search without an account JWT.
+                user_token: null,
                 attachment: attachment ? {
                     name: attachment.name,
                     type: attachment.type,
@@ -250,7 +248,22 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                     data_url: attachment.dataUrl,
                     text_content: attachment.textContent || null
                 } : null
-            })
+        };
+        let responseText = '';
+        let collectedSources = [];
+        // One bounded recovery, only for memory-tag replies with no actual answer.
+        // Reuse this turn and its controls; do not recursively send a new chat turn.
+        for (let attempt = 0; attempt < 2; attempt++) {
+        const response = await fetch(baseUrl + "/v1/chat/completions", {
+            method: "POST",
+            signal: window.abortController.signal,
+            headers: {
+                "Content-Type": "application/json",
+                "ngrok-skip-browser-warning": "true",
+                "bypass-tunnel-reminder": "true",
+                ...(window.settings.apiKey ? { "Authorization": `Bearer ${window.settings.apiKey.trim()}` } : {})
+            },
+            body: JSON.stringify(requestBody)
         });
 
         if (!response.ok) {
@@ -259,9 +272,8 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
-        let responseText = "";
+        responseText = "";
         let buffer = "";
-        let collectedSources = [];
 
         while (true) {
             const { done, value } = await reader.read();
@@ -331,8 +343,22 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             .replace(/^\s*I['\u2018\u2019]m here for \d+\.?\s*$/gim, '')
             .replace(/\n{3,}/g, '\n\n')
             .trim();
-        // Extract <remember> tags, show consent card, strip before storing/rendering
-        const memoryResult = window.extractMemorySuggestions(responseText);
+        const memoryOnly = window.isMemoryOnlyReply(responseText);
+        if (!memoryOnly) break;
+        if (attempt === 0) {
+            if (window.typeInterval) { clearInterval(window.typeInterval); window.typeInterval = null; }
+            window.streamQueue = '';
+            window.typedResponseText = '';
+            requestBody.messages = [...messages.slice(0, -1), {role: 'user', content:
+                'Answer the following request directly. Your previous attempt contained only a memory suggestion, not an answer. ' +
+                'Do not emit memory tags or saving prompts. If this is only a memory request, acknowledge that saving still requires approval.\n\n' + msg}];
+            requestBody.seed = window.randomSeed();
+        } else {
+            responseText = "I couldn't generate an answer to your request. Please try again. No memory was saved.";
+        }
+        }
+        // Validate the model's semantic decision and source evidence before consent.
+        const memoryResult = window.extractMemorySuggestions(responseText, msg);
         if (memoryResult.text !== responseText) {
             responseText = memoryResult.text;
             window.typedResponseText = responseText;

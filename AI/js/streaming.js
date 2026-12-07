@@ -8,7 +8,7 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
 
     if (isFinal) {
         // Same extraction as network completion; consent never needs another API call.
-        const memoryResult = window.extractMemorySuggestions(text);
+        const memoryResult = window.extractMemorySuggestions(text, window.chatHistory.at(-1)?.[0] || '');
         if (memoryResult.text !== text) {
             text = memoryResult.text;
             window.typedResponseText = text;

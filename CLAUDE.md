@@ -1,5 +1,272 @@
 # CLAUDE.md
 
+Memory inference follow-up (2026-12-07): exact send-path regression reproduced
+"integrate 3x^2" producing "okemovail likes math" despite quoted task evidence.
+Eligibility booleans plus substring evidence did not establish the fact itself.
+Client now requires normalized fact/evidence equality; model must copy the
+explicit personal disclosure verbatim, not infer or paraphrase it. Casual/multilingual
+disclosures remain eligible without Remember/Save trigger words; Save still needs
+approval. Existing saved data is not edited. Context selection reserves room for
+rules; utils cache tag memory-extractive-153. Math/ownership/occupation/inferred
+preference regressions added. User explicitly selects all accumulated website
+changes to live main; publication snapshot starts at fresh origin/main and merges
+local website changes, retaining newer Mote installers/workflows and adding browser
+auth pages. Local permissions, screenshots, scratch and caches excluded. Local
+8771 preview restored. Publication npm: 36 pass/4 optional skips; local served
+contract: 36 pass/3 skips before final added inference-case test. Publication
+Chromium phone/desktop SSE proves inferred math rejection and disclosure consent
+without saving. UUID, Memories dark, reply actions, Word ruler and Mote auth pass.
+Language harness expects retired Word picker; remaining nine routes pass with
+that obsolete case omitted. Changed JS syntax/whitespace pass; newer published
+Mote installer/workflow bytes unchanged. Push/deployment not yet verified.
+
+Mote browser authentication (2026-12-07): added devs/auth.html + auth.js using
+existing Satoshi/neutral/aqua login styling. Fixed Okemo API origin, validated
+loopback/state/PKCE input, explicit account approval and same-origin AI/login
+return. Only one-use PKCE code reaches callback; no session token in URLs.
+AI login uses fixed backend for Mote returns and no-referrer; cache tag bumped.
+Five isolated Chromium checks pass: 390/1440 both themes, no overflow, no silent
+approval, valid handoff, invalid redirect rejection and signed-out return.
+npm 34 pass/4 optional skips; CLI 7/backend isolated 17 pass. Screenshots use
+fixture accounts. Local only: no real account writes, backend restart/migration,
+website publication, new release or installed-launcher update. Published 0.1.1
+still uses terminal sign-in until coordinated activation/package update.
+
+Mote download (2026-12-06): user requests fourth Home tool, /devs and curl
+installation. Added Mote Code tool/footer links and EN/HK/JA Home copy, two-column
+desktop tool grid, standalone Satoshi/aqua /devs manual and copy command.
+Linux x86-64 0.1.0 preview requires glibc >=2.39/Python 3; installer verifies
+SHA-256/archive paths, needs no sudo, refuses existing installs and does not
+authenticate. Binary, modified source and upstream MIT notice accompany release.
+Credentials remain private plaintext; provider support is OpenAI-compatible,
+Plan disables tools. No Windows/macOS/ARM binaries or live model tool accuracy
+claim. Isolated installer/launcher tests, four auth tests, 248 serialized isolated
+CLI tests and publication-snapshot npm 24 pass/4 optional skips pass. Chromium
+320/390/768/1440 both themes verifies no root overflow, copy/theme/four tools;
+no-JS command remains. Shared theme-transition contrast race fixed with scoped
+immediate theme colors; final dark desktop/light phone captures reviewed.
+Design intentionally remains a simple download manual without stock photos or
+decorative motion; inspector imagery/motion floors are not claimed passing.
+Publication uses a clean origin/main worktree to exclude unrelated local edits.
+Push, release download and live domain verification must be recorded separately.
+
+Globe theme follow-up (2026-12-06): user requests fix and push. Actual
+non-webdriver Home reproduction catches a newer local charcoal/white override
+that freezes the globe face across themes. Header globe and engine return clone
+now use header theme fill/ink and explicit --liquid-design-color, preventing the
+engine foreground from retaining initialization color. Regression now checks SVG
+stroke with real animation enabled, rather than only button ancestor color.
+Publish only this scoped Home/Labs CSS and cache tags (globe-theme-146), preserving
+unrelated ongoing Word/chat/language edits; no backend/GPU/account mutations.
+Exact staged CSS (excluding the unrelated local overrides) passes Home/Labs at
+390/1440px for actual SVG stroke, face fill, dark reload and light reversal.
+Existing header fill/accessibility rules retained; fix explicitly supplies theme
+ink to the animation engine's foreground and return clone. Local harness ignored.
+
+Word reference ruler (2026-12-06): user rejects extra page-settings toolbar,
+supplies Google Docs ruler reference, requests heading document tags. Removed
+that row and its update handler; paper size label opens retained Page setup.
+Added centimetre ticks and blue left/right page-margin sliders: pointer capture
+previews validated 0.1cm edits, release saves, cancellation restores, keyboard
+arrows/Shift adjust 0.1/0.5cm with accessible values. These edit page margins,
+not paragraph/first-line indents. H1/H2/H3 tags derive safely from actual editor
+headings and navigate caret without modifying content; update on DOM edits.
+Ruler/tags excluded from print. tests/word-ruler.cjs passes 390/1440 both themes
+drag/keyboard/reload/heading navigation/B4 ISO/print isolation. Phone remains
+responsive, not physical print-scale rendering; actual touch/Safari unverified.
+Asset word-ruler-152; local only/unpublished. Prior flat rerun completed nine
+cases before user interrupted final 1440-dark case; not claimed ten passing
+for that interrupted run.
+
+Word page setup (2026-12-06): user requests editable margins/paper, closer
+to Google Docs. Document actions now opens native Page setup dialog for
+A4/Letter/Legal/A3/A5, portrait/landscape and four cm margins. Apply validates
+finite bounds and >=4cm writing space, saves per-document pageSetup without
+discarding existing record fields; Cancel/Escape isolates drafts. Legacy/new
+documents default A4/2cm. Desktop sheet follows physical proportions; phone
+insets are capped for readable editing, not a scaled print preview. Validated
+dimensions generate named @page size/margins for every printed page; app chrome
+stays hidden and paper padding is removed in print. Editable @page margins
+supersede zero-margin browser-header suppression below: users must disable
+browser Headers and footers; website cannot universally force this setting.
+tests/word-page-setup.cjs passes 390/1440 both themes for apply/reload/validation/
+Cancel/Escape/no overflow/clean print and PDF generation; ten Word flat cases
+still pass. Not full Google Docs pagination/rulers/font controls, physical
+printer/Safari or independently verified multipage layout. New dialog labels
+remain English under the existing partial-translation scope. Assets
+word-page-setup-150; local only, no real document/account mutation/publication.
+
+Word clean printing (2026-12-06): user requests no top/bottom remarks.
+Print hides app header/ribbon/statistics/assistant/menus/toast; named Word
+@page has zero margins to suppress browser margin headers where supported,
+with 20mm internal document inset. White paper/black ink in either theme,
+no placeholder or screen-height minimum; print transitions disabled to avoid
+capturing an intermediate dark fill. tests/word-print.cjs passes both themes
+computed print geometry/visibility/color and generates PDFs. Browser print
+dialog Headers and footers remains browser-controlled, not universally forced
+off by JS/CSS. Assets word-print-149; local only/unpublished, no real documents
+printed or modified; physical printer/Safari/multipage output unverified.
+
+Word inherits Home language (2026-12-06): user removes Word's translation
+button and requests Home's language instead. Shared page translator still
+captures Word labels/placeholder but skips creating its selector; existing
+vail_home_language startup and storage-event synchronization remain active.
+Other pages' selectors unchanged. Removed status-bar space reserved for globe.
+tests/word-home-language.cjs passes 390/1440 saved JA startup, Home-origin
+language-key changes through HK/EN/JA, reload, no picker and document/title
+isolation (isolated browser state; storage changes emulate Home preference).
+Word flat suite still passes five widths/both themes. Asset word-home-language-148;
+local only, no publication or real document/account changes. Supersedes Word
+globe retention in the preceding parity note.
+
+Word tool parity (2026-12-06): user requests Word match the other tools.
+Word now uses Astra's neutral Satoshi light/dark tokens, aqua selected/send
+controls, 44px native toolbar actions and a flat rounded desktop document.
+Removed Word's old glass adapter/runtime loads; shared SiteLanguage still loads
+the unchanged Options engine solely for its globe animation. Added sun/moon
+theme action using existing vail_theme; editor IDs, save/exports/AI logic remain.
+tests/word-flat.cjs passes five widths (320/390/768/900/1440) both themes for
+editing/Bold/save/reload, no overflow, native controls, theme reversal, menu
+Escape and mocked assistant-error recovery. Word-only shared animation cases
+pass 390/1440 actual non-webdriver opening/reverse/deferred locale/keyboard/
+reduced motion. npm 34 pass/4 optional skips; JS syntax passes. Desktop light
+and phone dark captures reviewed; fixture text only, no real document/account
+or model writes. Legacy Word glass/focus harness retains obsolete glass and
+server-root assumptions, not claimed passing. Assets word-flat-147, local only;
+no publication/backend edits, physical Safari/touch or full translation claim.
+
+Shared language animation (2026-12-06): user requests same animation as Home
+on all existing page globe selectors. SiteLanguage now loads/reuses unchanged
+portable Home Options engine, mounts matching 44px globe/216px blur-only sheet,
+and keeps no-stretch trigger. Native selects stay as handler/data and failure
+fallback; visible animated rows dispatch existing change only after reverse
+settles, avoiding translated neighbour anchor shifts. Escape restores focus
+after hidden trigger returns. Shared CSS overrides later-loaded engine demo
+geometry/ink and expands inward on Astra results. Home/Labs unchanged.
+tests/site-language-animation.cjs passes actual non-webdriver expand/collapse,
+deferred JA copy, menu bounds, keyboard Escape/focus and reduced-motion for ten
+routes at 390/1440. Globe locale/theme suite also passes; npm 34 pass/4 optional
+skips. Asset language-animation-all-146. Local only/unpublished; no account
+writes, engine source changes, new standalone-demo translations or chat Settings
+segment conversion. Physical Safari/touch animation remains unverified.
+
+Language globe all existing page selectors (2026-12-06): user corrects scope
+to all pages, not Home only. Labs animated trigger shares charcoal/white recipe;
+shared SiteLanguage wraps native selects with same 44px circle/22px globe,
+preserving native keyboard/touch language menus and existing change handlers.
+Late-created Word/legal/Goals/Research/Manage selectors mount explicitly.
+Browser checks pass Home/Labs 390/1440 both themes and account/search/two login/
+Word/Goals/Research/Manage/Privacy/Terms 390 both themes through EN/HK/JA/EN.
+Existing chat Settings language segments and untranslated standalone demos not
+converted into new translation interfaces. Assets language-globe-all-145;
+local only, no publication/account writes or claim of full-site translation.
+
+Home language globe parity (2026-12-06): user supplies charcoal circle/white
+globe reference and requests consistent Home language button across languages.
+Home closed material now #395354 with #f5f5f5 globe in both themes/all locales;
+existing 44px circle/22px globe, dropdown theme, translations and controller
+motion retained. Forced colors uses system button colors. Actual menu selection
+regression passes EN/HK/JA/EN on 390/1440 both themes for fill/ink/dimensions
+and selected locale. CSS asset home-language-globe-144. Home only, local only,
+no publication or account/profile changes.
+
+Sidebar dark colors (2026-12-06): user reports white Load More and unreadable
+username. Isolated light-OS/dark-site browser reproduces near-white fill and
+near-black username. Scoped history-load-more uses site surface/ink tokens
+including hover/focus; sidebar-user-name uses primary ink without depending
+on Tailwind OS variants. Layout/profile data/pagination handlers unchanged.
+tests/sidebar-dark-colors.cjs passes 390/1440 dark/light/dark reversal and actual
+Load More expansion to 25 fixture rows; npm 34 pass/4 optional skips. Assets
+sidebar-dark-colors-143; local only, no publication or real account writes.
+
+Deferred new-chat UUID (2026-12-06): user corrects initial URL behavior:
+untouched chats use chat=newchat, no UUID/document until first submitted prompt.
+State/reset/active-delete now use sentinel; save skips unsent sentinel (including
+unsent Canvas workspace). Real nonempty send allocates UUID and updates URL,
+then saves submitted history before model wait. Boot loads existing stored IDs
+but missing documents return to newchat, superseding empty UUID retention below.
+Browser regression passes no UUID on reset, actual send allocation, distinct IDs,
+saved reload/switch/legacy URLs and q one-time handoff; isolated model-failure
+fixture, no live account/model writes. npm 34 pass/4 skips. Assets
+newchat-deferred-142; local only, no publication/backend changes.
+
+Chat UUID refresh (2026-12-06): user requests unique chat UUIDs and refresh
+returning to the active conversation. Existing createId already generates
+UUIDs; missing URL sync was the gap. syncChatUrl replaces current URL's chat
+parameter on save/load/new/active-delete/switch while preserving other params,
+hash/history state. Boot restores existing documents by their unchanged IDs,
+including legacy IDs; valid v4 IDs without documents retain empty-chat identity,
+not fabricated saved messages. Landing q is removed once while retaining chat
+UUID. Isolated IndexedDB/mocked API browser test passes unique IDs, empty/saved
+reload, switching, legacy IDs, settings/hash and one-time q handoff. npm 34 pass/
+4 skips after exact asset assertions updated; assets chat-uuid-141. Local only,
+no publication/backend/real account changes or live cloud persistence proof.
+
+Reply actions tighter (2026-12-06): user requests further tightening. Assistant
+action targets now 36px rather than 44px with 16px glyphs, zero gaps and -10px
+ink-aligned offset; minimum row width 144px. Sources retains its wider target.
+CSS asset reply-actions-tight-140; local only, handlers/data unchanged.
+
+Reply action spacing (2026-12-06): user flags spacing after bottom-row change.
+Removed extra 6px top/4px inter-button gaps; -13px target offset aligns 18px
+Copy glyph with reply ink while retaining nonoverlapping 44px targets. Row
+minimum 176px prevents four actions wrapping merely because reply is short;
+viewport cap retained. Expanded bottom-actions browser test verifies glyph
+alignment, contiguous spacing and zero extra top gap at four widths/both
+themes in rendered/completed-stream paths (waits for existing lane teardown).
+Pass; CSS asset reply-actions-spacing-139. Local only, no publication/data edits.
+
+Reply commands below AI text (2026-12-06): user requests Copy/Regenerate/
+feedback move down like an AI chat, replacing assistant floating action menu.
+chat-glass refresh now leaves assistant buttons beneath prose in normal flow
+for both full render and streaming completion; user-message menus unchanged.
+Scoped CSS shows always-visible neutral 44px icon actions, left-aligned with
+wrapping, accessible labels and keyboard focus; redundant inline timestamp
+hidden while existing date separators remain. Existing action handlers retained.
+tests/reply-actions-bottom.cjs passes 320/390/900/1440 both themes for bottom
+geometry, targets and actual button dispatch in both render paths (mock handlers,
+isolated fixtures/API). npm 34 pass/4 skips; scoped whitespace clean. Assets
+reply-actions-bottom-138. Local only, no publication or real chat/account writes.
+
+Memories remaining light controls (2026-12-06): user screenshot identifies
+empty-state bookmark and Close in dark chat. Earlier list regression covered
+populated rows only; expanded test reproduces near-white empty/locked icon
+under light OS/dark site. Generated memory-state-icon and modal memories-close
+now have explicit scoped .dark fills/ink, including Close hover/focus; Close
+also has an accessible label. Existing layout, accent Add/input and memory
+handlers/data unchanged. tests/memories-dark.cjs passes 390/1440 dark/light/dark
+for populated/empty/locked lists in Settings/modal and Close rest/hover, isolated
+fixtures/mocked API only. npm: 34 pass/4 optional skips; scoped whitespace clean.
+CSS asset memories-controls-dark-137. Local only, no publication/backend or
+real account changes.
+
+Semantic memory decisions (2026-12-06): user explicitly rejects phrase-gated
+Remember/Save detection; supersedes memory-intent-135's explicit-request-only
+policy below. Model now judges personal/durable/future-useful versus temporary,
+trivia, inferred, quoted, sensitive and opted-out content in the normal reply.
+Suggestions use structured JSON in remember tags with exact current-message
+evidence and boolean eligibility fields. Client validates schema/evidence/bounds/
+duplicates, not language-specific trigger words; plain/malformed tags fail closed.
+Save remains explicit; existing stored data/personality/manual controls unchanged.
+Save-only recovery remains bounded to one retry and never substitutes a canned
+acknowledgment for a substantive task. Assets memory-semantic-136; mocked tests
+prove contract/transport, not semantic classifier accuracy or live-model adherence.
+No extra classifier call on normal sends, backend edits/restarts or publication.
+
+Memory intent guard (2026-12-06): user reports ordinary phone comparisons
+becoming memory suggestions and save-only replies replacing answers. Canonical
+web frontend now opts suggestions in only for direct current-turn Remember/Save
+requests; accepted facts match user wording, and common credential labels are
+rejected. Saved context still reaches signed-in turns; existing saved facts,
+manual memory controls and personalities remain untouched. Tag-only and plain
+saving-question replies retry once on the same turn with original request
+controls; repeated failure reports a missing answer without inventing content.
+Explicit valid memory-only requests show approval instructions plus the card,
+never a false saved claim. Assets memory-intent-135. Deterministic mocked SSE
+regressions cover comparison rejection, grounding, opt-out, retry bounds and
+explicit approval; no live-model adherence or persistence proof. Local only,
+no copied-backend changes, service restart, publication or account mutation.
+
 Mote download (2026-12-06): fourth Home tool and /devs installation manual.
 Linux x86-64 preview requires glibc >=2.39 and Python 3. Installer verifies
 checksum/archive paths, refuses overwrite, does not authenticate or need sudo.

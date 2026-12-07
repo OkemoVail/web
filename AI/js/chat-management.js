@@ -1,5 +1,14 @@
 // ─── Chat Management (title, save, load, delete, history) ──────
 
+// Keep the current conversation addressable without adding history entries
+// for every save, or dropping unrelated settings/query/hash state.
+window.syncChatUrl = () => {
+    if (!window.currentChatId) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('chat', window.currentChatId);
+    if (url.href !== window.location.href) history.replaceState(history.state, '', url);
+};
+
 const TITLE_META_RE = /^(the user|user is|this (chat|conversation|is)|in this (chat|conversation))/i;
 
 const TITLE_SYSTEM_PROMPT = `You are Lorne Cadance 2.5 naming this conversation for a sidebar list. Write ONE line (4-12 words) that makes the topic instantly obvious — someone scanning the list should know what this chat is at a glance.
@@ -217,6 +226,9 @@ window.renameCurrentChat = () => {
 };
 
 window.save = () => {
+    window.syncChatUrl();
+    // The unsent workspace is not a persisted conversation.
+    if (window.currentChatId === 'newchat') return;
     const canvas = window.ChatCodeWorkspace?.snapshot();
     if (!window.chatHistory.length && !canvas?.code && !window.canvasEnabled && !window.allChats[window.currentChatId]) return;
 
@@ -283,7 +295,8 @@ window.delChat = async (id) => {
             delete window.allChats[id];
             await window.StorageController.deleteChat(id);
             if (id === window.currentChatId) {
-                window.currentChatId = window.createId();
+                window.currentChatId = 'newchat';
+                window.syncChatUrl();
                 window.updateChatTokens();
                 window.chatHistory = [];
                 window.canvasEnabled = false;
@@ -313,6 +326,7 @@ window.loadChat = (id) => {
     window.canvasEnabled = !!chat.canvasEnabled;
 
     window.currentChatId = id;
+    window.syncChatUrl();
     window.updateChatTokens();
     window.chatHistory = chat.history;
     window.ChatCodeWorkspace?.restore(chat);
@@ -434,7 +448,8 @@ window.resetChat = ({ saveCurrent = true } = {}) => {
 
     window.toggleSendIcon('send');
     if (window.isGenerating && window.currentJob) window.currentJob.cancel();
-    window.currentChatId = window.createId(); window.chatHistory = []; window.isGenerating = false;
+    window.currentChatId = 'newchat'; window.chatHistory = []; window.isGenerating = false;
+    window.syncChatUrl();
     window.ChatCodeWorkspace?.restore();
     const tokenDisplay = document.getElementById('token-count-display');
     if (tokenDisplay) tokenDisplay.innerText = window.formatTokenCount(0);
@@ -475,6 +490,7 @@ window.switchToChat = async function (newChatId) {
         window.currentChatId = newChatId;
     }
     window.canvasEnabled = !!window.allChats[newChatId]?.canvasEnabled;
+    window.syncChatUrl();
     window.ChatCodeWorkspace?.restore(window.allChats[newChatId]);
 };
 

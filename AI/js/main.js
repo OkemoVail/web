@@ -336,6 +336,7 @@ window.initChatUI = () => {
         // Landing composer hands off as ?q=; send it once, then drop it so a refresh can't resend.
         const params = new URLSearchParams(window.location.search);
         if (params.get('chat') && window.allChats[params.get('chat')]) window.loadChat(params.get('chat'));
+        window.syncChatUrl();
         const settingsView = params.get('settings');
         if (['profile', 'memories', 'storage'].includes(settingsView)) {
             window.openSettingsTo(settingsView);
@@ -345,6 +346,7 @@ window.initChatUI = () => {
         const handoff = (params.get('q') || '').trim().slice(0, 4000);
         if (handoff) {
             params.delete('q');
+            params.set('chat', window.currentChatId);
             const rest = params.toString();
             history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
             window.sendMessage(handoff);

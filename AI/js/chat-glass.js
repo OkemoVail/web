@@ -307,6 +307,15 @@
         const rows = Array.from(scope.querySelectorAll('.user-row,.ai-row'));
         if (scope.matches('.user-row,.ai-row')) rows.unshift(scope);
         rows.forEach(row => {
+            // Assistant commands stay in flow beneath the reply, not in a
+            // lifted message menu. This also handles streaming completion.
+            if (row.matches('.ai-row')) {
+                row.querySelectorAll('.ai-msg-actions button').forEach(button => {
+                    button.type = 'button';
+                    button.setAttribute('aria-label', button.title);
+                });
+                return;
+            }
             const buttons = Array.from(row.querySelectorAll('.user-msg-actions button,.ai-msg-actions button'));
             if (!buttons.length || messageOptions.has(row)) return;
             const bubble = row.querySelector('.user-bubble-container,.ai-bubble-container');
