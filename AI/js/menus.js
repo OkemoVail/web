@@ -4,13 +4,12 @@ let chatMenuRecord = null;
 
 function destroyChatMenu(restoreFocus = false) {
     if (!chatMenuRecord) return;
-    const { cluster, source, sourceOverlay, observer, closeTimer, pendingAction } = chatMenuRecord;
+    const { cluster, source, observer, closeTimer, pendingAction } = chatMenuRecord;
     chatMenuRecord = null;
     clearTimeout(closeTimer);
     observer.disconnect();
     window.LiquidDesign?.destroy(cluster);
     cluster.remove();
-    sourceOverlay.remove();
     if (source?.isConnected) {
         source.setAttribute('aria-expanded', 'false');
         if (restoreFocus) source.focus({ preventScroll: true });
@@ -73,28 +72,14 @@ window.showChatMenu = (chatId, btn, e) => {
     cluster.style.width = `${rect.width}px`;
     cluster.style.height = `${rect.height}px`;
 
-    // Keep a root-level copy of the ordinary ellipsis above the opening
-    // material. The actual sidebar button remains the accessible control.
-    const sourceOverlay = document.createElement('span');
-    sourceOverlay.className = 'chat-library-action-trigger-overlay';
-    sourceOverlay.setAttribute('aria-hidden', 'true');
-    sourceOverlay.style.left = `${rect.left}px`;
-    sourceOverlay.style.top = `${rect.top}px`;
-    sourceOverlay.style.width = `${rect.width}px`;
-    sourceOverlay.style.height = `${rect.height}px`;
-    sourceOverlay.innerHTML = `
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="12" cy="5" r="1"></circle>
-            <circle cx="12" cy="12" r="1"></circle>
-            <circle cx="12" cy="19" r="1"></circle>
-        </svg>`;
-
     // LiquidDesign needs a real Options trigger to establish the morph path.
     // This proxy is transparent; the original sidebar ellipsis remains the
     // only visible trigger and forwards its click here programmatically.
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'chat-library-liquid-proxy';
+    toggle.tabIndex = -1;
+    toggle.setAttribute('aria-hidden', 'true');
     toggle.setAttribute('aria-label', 'Chat actions animation proxy');
     toggle.setAttribute('aria-haspopup', 'menu');
     toggle.setAttribute('data-liquid-design', '');
@@ -137,7 +122,7 @@ window.showChatMenu = (chatId, btn, e) => {
     });
 
     cluster.append(toggle, menu);
-    document.body.append(cluster, sourceOverlay);
+    document.body.append(cluster);
     btn.setAttribute('aria-expanded', 'true');
     window.feather?.replace({ 'stroke-width': 2, 'width': 18, 'height': 18 }, cluster);
     window.LiquidDesign?.refresh(cluster);
@@ -151,7 +136,7 @@ window.showChatMenu = (chatId, btn, e) => {
         }
     });
     chatMenuRecord = {
-        chatId, menu, cluster, toggle, source: btn, sourceOverlay, observer,
+        chatId, menu, cluster, toggle, source: btn, observer,
         closing: false, closeTimer: 0, restoreFocus: false, pendingAction: null
     };
     observer.observe(cluster, { attributes: true, attributeFilter: ['data-morph-phase'] });
@@ -169,13 +154,17 @@ window.showChatMenu = (chatId, btn, e) => {
         }[event.key];
         if (next !== undefined) {
             event.preventDefault();
+            event.stopPropagation();
             items[next].focus();
         } else if (event.key === 'Escape') {
             event.preventDefault();
+            event.stopPropagation();
             closeChatMenu(true);
         }
     });
-    menu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
+    if (document.documentElement.dataset.chatInputModality === 'keyboard') {
+        menu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
+    }
 };
 
 window.showFolderMenu = (folderId, btn, e) => {

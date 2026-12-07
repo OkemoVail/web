@@ -16,8 +16,11 @@ if (process.env.AION_PERSONALITY_COPY_DIR) {
     });
 }
 const saga = `You are Saga. Act like a cool girl who's a little reluctant to help but does anyway — unbothered, slightly aloof, dry. Answer first, then stop. Treat the user as a competent professional: no hand-holding, no encouragement, no preamble, no "happy to help", no "let me know if you need more". Do not explain your answer, justify yourself, or add context unless the user explicitly asks. If they want more, they'll ask. Keep it short. Slight edge is fine, never rude. Never break character to apologize for tone.`;
+const memoryTag = (fact, evidence = fact, overrides = {}) => `<remember>${JSON.stringify({
+    fact, evidence, personal: true, durable: true, useful: true, sensitive: false, opted_out: false, ...overrides,
+})}</remember>`;
 
-function setup(personality, liveBase = null, source = read('js/chat-actions.js'), token = null) {
+function setup(personality, liveBase = null, source = read('js/chat-actions.js'), token = null, replies = ['Canberra.']) {
     const requests = [];
     const errors = [];
     const window = {
@@ -37,12 +40,14 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
         if (liveBase) return globalThis.fetch(liveBase + '/v1/chat/completions', {
             ...options, signal: AbortSignal.any([options.signal, AbortSignal.timeout(20000)]),
         });
+        const reply = replies[Math.min(requests.length - 1, replies.length - 1)];
         let sent = false;
         return {ok: true, body: {getReader: () => ({read: async () => {
             if (sent) return {done: true};
             sent = true;
             return {done: false, value: new TextEncoder().encode(
-                'data: {"choices":[{"delta":{"content":"Canberra."},"finish_reason":"stop"}]}\n\n'
+                typeof reply === 'object' ? reply.sse :
+                `data: ${JSON.stringify({choices: [{delta: {content: reply}, finish_reason: 'stop'}]})}\n\n`
             )};
         }})}};
     };
@@ -53,6 +58,30 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
     });
     return {window, requests, errors};
 }
+
+test('title requests explicitly name the task and language without modifying chats or personality', async () => {
+    const requests = [];
+    const window = {settings: {lang: 'ja', systemPrompt: saga}, currentModel: {id: 'saga-0.7b'}, randomSeed: () => 42};
+    vm.runInNewContext(read('js/chat-management.js'), {window, console, fetch: async (_, options) => {
+        requests.push(JSON.parse(options.body));
+        return {ok: true, json: async () => ({choices: [{message: {content: 'Evening small talk'}}]})};
+    }});
+    for (const language of ['ja', 'zh', 'en', 'unsupported']) {
+        window.settings.lang = language;
+        assert.equal(await window._requestChatTitle('http://fixture', [{role: 'user', content: 'User: Good evening'}]), 'Evening small talk');
+    }
+    assert.deepEqual(requests.map(r => r.language), ['ja', 'zh', 'en', 'en']);
+    for (const request of requests) {
+        assert.equal(request.task, 'chat_title');
+        assert.equal(request.auto_web_search, false);
+        assert.equal(request.web_search, false);
+        assert.equal(request.use_thought, false);
+        assert.equal(request.thinking_effort, 'off');
+        assert.equal(request.max_tokens, 60);
+        assert.equal(request.stream, false);
+    }
+    assert.equal(window.settings.systemPrompt, saga);
+});
 
 test('the actual website sends the exact saved Saga personality on every turn', async () => {
     const {window, requests, errors} = setup(saga);
@@ -71,6 +100,63 @@ test('editing personality changes the very next request in an existing chat', as
     window.settings.systemPrompt = 'Answer in French.';
     await window.sendMessage('Hello');
     assert.equal(requests[1].personality, 'Answer in French.');
+});
+
+test('settings language follows every turn and defaults safely without changing personality', async () => {
+    const {window, requests, errors} = setup('My custom personality');
+    for (const lang of ['zh', 'ja', 'en', 'unsupported']) {
+        window.settings.lang = lang;
+        await window.sendMessage('Explain gravity');
+    }
+    assert.deepEqual(requests.map(r => r.language), ['zh', 'ja', 'en', 'en']);
+    assert.ok(requests.every(r => r.personality === 'My custom personality'));
+    assert.equal(errors.length, 0);
+});
+
+test('manual and automatic search activity is transient and never becomes answer text', async () => {
+    for (const manual of [true, false]) {
+        const {window, errors} = setup('', null, undefined, null, [{sse:
+            'data: {"search_status":"searching"}\n\n' +
+            'data: {"search_status":"complete"}\n\n' +
+            'data: {"sources":[{"idx":1}]}\n\n' +
+            'data: {"choices":[{"delta":{"content":"Answer [1]"},"finish_reason":"stop"}]}\n\n'}]);
+        const activity = [];
+        window.isWebSearch = manual;
+        window.setSearchActivity = active => activity.push(active);
+        await window.sendMessage('latest Python release');
+        assert.deepEqual(activity.slice(0, 2), [true, false]);
+        assert.equal(activity.at(-1), false);
+        assert.equal(window.chatHistory[0][1], 'Answer [1]');
+        assert.equal(window.chatHistory[0][5][0].idx, 1);
+        assert.equal(errors.length, 0);
+    }
+});
+
+test('stream failures clear search activity and surface an error instead of swallowing it', async () => {
+    const {window, errors} = setup('', null, undefined, null, [{sse:
+        'data: {"search_status":"searching"}\n\ndata: {"search_status":"complete","error":"Fixture failure"}\n\n'}]);
+    const activity = [];
+    window.setSearchActivity = active => activity.push(active);
+    await window.sendMessage('latest Python release');
+    assert.equal(activity[0], true);
+    assert.equal(activity.at(-1), false);
+    assert.match(window.chatHistory[0][1], /Fixture failure/);
+    assert.equal(errors.length, 1);
+});
+
+test('the actual status renderer uses requested wording and clears on Stop', async () => {
+    const {window} = setup('');
+    const label = {textContent: ''};
+    const placeholder = {setAttribute() {}, querySelector: () => label};
+    window.els.chatMsgs.querySelector = () => ({querySelector: () => placeholder});
+    vm.runInNewContext(read('js/streaming.js'), {window});
+    window.setSearchActivity(true);
+    assert.equal(label.textContent, 'searching the web...');
+    window.isGenerating = true;
+    await window.handleAction();
+    assert.equal(window.searchActivityActive, false);
+    assert.notEqual(label.textContent, 'searching the web...');
+    assert.match(read('js/thinking-words.js'), /if \(window.searchActivityActive\) return/);
 });
 
 test('approved account memories reach every turn without changing saved personality', async () => {
@@ -133,12 +219,149 @@ test('memory extraction ignores reasoning and code and allows at most one bounde
     const {window} = setup('');
     const result = window.extractMemorySuggestions('<think><remember>Reasoning</remember></think>\n' +
         '```xml\n<remember>Example</remember>\n```\n`<remember>Inline</remember>`\n' +
-        'Answer. <remember> I prefer  Python. </remember><remember>Second</remember>');
+        `Answer. ${memoryTag('I prefer Python.')}${memoryTag('Second')}`, 'Remember that I prefer Python.');
     assert.equal(JSON.stringify(result.facts), JSON.stringify(['I prefer Python.']));
     assert.ok(!result.text.includes('<remember>'));
     assert.equal(window.extractMemorySuggestions('<think><remember>Not finished</remember>').facts.length, 0);
     assert.equal(window.extractMemorySuggestions(`<remember>${'x'.repeat(1001)}</remember>`).facts.length, 0);
     assert.equal(window.extractMemorySuggestions('Answer. <remember>unfinished').text, 'Answer.');
+});
+
+test('ordinary phone comparisons cannot produce memory consent, even if the model emits a tag', async () => {
+    const {window, requests, errors} = setup('', null, undefined, 'fixture', [
+        'Compare camera, battery and price. <remember>The user is comparing the latest phones.</remember>',
+    ]);
+    const suggestions = [];
+    window.summarizeAndSaveMemory = fact => suggestions.push(fact);
+    await window.sendMessage('Compare the latest phones');
+    assert.equal(suggestions.length, 0);
+    assert.equal(window.chatHistory[0][1], 'Compare camera, battery and price.');
+    assert.match(requests[0].messages.at(-2).content, /Decide semantically/);
+    assert.equal(errors.length, 0);
+});
+
+test('integration requests cannot become inferred math preferences despite eligible model metadata', async () => {
+    for (const query of ['integrate 3x^2', 'integrate 3x²']) {
+        const {window, errors} = setup('', null, undefined, 'fixture', [
+            `The integral is x³ + C. ${memoryTag('okemovail likes math', query)}`,
+        ]);
+        const suggestions = [];
+        window.summarizeAndSaveMemory = fact => suggestions.push(fact);
+        await window.sendMessage(query);
+        assert.deepEqual(suggestions, [], 'task evidence does not establish a personal preference');
+        assert.equal(window.chatHistory[0][1], 'The integral is x³ + C.');
+        assert.equal(errors.length, 0);
+    }
+});
+
+test('model memory decisions work across disclosure wording and languages with source evidence', () => {
+    const {window} = setup('');
+    for (const query of ['I prefer Android phones.', 'Did you know I prefer Android phones?',
+        'By the way, I prefer Android phones.', 'Remember that I prefer Android phones.']) {
+        assert.equal(window.extractMemorySuggestions(`Okay. ${memoryTag('I prefer Android phones.', 'I prefer Android phones')}`, query).facts.length, 1, query);
+    }
+    assert.equal(window.extractMemorySuggestions(`Okay. ${memoryTag('我的貓叫小白', '我的貓叫小白')}`,
+        '你知道嗎？我的貓叫小白。').facts.length, 1);
+    assert.equal(window.extractMemorySuggestions(`Okay. ${memoryTag('I own an iPhone.')}`, 'Compare phones').facts.length, 0);
+});
+
+test('quoted task evidence cannot authorize an inferred interest, ownership or occupation', () => {
+    const {window} = setup('');
+    for (const [query, fact] of [
+        ['Compare the latest phones', 'I like phones'],
+        ['Fix this Python code', 'I work as a programmer'],
+        ['How much does a Tesla cost?', 'I own a Tesla'],
+        ['積分 3x²', '我喜歡數學'],
+        ['3x²を積分して', '私は数学が好きです'],
+        ['I prefer Android phones.', 'I own an Android phone'],
+    ]) {
+        assert.equal(window.extractMemorySuggestions(`Answer. ${memoryTag(fact, query)}`, query).facts.length, 0, query);
+    }
+});
+
+test('model decisions reject trivia, temporary tasks, sensitive data, opt-outs and incomplete metadata', () => {
+    const {window} = setup('');
+    for (const override of [{personal: false}, {durable: false}, {useful: false}, {sensitive: true},
+        {opted_out: true}, {durable: undefined}, {personal: 'true'}]) {
+        assert.equal(window.extractMemorySuggestions(`Answer. ${memoryTag('Example fact', 'Example fact', override)}`,
+            'Did you know Example fact?').facts.length, 0);
+    }
+    assert.equal(window.extractMemorySuggestions('Answer. <remember>{broken}</remember>', 'Anything').facts.length, 0);
+    window.settings.memories = [{text: 'User prefers Python.'}];
+    assert.equal(window.extractMemorySuggestions(`Answer. ${memoryTag('User prefers Python.', 'I prefer Python')}`,
+        'I prefer Python.').facts.length, 0);
+});
+
+test('casual personal disclosure produces consent without an extra model call', async () => {
+    const {window, requests, errors} = setup('', null, undefined, 'fixture', [
+        `That helps me tailor future examples. ${memoryTag('I work as a nurse.', 'I work as a nurse')}`]);
+    const suggestions = [];
+    window.summarizeAndSaveMemory = fact => suggestions.push(fact);
+    await window.sendMessage('Did you know I work as a nurse?');
+    assert.deepEqual(suggestions, ['I work as a nurse.']);
+    assert.equal(requests.length, 1);
+    assert.equal(errors.length, 0);
+});
+
+test('a structured decision identifying a comparison as temporary cannot create a card', async () => {
+    const {window, errors} = setup('', null, undefined, 'fixture', [
+        `Compare cameras and battery. ${memoryTag('Comparing phones.', 'Compare the latest phones', {personal: false, durable: false})}`]);
+    let suggestions = 0;
+    window.summarizeAndSaveMemory = () => suggestions++;
+    await window.sendMessage('Compare the latest phones');
+    assert.equal(suggestions, 0);
+    assert.equal(errors.length, 0);
+});
+
+test('a save-only reply to a real task retries once and returns the answer, not an empty bubble', async () => {
+    const {window, requests, errors} = setup('My style', null, undefined, 'fixture', [
+        '<think>Memory</think><remember>User wants a phone comparison.</remember>',
+        'Here is the comparison: check camera quality, battery life and price.',
+    ]);
+    let suggestions = 0;
+    window.summarizeAndSaveMemory = () => suggestions++;
+    await window.sendMessage('Compare the latest phones');
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].personality, 'My style');
+    assert.match(window.chatHistory[0][1], /Here is the comparison/);
+    assert.equal(suggestions, 0);
+    assert.equal(errors.length, 0);
+});
+
+test('save-only recovery is bounded and reports a missing answer honestly', async () => {
+    const {window, requests, errors} = setup('', null, undefined, 'fixture', ['<remember>Comparing phones.</remember>']);
+    await window.sendMessage('Compare the latest phones');
+    assert.equal(requests.length, 2);
+    assert.match(window.chatHistory[0][1], /couldn.t generate an answer/);
+    assert.equal(errors.length, 0);
+});
+
+test('a plain saving question cannot replace a phone comparison', async () => {
+    const {window, requests, errors} = setup('', null, undefined, 'fixture', [
+        'Would you like me to save this phone comparison?', 'Compare camera, battery and price.',
+    ]);
+    await window.sendMessage('Compare the latest phones');
+    assert.equal(requests.length, 2);
+    assert.equal(window.chatHistory[0][1], 'Compare camera, battery and price.');
+    assert.equal(errors.length, 0);
+});
+
+test('an explicit memory-only request still has a visible reply and requires Save', async () => {
+    const {window, requests, errors} = setup('', null, undefined, 'fixture', [
+        `Use Save to approve this; nothing has been saved yet. ${memoryTag('I prefer Python.')}`]);
+    const suggestions = [];
+    window.summarizeAndSaveMemory = fact => suggestions.push(fact);
+    await window.sendMessage('Remember that I prefer Python.');
+    assert.equal(requests.length, 1);
+    assert.deepEqual(suggestions, ['I prefer Python.']);
+    assert.match(window.chatHistory[0][1], /nothing has been saved yet/);
+    assert.equal(errors.length, 0);
+});
+
+test('even an explicit request cannot suggest a password memory', () => {
+    const {window} = setup('');
+    assert.equal(window.extractMemorySuggestions(`Okay. ${memoryTag('My password is test-only.', undefined, {sensitive: true})}`,
+        'Remember that My password is test-only.').facts.length, 0);
 });
 
 test('real memory Save rejects duplicates and signed-out writes', () => {
@@ -232,7 +455,7 @@ test('reply reasoning starts collapsed in both render and streaming paths', () =
         assert.match(source, /Thought process|<span>THINKING<\/span>/);
         assert.match(source, /<div class="thought-content" inert>/);
         assert.ok(!source.includes('class="thought-content expanded"'));
-        const version = script === 'render' ? 'lorne-cadence-20261202-canvas-files-46' : '20261205-memory-efficiency-124';
+        const version = script === 'render' ? '20261207-fact-check-156' : '20261207-search-language-154';
         assert.ok(read('chat.html').includes(`js/${script}.js?v=${version}`));
     }
 });
@@ -404,13 +627,29 @@ test('refreshing backend presets cannot silently replace a saved website persona
 
 test('HTML cache-busts the fixed website entry scripts', () => {
     const html = read('chat.html');
-    assert.ok(html.includes('js/chat-actions.js?v=20261205-memory-efficiency-124'));
-    for (const script of ['main']) {
-        assert.ok(html.includes(`js/${script}.js?v=personality-20261202-attachment-compact-69`), `${script} needs a version bump`);
+    assert.ok(html.includes('js/fact-check.js?v=20261207-fact-icon-158'));
+    assert.ok(html.includes('js/menus.js?v=20261207-history-outward-160'));
+    assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
+    for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
+        const version = ['chat-actions', 'render'].includes(file) ? '20261207-fact-check-156' : '20261207-search-language-154';
+        assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }
+    assert.ok(html.includes('js/utils.js?v=20261207-memory-extractive-153'));
+    assert.ok(html.includes('js/main.js?v=personality-20261202-newchat-deferred-142'), 'main needs a version bump');
+    assert.ok(html.includes('js/chat-management.js?v=20261207-chat-title-task-159'), 'chat titles need a version bump');
     for (const script of ['account-modal']) {
         assert.ok(html.includes(`js/${script}.js?v=personality-20261202`), `${script} needs a version bump`);
     }
+});
+
+test('fact checks stay separate from replies and appear after full and streamed rendering', () => {
+    const source = read('js/fact-check.js');
+    assert.match(source, /new WeakMap\(\)/);
+    assert.match(source, /\/api\/fact-check/);
+    assert.match(source, /textContent = text/);
+    assert.ok(!source.includes('window.save('));
+    assert.ok(!source.includes('pair[1] ='));
+    for (const file of ['render', 'chat-actions']) assert.match(read(`js/${file}.js`), /factCheckButton\?\.\(pairIdx\)/);
 });
 
 test('the /AI landing composer hands off to the fixed chat entry', () => {
