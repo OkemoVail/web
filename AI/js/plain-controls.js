@@ -20,6 +20,8 @@
             const trigger = group.querySelector('[data-liquid-design-toggle]');
             const panel = trigger && document.getElementById(trigger.getAttribute('data-liquid-design-toggle'));
             if (!panel) return;
+            const portaled = panel.id === 'settings-submenu';
+            if (portaled) document.body.appendChild(panel);
             const items = () => [...panel.querySelectorAll('button:not(:disabled),[role="menuitem"]:not(:disabled)')];
             group.dataset.morphPhase = 'settled';
             group.dataset.expanded = 'false';
@@ -37,7 +39,13 @@
             reducedMotion.addEventListener('change', settle);
             function placePanel() {
                 panel.style.translate = '';
-                if (panel.id === 'plus-menu') {
+                if (portaled) {
+                    const sidebar = document.getElementById('sidebar').getBoundingClientRect();
+                    const anchor = trigger.getBoundingClientRect();
+                    panel.style.left = `${sidebar.right + 8}px`;
+                    panel.style.top = `${anchor.top - 12 - panel.getBoundingClientRect().height}px`;
+                    panel.style.transformOrigin = 'bottom left';
+                } else if (panel.id === 'plus-menu') {
                     const shell = trigger.closest('#chat-composer-dock').getBoundingClientRect();
                     const anchor = group.getBoundingClientRect();
                     const viewport = window.visualViewport;
@@ -95,9 +103,12 @@
             }
             trigger.addEventListener('click', () => setOpen(trigger.getAttribute('aria-expanded') !== 'true'));
             panel.addEventListener('click', event => {
+                // A root-level shortcut is still a Settings interaction, not
+                // an outside click that dismisses the dialog it just opened.
+                if (portaled) event.stopPropagation();
                 if (event.target.closest('button:not(:disabled)')) setOpen(false);
             });
-            group.addEventListener('keydown', event => {
+            const navigate = event => {
                 if (event.key === 'Escape') {
                     setOpen(false);
                     trigger.focus({preventScroll:true});
@@ -111,8 +122,10 @@
                 const index = rows.indexOf(document.activeElement);
                 const next = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1 : (index + (event.key === 'ArrowUp' ? -1 : 1) + rows.length) % rows.length;
                 rows[next]?.focus({preventScroll:true});
-            });
-            menus.set(group, {group, setOpen, settle, dismiss() {
+            };
+            group.addEventListener('keydown', navigate);
+            if (portaled) panel.addEventListener('keydown', navigate);
+            menus.set(group, {group, panel, setOpen, settle, dismiss() {
                 if (!desiredOpen) return;
                 setOpen(false);
                 trigger.focus({preventScroll:true});
@@ -123,11 +136,15 @@
                 window.visualViewport?.removeEventListener('resize', reposition);
                 window.visualViewport?.removeEventListener('scroll', reposition);
                 reducedMotion.removeEventListener('change', settle);
+                if (portaled) {
+                    panel.removeEventListener('keydown', navigate);
+                    group.appendChild(panel);
+                }
             }});
         });
     }
     document.addEventListener('pointerdown', event => {
-        menus.forEach(record => { if (!record.group.contains(event.target)) record.setOpen(false); });
+        menus.forEach(record => { if (!record.group.contains(event.target) && !record.panel.contains(event.target)) record.setOpen(false); });
     });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') menus.forEach(record => record.dismiss());

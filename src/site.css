@@ -14719,6 +14719,38 @@ body[data-page="chat"] .chat-message-options [role="menu"] button {
   justify-content: flex-start; text-align: left;
 }
 body[data-page="chat"] #settings-submenu svg { width: 20px; height: 20px; flex: none; }
+/* Root-level Settings sheet extends into the workspace, clear of the library. */
+body[data-page="chat"] > #settings-submenu {
+  position: fixed; right: auto; bottom: auto;
+  width: min(232px, calc(100vw - 24px)); box-sizing: border-box;
+  max-height: calc(100dvh - 24px); overflow-y: auto;
+  background: var(--bg-white); box-shadow: var(--shadow-float);
+  z-index: calc(var(--z-popover) + 3);
+  user-select: none; -webkit-user-select: none;
+}
+body[data-page="chat"] > #settings-submenu button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+  width: 100%; min-height: 44px; padding: 8px 12px;
+  background: transparent; border: 0; text-align: left; color: var(--text-primary);
+}
+body[data-page="chat"] > #settings-submenu button:is(:hover, :active, :focus) {
+  background: transparent; box-shadow: none;
+}
+body[data-page="chat"] #settings-submenu-wrap > button:is(:hover, :active, :focus) {
+  background: transparent; box-shadow: none;
+}
+body[data-page="chat"] #settings-submenu-wrap > button {
+  background: transparent; box-shadow: none;
+  transform: none; scale: none;
+  user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-page="chat"] > #settings-submenu button {
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-chat-input-modality="pointer"] body[data-page="chat"] :is(#settings-submenu-wrap > button, #settings-submenu button):focus-visible {
+  outline: none;
+}
 body[data-page="chat"] #top-left-chat-title #chat-model-menu {
   background: var(--bg-elevated); color: var(--text-primary);
   border: 1px solid var(--border-strong); border-radius: 18px;
