@@ -9,6 +9,7 @@ window.render = () => {
         const greeting = window.__currentRandomGreeting || "How can I help you today?";
         if (window.els.greeting) window.els.greeting.innerText = greeting;
         window.els.chatMsgs.innerHTML = "";
+        window.refreshFactChecks?.();
         window.updateChatTitleDisplay(null);
         return;
     }
@@ -96,8 +97,9 @@ window.render = () => {
             // "Lorne is thinking". Shown before any tokens arrive (replaces
             // the old "Thinking…" placeholder + duplicate generating header).
             if (responseText === null && isLast && window.isGenerating) {
-                const label = window.thinkingLabel ? window.thinkingLabel() : 'Lorne is thinking';
-                contentHtml = `<div class="thinking-container"><span class="thinking-text-gradient">${label}</span></div>`;
+                const label = window.searchActivityActive ? 'searching the web...' :
+                    (window.thinkingLabel ? window.thinkingLabel() : 'Lorne is thinking');
+                contentHtml = `<div class="thinking-container" role="status"><span class="thinking-text-gradient">${label}</span></div>`;
             } else if (responseText) {
                 const { thought, content } = window.parseThought(responseText);
                 if (thought) {
@@ -116,13 +118,14 @@ window.render = () => {
             }
 
             aiRow.innerHTML = `
-                <div class="ai-bubble-container group">
+                <div class="ai-bubble-container group" data-fact-check-pair="${pairIdx}">
                     <div class="prose-target">${contentHtml}</div>
                     ${(responseText && (!isLast || !window.isGenerating)) ? `
                     <div class="ai-msg-actions">
                         <div class="ai-actions-left">
                             <button onclick="window.copyMsg(${pairIdx}, this)" class="ai-action-btn" title="Copy"><i data-feather="copy" class="w-4 h-4"></i></button>
                             <button onclick="window.regenMsg(${pairIdx})" class="ai-action-btn" title="Regenerate"><i data-feather="rotate-cw" class="w-4 h-4"></i></button>
+                            ${window.factCheckButton?.(pairIdx) || ''}
                             ${(sources && sources.length) ? `<button onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View ${sources.length} sources"><i data-feather="link" class="w-4 h-4"></i><span class="sources-count">${sources.length}</span></button>` : ''}
                         </div>
                         <div class="ai-actions-right">
@@ -139,6 +142,7 @@ window.render = () => {
         }
     });
 
+    window.refreshFactChecks?.();
     feather.replace({ 'stroke-width': 2, 'width': 16, 'height': 16 });
     window.refreshChatActionGlass?.(window.els.chatMsgs);
     if (!window.isGenerating) {

@@ -5746,12 +5746,17 @@ html:has(body[data-page="labs21"])::-webkit-scrollbar,
         [data-page="chat"] #user-input.is-scrollable { touch-action: pan-y; }
         [data-page="chat"] #sidebar > .lgp-content { display: flex; flex-direction: column; width: 100%; height: 100%; position: relative; }
         [data-page="chat"] #sidebar #chat-mobile-navigation { flex: none; }
+        /* Code replies use the conversation width, just shy of the user edge.
+           Keep ordinary text replies at their existing natural reading width. */
+        [data-page="chat"] .ai-bubble-container:has(.main-response-content pre) {
+            width: calc(100% - 8px); max-width: calc(100% - 8px);
+        }
         [data-page="chat"] .code-window,
         .dark [data-page="chat"] .code-window { background: var(--chat-content-surface); border: 1px solid var(--border-strong); border-radius: 16px; margin-block: 16px; }
         [data-page="chat"] .code-window .code-header,
-        .dark [data-page="chat"] .code-window .code-header { background: var(--chat-content-surface); border-bottom: 1px solid var(--border-strong); padding: 8px 16px; }
+        .dark [data-page="chat"] .code-window .code-header { background: var(--chat-content-surface); border-bottom: 1px solid var(--border-strong); padding: 8px 12px; }
         [data-page="chat"] .code-window pre,
-        .dark [data-page="chat"] .code-window pre { background: var(--chat-content-surface); color: var(--text-primary); margin: 0; border: 0; border-radius: 0; padding: 16px; }
+        .dark [data-page="chat"] .code-window pre { background: var(--chat-content-surface); color: var(--text-primary); margin: 0; border: 0; border-radius: 0; padding: 12px; }
         [data-page="chat"] .code-window pre code { background: transparent; color: var(--text-primary); }
         [data-page="chat"] .code-window .language-label { color: var(--text-secondary); font-weight: 500; letter-spacing: .06em; }
         [data-page="chat"] .code-copy-btn,
@@ -7323,6 +7328,15 @@ body[data-page="chat"] .ai-msg-actions .ai-action-btn:focus-visible {
 body[data-page="chat"] .ai-msg-actions .ai-action-btn svg { width: 16px; height: 16px; }
 body[data-page="chat"] .ai-msg-actions .sources-btn { width: auto; min-width: 44px; padding: 0 8px; }
 body[data-page="chat"] .ai-msg-actions .ai-timestamp { display: none; }
+body[data-page="chat"] .ai-msg-actions .fact-check-btn { width: auto; padding: 0 8px; gap: 6px; font: 500 12px 'Satoshi', sans-serif; }
+[data-page="chat"] .fact-check-results { position: relative; margin: 12px 0 0; padding: 12px 16px; max-width: 100%; color: var(--text-primary); background: var(--bg-elevated); border-radius: 12px; overflow-wrap: anywhere; font-size: 14px; }
+[data-page="chat"] .ai-bubble-container:has(.fact-check-results) { width: calc(100% - 8px); max-width: calc(100% - 8px); }
+[data-page="chat"] .fact-check-results h3 { margin: 0 64px 8px 0; font-size: 14px; font-weight: 600; }
+[data-page="chat"] .fact-check-results p { margin: 6px 0; }
+[data-page="chat"] .fact-check-note { color: var(--text-secondary); font-size: 12px; }
+[data-page="chat"] .fact-check-close { position: absolute; top: 4px; right: 8px; min-height: 36px; padding: 0 8px; background: transparent; color: var(--text-secondary); border: 0; border-radius: 8px; cursor: pointer; }
+[data-page="chat"] .fact-check-claim { margin-top: 16px; }
+[data-page="chat"] .fact-check-claim a { display: block; text-decoration: underline; color: var(--text-primary); margin-top: 4px; }
 
 /* Selected tools occupy the existing expanded composer's bottom control row. */
 [data-page="chat"] #composer-active-tools {
@@ -15306,31 +15320,61 @@ body[data-page="chat"] #sidebar .history-load-more:is(:hover, :focus-visible) {
 [data-page="mote-devs"] :is(pre, button, .mote-install) { color: var(--mote-ink); }
 [data-page="mote-devs"] :is(main, .mote-nav, .mote-footer) { width: min(1080px, calc(100% - 48px)); margin-inline: auto; }
 [data-page="mote-devs"] a { color: inherit; text-underline-offset: .2em; }
-[data-page="mote-devs"] button { font: inherit; color: inherit; background: var(--mote-stage); border: 0; padding: 10px 16px; min-height: 44px; cursor: pointer; }
+[data-page="mote-devs"] button { font: inherit; color: inherit; background: var(--mote-stage); border: 0; border-radius: 999px; padding: 10px 16px; min-height: 44px; cursor: pointer; }
 [data-page="mote-devs"] button[hidden] { display: none; }
 [data-page="mote-devs"] :is(button, .mote-action):active { transform: scale(.97); }
 [data-page="mote-devs"] :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 [data-page="mote-devs"] .mote-nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 24px; }
 [data-page="mote-devs"] .mote-nav nav { display: flex; align-items: center; gap: 24px; }
+[data-page="mote-devs"] .mote-nav nav { gap: 8px; }
+[data-page="mote-devs"] .mote-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; flex-shrink: 0; border-radius: 999px; text-decoration: none; }
+[data-page="mote-devs"] .mote-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-page="mote-devs"] .mote-nav .mote-icon:hover { background: var(--mote-stage); }
+[data-page="mote-devs"] .mote-brand { font-weight: 550; letter-spacing: -.025em; text-decoration: none; }
+[data-page="mote-devs"] #mote-theme { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; flex-shrink: 0; }
+[data-page="mote-devs"] #mote-theme[hidden] { display: none; }
+[data-page="mote-devs"] #mote-theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-page="mote-devs"] .mote-sun, .dark [data-page="mote-devs"] .mote-moon { display: none; }
+.dark [data-page="mote-devs"] .mote-sun { display: block; }
 [data-page="mote-devs"] .mote-intro { display: grid; grid-template-columns: 1.4fr 1fr; align-items: center; gap: 40px; padding-block: 64px 80px; }
-[data-page="mote-devs"] h1 { font-size: clamp(56px, 7vw, 100px); line-height: 1; letter-spacing: -.05em; font-weight: 550; margin: 0 0 32px; }
+[data-page="mote-devs"] h1 { font-size: clamp(56px, 7vw, 100px); line-height: 1; letter-spacing: -.05em; font-weight: 350; margin: 0 0 32px; }
 [data-page="mote-devs"] h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; letter-spacing: -.025em; font-weight: 550; margin: 0 0 24px; }
-[data-page="mote-devs"] p { margin: 0 0 24px; max-width: 65ch; }
+[data-page="mote-devs"] p { margin: 0 0 24px; max-width: 60ch; }
 [data-page="mote-devs"] .mote-intro p { max-width: 42ch; font-size: 22px; }
-[data-page="mote-devs"] .mote-intro img { width: 100%; height: auto; image-rendering: pixelated; }
-[data-page="mote-devs"] .mote-action { display: inline-flex; align-items: center; gap: 32px; min-height: 48px; padding: 12px 24px; background: var(--mote-accent); color: #143b38; text-decoration: none; }
+[data-page="mote-devs"] .mote-mascot { width: 100%; height: auto; }
+[data-page="mote-devs"] .mote-eyes { transform-box: fill-box; transform-origin: center; }
+[data-page="mote-devs"] .mote-action { display: inline-flex; align-items: center; gap: 32px; min-height: 48px; padding: 12px 24px; border-radius: 999px; background: var(--mote-accent); color: #143b38; text-decoration: none; }
 [data-page="mote-devs"] main > section:not(.mote-intro) { margin-bottom: 80px; }
-[data-page="mote-devs"] .mote-install { background: var(--mote-stage); padding: 40px; }
+[data-page="mote-devs"] .mote-install { background: var(--mote-stage); padding: 40px; border-radius: 24px; }
 [data-page="mote-devs"] pre { margin: 24px 0; padding: 20px; background: var(--mote-ground); overflow-x: auto; font-size: 16px; line-height: 1.7; border: 0; border-radius: 0; box-shadow: none; }
 [data-page="mote-devs"] code { font-size: .9em; overflow-wrap: anywhere; }
 [data-page="mote-devs"] pre code { font-size: inherit; overflow-wrap: normal; }
-[data-page="mote-devs"] .mote-command pre { margin-bottom: 8px; }
-[data-page="mote-devs"] .mote-command button { background: var(--mote-accent); color: #143b38; }
+[data-page="mote-devs"] .mote-action.mote-icon { width: 48px; height: 48px; min-height: 48px; padding: 0; }
+[data-page="mote-devs"] .mote-installer { background: #101116; color: #ededed; border-radius: 20px; overflow: hidden; margin-block: 24px; }
+[data-page="mote-devs"] .mote-install-tabs { display: flex; background: #0b0c10; }
+[data-page="mote-devs"] .mote-install-tabs[hidden] { display: none; }
+[data-page="mote-devs"] .mote-install-tabs button { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; padding: 16px 8px; border-radius: 0; background: transparent; color: #aaa; border-bottom: 3px solid transparent; font-size: 16px; }
+[data-page="mote-devs"] .mote-install-tabs button[aria-selected="true"] { color: #ededed; border-bottom-color: var(--mote-accent); }
+[data-page="mote-devs"] .mote-install-tabs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+[data-page="mote-devs"] #mote-tab-windows svg { fill: currentColor; stroke: none; }
+[data-page="mote-devs"] .mote-command { display: flex; align-items: center; gap: 8px; padding: 24px; }
+[data-page="mote-devs"] .mote-command pre { flex: 1; min-width: 0; margin: 0; padding: 8px; white-space: pre; background: transparent; color: #ededed; }
+[data-page="mote-devs"] .mote-prompt { color: var(--mote-accent); font-family: monospace; user-select: none; }
+[data-page="mote-devs"] .mote-command button { background: #24252d; color: #ededed; border-radius: 10px; }
+[data-page="mote-devs"] .mote-command button:hover { background: #34353e; }
+[data-page="mote-devs"] .mote-installer :focus-visible { outline: 2px solid var(--mote-accent); outline-offset: -4px; }
+[data-page="mote-devs"] .mote-install-note, [data-page="mote-devs"] .mote-install-details { font-size: 16px; }
+[data-page="mote-devs"] .mote-install-details summary { cursor: pointer; padding-block: 8px; }
+[data-page="mote-devs"] .mote-install-details p:first-of-type { margin-top: 16px; }
+[data-page="mote-devs"] #mote-copy .mote-copied-glyph, [data-page="mote-devs"] #mote-copy[data-copied="true"] .mote-copy-glyph { display: none; }
+[data-page="mote-devs"] #mote-copy[data-copied="true"] .mote-copied-glyph { display: block; }
 [data-page="mote-devs"] #mote-copy-status:empty { display: none; }
 [data-page="mote-devs"] .mote-connect { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; }
 [data-page="mote-devs"] .mote-connect > div { min-width: 0; }
 [data-page="mote-devs"] .mote-footer { padding-bottom: 40px; }
 [data-page="mote-devs"] .mote-footer p { margin-top: 24px; }
+[data-page="mote-devs"] .mote-footer-name { font-size: clamp(28px, 3vw, 40px); font-weight: 350; letter-spacing: -.025em; }
+[data-page="mote-devs"] .mote-footer nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 @media (max-width: 900px) {
   [data-page="mote-devs"] .mote-connect { grid-template-columns: 1fr; gap: 0; }
 }
@@ -15338,12 +15382,14 @@ body[data-page="chat"] #sidebar .history-load-more:is(:hover, :focus-visible) {
   [data-page="mote-devs"] { font-size: 16px; }
   [data-page="mote-devs"] :is(main, .mote-nav, .mote-footer) { width: calc(100% - 32px); }
   [data-page="mote-devs"] .mote-nav { align-items: flex-start; }
-  [data-page="mote-devs"] .mote-nav nav { gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  [data-page="mote-devs"] .mote-nav nav { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   [data-page="mote-devs"] .mote-nav button { padding: 8px; }
   [data-page="mote-devs"] .mote-intro { grid-template-columns: 1fr; gap: 16px; padding-block: 40px; }
-  [data-page="mote-devs"] .mote-intro img { width: 230px; justify-self: center; }
+  [data-page="mote-devs"] .mote-mascot { width: 230px; justify-self: center; }
   [data-page="mote-devs"] .mote-intro p { font-size: 20px; }
   [data-page="mote-devs"] .mote-install { padding: 24px 16px; }
+  [data-page="mote-devs"] .mote-command { padding: 16px 12px; gap: 4px; }
+  [data-page="mote-devs"] .mote-install-tabs button { font-size: 14px; gap: 6px; }
   [data-page="mote-devs"] .mote-connect { grid-template-columns: 1fr; gap: 0; }
   [data-page="mote-devs"] main > section:not(.mote-intro) { margin-bottom: 56px; }
 }

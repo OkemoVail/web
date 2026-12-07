@@ -146,6 +146,7 @@ window.refillThinkingWords = () => {
 // One listener for every render(): render rebuilds the span, so state lives
 // on window and each pass boundary advances it.
 document.addEventListener('animationiteration', (e) => {
+    if (window.searchActivityActive) return;
     if (e.animationName !== 'chat-thinking-shimmer') return;
     const el = e.target;
     if (!el.closest?.('.thinking-container')) return;

@@ -9,6 +9,7 @@ window.handleAction = async () => {
         console.log("🛑 Stop button clicked. Terminating job:", window.currentJobId);
 
         window.isGenerating = false;
+        window.setSearchActivity?.(false);
         window.toggleSendIcon('send');
 
         if (window.abortController) { window.abortController.abort(); window.abortController = null; }
@@ -72,6 +73,7 @@ window.finalizeLastAIMessage = () => {
             <div class="ai-actions-left">
                 <button onclick="window.copyMsg(${pairIdx}, this)" class="ai-action-btn" title="Copy"><i data-feather="copy" class="w-4 h-4"></i></button>
                 <button onclick="window.regenMsg(${pairIdx})" class="ai-action-btn" title="Regenerate"><i data-feather="rotate-cw" class="w-4 h-4"></i></button>
+                ${window.factCheckButton?.(pairIdx) || ''}
                 ${sources.length ? `<button onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View ${sources.length} sources"><i data-feather="link" class="w-4 h-4"></i><span class="sources-count">${sources.length}</span></button>` : ''}
             </div>
             <div class="ai-actions-right">
@@ -134,6 +136,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     // can restore this UUID even while the first response is still pending.
     window.save();
     window.currentGenerationIsSearch = window.isWebSearch || forceSearch;
+    window.searchActivityActive = false;
     window.isGenerating = true;
     window.currentJobId = Math.random().toString(36).substring(7);
     // Draw this reply's labels from the local pool (no request) before render().
@@ -225,6 +228,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                 model: window.currentModel.id,
                 messages: messages,
                 personality: sysPrompt,
+                language: ['en', 'zh', 'ja'].includes(window.settings.lang) ? window.settings.lang : 'en',
                 max_tokens: window.settings.max_tokens || 4096,
                 stream: true,
                 web_search: window.currentGenerationIsSearch,
@@ -291,6 +295,10 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
                 try {
                     const data = JSON.parse(dataStr);
+                    if (data.search_status) {
+                        window.setSearchActivity?.(data.search_status === 'searching');
+                    }
+                    if (data.error) throw new Error(data.error);
                     // Side-channel: web search sources arrive as their own SSE event.
                     if (Array.isArray(data.sources) && data.sources.length) {
                         collectedSources = data.sources;
@@ -330,6 +338,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                         break;
                     }
                 } catch (e) {
+                    if (!(e instanceof SyntaxError)) throw e;
                     console.warn("SSE stream parse error:", e);
                 }
             }
@@ -415,6 +424,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
         window.updateUI();
     } catch (e) {
+        window.setSearchActivity?.(false);
         window.streamQueue = "";
         if (e.name === 'AbortError') {
             console.log("Stream aborted by user.");
@@ -426,6 +436,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             window.render();
         }
     } finally {
+        window.setSearchActivity?.(false);
         window.isGenerating = false;
         window.updateUI();
         window.toggleSendIcon('send');

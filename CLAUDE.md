@@ -1,5 +1,18 @@
 # CLAUDE.md
 
+Website publication (2026-12-07): user explicitly selects all accumulated website
+changes to main. Fresh origin/main b2a7a82 merged with local website delta in
+/tmp/opencode/website-publish-156; local permissions/screenshots/caches and ignored
+browser harnesses excluded. Fact check action/panel, settings-language/search
+status, wider inline code and Mote install tabs/eye blink included. Preserve
+published 0.1.2 installer/workflow/package bytes; new download layout copy retains
+current release/auth/selection facts rather than stale local 0.1.1 wording.
+Publication snapshot npm41 pass/4 optional skips; six Fact check, eight code-width
+and eight Mote install/theme Chromium cases pass using isolated mocked APIs at8772.
+Changed JS syntax/whitespace checks pass; published installers/workflows unchanged.
+Original working tree remains untouched. Backend fact-check route remains local:
+no restart or frontend-copy sync authorized. Push/deployment not yet verified.
+
 Memory inference follow-up (2026-12-07): exact send-path regression reproduced
 "integrate 3x^2" producing "okemovail likes math" despite quoted task evidence.
 Eligibility booleans plus substring evidence did not establish the fact itself.

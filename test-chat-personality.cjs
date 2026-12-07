@@ -46,6 +46,7 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
             if (sent) return {done: true};
             sent = true;
             return {done: false, value: new TextEncoder().encode(
+                typeof reply === 'object' ? reply.sse :
                 `data: ${JSON.stringify({choices: [{delta: {content: reply}, finish_reason: 'stop'}]})}\n\n`
             )};
         }})}};
@@ -75,6 +76,63 @@ test('editing personality changes the very next request in an existing chat', as
     window.settings.systemPrompt = 'Answer in French.';
     await window.sendMessage('Hello');
     assert.equal(requests[1].personality, 'Answer in French.');
+});
+
+test('settings language follows every turn and defaults safely without changing personality', async () => {
+    const {window, requests, errors} = setup('My custom personality');
+    for (const lang of ['zh', 'ja', 'en', 'unsupported']) {
+        window.settings.lang = lang;
+        await window.sendMessage('Explain gravity');
+    }
+    assert.deepEqual(requests.map(r => r.language), ['zh', 'ja', 'en', 'en']);
+    assert.ok(requests.every(r => r.personality === 'My custom personality'));
+    assert.equal(errors.length, 0);
+});
+
+test('manual and automatic search activity is transient and never becomes answer text', async () => {
+    for (const manual of [true, false]) {
+        const {window, errors} = setup('', null, undefined, null, [{sse:
+            'data: {"search_status":"searching"}\n\n' +
+            'data: {"search_status":"complete"}\n\n' +
+            'data: {"sources":[{"idx":1}]}\n\n' +
+            'data: {"choices":[{"delta":{"content":"Answer [1]"},"finish_reason":"stop"}]}\n\n'}]);
+        const activity = [];
+        window.isWebSearch = manual;
+        window.setSearchActivity = active => activity.push(active);
+        await window.sendMessage('latest Python release');
+        assert.deepEqual(activity.slice(0, 2), [true, false]);
+        assert.equal(activity.at(-1), false);
+        assert.equal(window.chatHistory[0][1], 'Answer [1]');
+        assert.equal(window.chatHistory[0][5][0].idx, 1);
+        assert.equal(errors.length, 0);
+    }
+});
+
+test('stream failures clear search activity and surface an error instead of swallowing it', async () => {
+    const {window, errors} = setup('', null, undefined, null, [{sse:
+        'data: {"search_status":"searching"}\n\ndata: {"search_status":"complete","error":"Fixture failure"}\n\n'}]);
+    const activity = [];
+    window.setSearchActivity = active => activity.push(active);
+    await window.sendMessage('latest Python release');
+    assert.equal(activity[0], true);
+    assert.equal(activity.at(-1), false);
+    assert.match(window.chatHistory[0][1], /Fixture failure/);
+    assert.equal(errors.length, 1);
+});
+
+test('the actual status renderer uses requested wording and clears on Stop', async () => {
+    const {window} = setup('');
+    const label = {textContent: ''};
+    const placeholder = {setAttribute() {}, querySelector: () => label};
+    window.els.chatMsgs.querySelector = () => ({querySelector: () => placeholder});
+    vm.runInNewContext(read('js/streaming.js'), {window});
+    window.setSearchActivity(true);
+    assert.equal(label.textContent, 'searching the web...');
+    window.isGenerating = true;
+    await window.handleAction();
+    assert.equal(window.searchActivityActive, false);
+    assert.notEqual(label.textContent, 'searching the web...');
+    assert.match(read('js/thinking-words.js'), /if \(window.searchActivityActive\) return/);
 });
 
 test('approved account memories reach every turn without changing saved personality', async () => {
@@ -373,7 +431,7 @@ test('reply reasoning starts collapsed in both render and streaming paths', () =
         assert.match(source, /Thought process|<span>THINKING<\/span>/);
         assert.match(source, /<div class="thought-content" inert>/);
         assert.ok(!source.includes('class="thought-content expanded"'));
-        const version = script === 'render' ? 'lorne-cadence-20261202-canvas-files-46' : '20261206-memory-semantic-136';
+        const version = script === 'render' ? '20261207-fact-check-156' : '20261207-search-language-154';
         assert.ok(read('chat.html').includes(`js/${script}.js?v=${version}`));
     }
 });
@@ -545,13 +603,27 @@ test('refreshing backend presets cannot silently replace a saved website persona
 
 test('HTML cache-busts the fixed website entry scripts', () => {
     const html = read('chat.html');
-    assert.ok(html.includes('js/chat-actions.js?v=20261206-memory-semantic-136'));
+    assert.ok(html.includes('js/fact-check.js?v=20261207-fact-check-156'));
+    for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
+        const version = ['chat-actions', 'render'].includes(file) ? '20261207-fact-check-156' : '20261207-search-language-154';
+        assert.ok(html.includes(`js/${file}.js?v=${version}`));
+    }
     assert.ok(html.includes('js/utils.js?v=20261207-memory-extractive-153'));
     assert.ok(html.includes('js/main.js?v=personality-20261202-newchat-deferred-142'), 'main needs a version bump');
     assert.ok(html.includes('js/chat-management.js?v=20261206-newchat-deferred-142'), 'chat routing needs a version bump');
     for (const script of ['account-modal']) {
         assert.ok(html.includes(`js/${script}.js?v=personality-20261202`), `${script} needs a version bump`);
     }
+});
+
+test('fact checks stay separate from replies and appear after full and streamed rendering', () => {
+    const source = read('js/fact-check.js');
+    assert.match(source, /new WeakMap\(\)/);
+    assert.match(source, /\/api\/fact-check/);
+    assert.match(source, /textContent = text/);
+    assert.ok(!source.includes('window.save('));
+    assert.ok(!source.includes('pair[1] ='));
+    for (const file of ['render', 'chat-actions']) assert.match(read(`js/${file}.js`), /factCheckButton\?\.\(pairIdx\)/);
 });
 
 test('the /AI landing composer hands off to the fixed chat entry', () => {

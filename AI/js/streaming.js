@@ -1,5 +1,26 @@
 // ─── Streaming & Typewriter Display ────────────────────────────
 
+// Ephemeral activity comes from the server, not the manual Search toggle.
+window.setSearchActivity = (active) => {
+    window.searchActivityActive = !!active;
+    const prose = window.els.chatMsgs.querySelector('.ai-row:last-child .prose-target');
+    if (!prose) return;
+    let placeholder = prose.querySelector('.thinking-container');
+    if (!placeholder && active) {
+        placeholder = document.createElement('div');
+        placeholder.className = 'thinking-container';
+        const label = document.createElement('span');
+        label.className = 'thinking-text-gradient';
+        placeholder.appendChild(label);
+        prose.prepend(placeholder);
+    }
+    if (placeholder) {
+        placeholder.setAttribute('role', 'status');
+        placeholder.querySelector('span').textContent = active ? 'searching the web...' :
+            (window.thinkingLabel ? window.thinkingLabel() : 'Thinking…');
+    }
+};
+
 window.updateAssistantDisplay = (text, isFinal = false) => {
     const lastProse = window.els.chatMsgs.querySelector('.ai-row:last-child .prose-target');
     if (!lastProse) return;
