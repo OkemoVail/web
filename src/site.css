@@ -10797,8 +10797,10 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
   --border-strong: rgba(28, 28, 28, .14); --accent: #143b38;
   margin: 0; min-height: 100svh; background: var(--bg); color: var(--text-primary);
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
-  display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 60px 24px; box-sizing: border-box;
 }
+[data-page="astra-login"] > .site-language-corner { position: absolute; top: 0; right: 0; }
 .dark [data-page="astra-login"] {
   --bg: #111111; --bg-white: #1c1c1c; --bg-elevated: #272727;
   --text-primary: #f2f2f2; --text-secondary: #b0b0b0; --text-tertiary: #8c8c8c;
@@ -10808,7 +10810,7 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 /* Layout display rules must not reveal inactive account steps. */
 [data-page="astra-login"] [hidden] { display: none !important; }
 [data-page="astra-login"] :is(button, input, a.skuo) { font-family: inherit; }
-[data-page="astra-login"] .al-shell { width: min(860px, 100%); display: flex; flex-direction: column; gap: 18px; }
+[data-page="astra-login"] .al-shell { position: relative; width: min(860px, 100%); display: flex; flex-direction: column; gap: 18px; }
 [data-page="astra-login"] .al-card {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px;
   padding: 40px; border-radius: 24px; background: var(--bg-white);
@@ -10878,11 +10880,11 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 [data-page="astra-login"] .al-account-meta { display: flex; flex-direction: column; min-width: 0; }
 [data-page="astra-login"] .al-account-meta strong { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 [data-page="astra-login"] .al-account-meta span { font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; }
-[data-page="astra-login"] .al-foot { display: flex; justify-content: flex-end; gap: 20px; padding: 0 8px; font-size: 12px; }
+[data-page="astra-login"] .al-foot { position: absolute; top: calc(100% + 18px); right: 0; left: 0; display: flex; justify-content: flex-end; gap: 20px; padding: 0 8px; font-size: 12px; }
 [data-page="astra-login"] .al-foot a { color: var(--text-secondary); text-decoration: none; }
 [data-page="astra-login"] .al-foot a:hover { color: var(--text-primary); }
 @media (max-width: 720px) {
-  [data-page="astra-login"] { padding: 24px 16px; }
+  [data-page="astra-login"] { padding: 80px 16px; }
   [data-page="astra-login"] .al-card { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px 22px; border-radius: 20px; }
   [data-page="astra-login"] h1 { font-size: 26px; margin-top: 16px; }
   [data-page="astra-login"] .al-foot { justify-content: center; }
