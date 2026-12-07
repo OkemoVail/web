@@ -22,6 +22,9 @@
             if (!panel) return;
             const portaled = panel.id === 'settings-submenu';
             if (portaled) document.body.appendChild(panel);
+            if (panel.classList.contains('chat-shortcut-menu')) {
+                panel.querySelectorAll('[role="menuitem"]').forEach(item => { item.tabIndex = -1; });
+            }
             const items = () => [...panel.querySelectorAll('button:not(:disabled),[role="menuitem"]:not(:disabled)')];
             group.dataset.morphPhase = 'settled';
             group.dataset.expanded = 'false';
@@ -107,6 +110,12 @@
                 // an outside click that dismisses the dialog it just opened.
                 if (portaled) event.stopPropagation();
                 if (event.target.closest('button:not(:disabled)')) setOpen(false);
+            });
+            // Both shortcut menus close before their existing dialog actions run.
+            if (portaled) panel.querySelectorAll('[onclick]').forEach(item => {
+                const action = item.onclick;
+                item.onclick = null;
+                item.addEventListener('click', event => setTimeout(() => action.call(item, event), 0));
             });
             const navigate = event => {
                 if (event.key === 'Escape') {

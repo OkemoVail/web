@@ -12,6 +12,7 @@
 
     const menu = document.createElement('div');
     menu.id = 'chat-title-menu';
+    menu.className = 'chat-shortcut-menu';
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Title actions');
     menu.hidden = true;

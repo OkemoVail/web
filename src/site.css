@@ -14710,7 +14710,7 @@ body[data-page="chat"] [role="menu"][hidden] { display: none; }
 body[data-page="chat"] #settings-submenu-wrap { position: relative; }
 body[data-page="chat"] #settings-submenu-wrap #settings-submenu {
   position: absolute; bottom: calc(100% + 12px); right: 0;
-  width: min(232px, calc(100vw - 24px)); box-sizing: border-box;
+  width: min(252px, calc(100vw - 24px)); box-sizing: border-box;
   max-height: calc(100dvh - 88px); overflow-y: auto;
   background: var(--bg-elevated); color: var(--text-primary);
 }
@@ -14718,19 +14718,19 @@ body[data-page="chat"] #settings-submenu-wrap #settings-submenu button,
 body[data-page="chat"] .chat-message-options [role="menu"] button {
   justify-content: flex-start; text-align: left;
 }
-body[data-page="chat"] #settings-submenu svg { width: 20px; height: 20px; flex: none; }
+body[data-page="chat"] #settings-submenu svg { width: 18px; height: 18px; flex: none; }
 /* Root-level Settings sheet extends into the workspace, clear of the library. */
 body[data-page="chat"] > #settings-submenu {
   position: fixed; right: auto; bottom: auto;
-  width: min(232px, calc(100vw - 24px)); box-sizing: border-box;
+  width: min(252px, calc(100vw - 24px)); box-sizing: border-box;
   max-height: calc(100dvh - 24px); overflow-y: auto;
-  background: var(--bg-white); box-shadow: var(--shadow-float);
+  background: var(--bg-elevated); box-shadow: none;
   z-index: calc(var(--z-popover) + 3);
   user-select: none; -webkit-user-select: none;
 }
 body[data-page="chat"] > #settings-submenu button {
-  display: flex; align-items: center; justify-content: flex-start; gap: 12px;
-  width: 100%; min-height: 44px; padding: 8px 12px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+  width: 100%; height: 44px; min-height: 44px; padding: 0 16px;
   background: transparent; border: 0; text-align: left; color: var(--text-primary);
 }
 body[data-page="chat"] > #settings-submenu button:is(:hover, :active, :focus) {
@@ -14803,16 +14803,16 @@ body[data-page="chat"] #plus-menu-container #plus-menu svg {
 body[data-page="chat"] #plus-menu .add-tool-status {
   margin-left: auto; font-size: 12px; font-weight: 400;
 }
-/* A little frost on More only; labels/highlights stay crisp. */
+/* Settings and top More share the same shortcut sheet surface. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  body[data-page="chat"] #chat-more-glass #chat-title-menu {
+  body[data-page="chat"] :is(#chat-more-glass #chat-title-menu, #settings-submenu.chat-shortcut-menu) {
     background: color-mix(in srgb, var(--bg-elevated) 84%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  body[data-page="chat"] #chat-more-glass #chat-title-menu {
+  body[data-page="chat"] :is(#chat-more-glass #chat-title-menu, #settings-submenu.chat-shortcut-menu) {
     background: var(--bg-elevated);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

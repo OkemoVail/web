@@ -29,9 +29,9 @@
     <!-- Monaco Editor -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
 
-    <link rel="stylesheet" href="../src/site.css?v=20261207-settings-visible-163">
+    <link rel="stylesheet" href="../src/site.css?v=20261207-settings-shared-164">
     <script src="../src/glass-navigation.js?v=20261012-native-chat"></script>
-    <script defer src="js/plain-controls.js?v=20261207-settings-visible-163"></script>
+    <script defer src="js/plain-controls.js?v=20261207-settings-shared-164"></script>
     
 
     <style id="dynamic-accent-styles">
@@ -447,11 +447,11 @@
                         <div id="settings-submenu-wrap" data-liquid-design-component="options"
                             data-liquid-design-menu-direction="up">
                             <button type="button" data-liquid-design data-liquid-design-toggle="settings-submenu"
-                                title="Settings" aria-label="Settings" aria-controls="settings-submenu"
+                                title="Settings" aria-label="Settings" aria-haspopup="menu" aria-controls="settings-submenu"
                                 aria-expanded="false" class="sb-icon-btn">
                                 <i data-feather="settings" class="w-[1.3rem] h-[1.3rem]"></i>
                             </button>
-                            <div id="settings-submenu" role="menu" aria-label="Settings shortcuts" hidden inert>
+                            <div id="settings-submenu" class="chat-shortcut-menu" role="menu" aria-label="Settings shortcuts" hidden inert>
                                 <button type="button" role="menuitem" data-liquid-design onclick="window.openSettingsTo('general')"><i data-feather="sliders"></i><span>General</span></button>
                                 <button type="button" role="menuitem" data-liquid-design onclick="window.openSettingsTo('profile')"><i data-feather="user"></i><span data-t="btn_profile">Profile</span></button>
                                 <button type="button" role="menuitem" data-liquid-design onclick="window.openPersonality()"><i data-feather="smile"></i><span>Personality</span></button>
@@ -1990,7 +1990,7 @@
   <!-- Chat does not use the shared floating nav; its own #top-right-actions cluster
        (save · memories · personality · language + theme toggle) serves as the top-right
        controls, using the shared floating-capsule look with an expand/collapse chevron. -->
-  <script src="js/chat-glass.js?v=20261206-reply-actions-bottom-138"></script>
+  <script src="js/chat-glass.js?v=20261207-settings-shared-164"></script>
   <script src="js/workspace.js?v=20261205-canvas-controls-82"></script>
   <script src="js/empty-chat.js?v=20261204-chat-ultra-gradient-23"></script>
   <script src="../src/home-noise.js?v=20261204-chat-gradient-speed-71"></script>
