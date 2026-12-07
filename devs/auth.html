@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Authorize Mote Code — Okemo</title>
+  <script>try { if (localStorage.getItem('vail_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (_) {}</script>
+  <link rel="stylesheet" href="../src/site.css?v=20261207-mote-browser-auth">
+</head>
+<body data-page="astra-login">
+  <main class="al-shell">
+    <section class="al-card" aria-labelledby="mote-heading">
+      <div class="al-intro">
+        <a class="al-brand" href="/devs/">Mote Code</a>
+        <h1 id="mote-heading">Connect Mote Code</h1>
+        <p class="al-sub">Approve only if you just started sign-in from Mote on this computer. Mote will use your Okemo account for coding requests. Signing out of this browser session also signs Mote out.</p>
+      </div>
+      <div class="al-pane">
+        <p id="mote-account" class="al-verify-copy">Checking your account…</p>
+        <p id="mote-error" class="al-error" role="alert" hidden></p>
+        <div class="al-actions">
+          <a class="skuo skuo-neutral" href="/devs/">Cancel</a>
+          <a id="mote-signin" class="skuo skuo-accent" hidden>Sign in to Okemo</a>
+          <button id="mote-approve" class="skuo skuo-accent" type="button" hidden>Authorize Mote Code</button>
+        </div>
+      </div>
+    </section>
+    <noscript>Enable JavaScript to securely authorize Mote Code.</noscript>
+  </main>
+  <script src="auth.js?v=20261207-mote-browser-auth"></script>
+</body>
+</html>
