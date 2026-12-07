@@ -634,7 +634,7 @@ test('the /AI landing composer hands off to the fixed chat entry', () => {
 test('Settings shortcuts have a root sheet, literal General and versioned pointer-safe controls', () => {
     const html = read('chat.html');
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-shared-164'));
-    assert.ok(html.includes('site.css?v=20261207-settings-shared-164'));
+    assert.ok(html.includes('site.css?v=20261207-settings-hover-165'));
     assert.ok(!html.includes('data-t="tab_general"'));
     const controls = read('js/plain-controls.js');
     assert.ok(controls.includes('document.body.appendChild(panel)'));
