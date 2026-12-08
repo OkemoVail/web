@@ -19,8 +19,10 @@ const saga = `You are Saga. Act like a cool girl who's a little reluctant to hel
 const memoryTag = (fact, evidence = fact, overrides = {}) => `<remember>${JSON.stringify({
     fact, evidence, personal: true, durable: true, useful: true, sensitive: false, opted_out: false, ...overrides,
 })}</remember>`;
+const allowMemory = evidence => ({decision: 'allow', personal: true, durable: true, useful: true,
+    supported: true, sensitive: false, opted_out: false, duplicate: false, uncertain: false, evidence});
 
-function setup(personality, liveBase = null, source = read('js/chat-actions.js'), token = null, replies = ['Canberra.']) {
+function setup(personality, liveBase = null, source = read('js/chat-actions.js'), token = null, replies = ['Canberra.'], verdict = {decision: 'reject'}) {
     const requests = [];
     const errors = [];
     const window = {
@@ -37,6 +39,7 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
     const fetch = async (url, options) => {
         if (!url.endsWith('/v1/chat/completions')) return {ok: false};
         requests.push(JSON.parse(options.body));
+        if (requests.at(-1).stream === false && !liveBase) return {ok: true, json: async () => ({choices: [{message: {content: JSON.stringify(verdict)}}]})};
         if (liveBase) return globalThis.fetch(liveBase + '/v1/chat/completions', {
             ...options, signal: AbortSignal.any([options.signal, AbortSignal.timeout(20000)]),
         });
@@ -51,10 +54,10 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
             )};
         }})}};
     };
-    vm.runInNewContext(read('js/utils.js') + '\n' + source, {
+    vm.runInNewContext(read('js/utils.js') + '\n' + read('js/memory-review.js') + '\n' + source, {
         window, fetch, localStorage: {getItem: key => key === 'vail_auth_token' ? token : null},
         console: {log() {}, warn() {}, error: (...args) => errors.push(args)}, AbortController, TextDecoder,
-        clearInterval, setTimeout,
+        clearInterval, clearTimeout, setTimeout,
     });
     return {window, requests, errors};
 }
@@ -256,6 +259,89 @@ test('ordinary phone comparisons cannot produce memory consent, even if the mode
     assert.equal(errors.length, 0);
 });
 
+test('current-year questions never create consent even with extractive eligible metadata', async () => {
+    for (const query of ['what year is it now', 'What year is it now?', '現在是甚麼年份', '今は何年ですか']) {
+        const {window, requests, errors} = setup('', null, undefined, 'fixture', [
+            `It's 2026. Specifically, today is December 7th. ${memoryTag(query)}`,
+        ]);
+        const suggestions = [];
+        window.showMemoryConsent = fact => suggestions.push(fact);
+        await window.sendMessage(query);
+        await window.memoryReviewPending;
+        assert.deepEqual(suggestions, [], query);
+        assert.equal(window.chatHistory[0][1], "It's 2026. Specifically, today is December 7th.");
+        assert.equal(requests.length, 2);
+        assert.equal(errors.length, 0);
+    }
+});
+
+test('the real consent-card boundary rejects bare questions and task text', () => {
+    const source = read('chat.html').match(/window\.showMemoryConsent = function \(text, permit\) \{[\s\S]*?\n        \};/)[0];
+    const {window} = setup('');
+    let created = 0;
+    vm.runInNewContext(source, {window, localStorage: {getItem: () => 'fixture'},
+        document: {getElementById: () => ({}), createElement: () => { created++; throw new Error('Unexpected card'); }}});
+    for (const text of ['What year is it now', 'integrate 3x²', 'Compare the latest phones', '現在是甚麼年份', '今は何年ですか']) {
+        window.showMemoryConsent(text);
+    }
+    assert.equal(created, 0);
+});
+
+test('semantic review supports novel wording and languages without disclosure whitelists', async () => {
+    for (const fact of ['Android is my everyday phone.', 'Vegetarisch seit zehn Jahren.', '猫と暮らしています。']) {
+        const {window, requests} = setup('Custom personality', null, undefined, 'fixture',
+            [`Answer. ${memoryTag(fact)}`], allowMemory(fact));
+        const cards = [];
+        window.showMemoryConsent = (text, permit) => {
+            assert.equal(window.consumeMemoryReview(permit), true);
+            assert.equal(window.consumeMemoryReview(permit), false);
+            cards.push(text);
+        };
+        await window.sendMessage(fact);
+        await window.memoryReviewPending;
+        assert.deepEqual(cards, [fact]);
+        assert.equal(requests[1].stream, false);
+        assert.equal(requests[1].personality, '');
+        assert.equal(requests[1].auto_web_search, false);
+        assert.equal(window.settings.systemPrompt, 'Custom personality');
+        assert.equal(window.settings.memories, undefined);
+    }
+});
+
+test('independent review fails closed for uncertainty, missing fields and invented evidence', async () => {
+    for (const override of [{decision: 'reject'}, {uncertain: true}, {sensitive: true},
+        {supported: false}, {durable: undefined}, {evidence: 'invented'}]) {
+        const fact = 'I prefer Python.';
+        const {window} = setup('', null, undefined, 'fixture', [`Answer. ${memoryTag(fact)}`],
+            {...allowMemory(fact), ...override});
+        const cards = [];
+        window.showMemoryConsent = text => cards.push(text);
+        await window.sendMessage(fact);
+        await window.memoryReviewPending;
+        assert.deepEqual(cards, []);
+    }
+});
+
+test('review cancellation and chat switches cannot create stale cards', async () => {
+    for (const change of [window => window.cancelMemoryReview(), window => { window.currentChatId = 'other'; },
+        window => { window.chatHistory = []; }]) {
+        const {window} = setup('');
+        window.chatHistory = [['I prefer Python.', 'Answer.']];
+        const cards = [];
+        window.showMemoryConsent = fact => cards.push(fact);
+        // Signed-in fixture and allowing response, held until context changes.
+        let release;
+        const response = new Promise(resolve => { release = resolve; });
+        vm.runInNewContext(read('js/memory-review.js'), {window, AbortController, setTimeout, clearTimeout,
+            localStorage: {getItem: () => 'fixture'}, fetch: async () => response});
+        const pending = window.reviewMemoryCandidate('I prefer Python.', 'I prefer Python.', window.chatHistory[0], 'http://fixture');
+        change(window);
+        release({ok: true, json: async () => ({choices: [{message: {content: JSON.stringify(allowMemory('I prefer Python.'))}}]})});
+        assert.equal(await pending, false);
+        assert.deepEqual(cards, []);
+    }
+});
+
 test('integration requests cannot become inferred math preferences despite eligible model metadata', async () => {
     for (const query of ['integrate 3x^2', 'integrate 3x²']) {
         const {window, errors} = setup('', null, undefined, 'fixture', [
@@ -308,14 +394,15 @@ test('model decisions reject trivia, temporary tasks, sensitive data, opt-outs a
         'I prefer Python.').facts.length, 0);
 });
 
-test('casual personal disclosure produces consent without an extra model call', async () => {
+test('casual personal disclosure gets an independent review before consent', async () => {
     const {window, requests, errors} = setup('', null, undefined, 'fixture', [
-        `That helps me tailor future examples. ${memoryTag('I work as a nurse.', 'I work as a nurse')}`]);
+        `That helps me tailor future examples. ${memoryTag('I work as a nurse.', 'I work as a nurse')}`], allowMemory('I work as a nurse.'));
     const suggestions = [];
-    window.summarizeAndSaveMemory = fact => suggestions.push(fact);
+    window.showMemoryConsent = (fact, permit) => { assert.equal(window.consumeMemoryReview(permit), true); suggestions.push(fact); };
     await window.sendMessage('Did you know I work as a nurse?');
+    await window.memoryReviewPending;
     assert.deepEqual(suggestions, ['I work as a nurse.']);
-    assert.equal(requests.length, 1);
+    assert.equal(requests.length, 2);
     assert.equal(errors.length, 0);
 });
 
@@ -364,11 +451,12 @@ test('a plain saving question cannot replace a phone comparison', async () => {
 
 test('an explicit memory-only request still has a visible reply and requires Save', async () => {
     const {window, requests, errors} = setup('', null, undefined, 'fixture', [
-        `Use Save to approve this; nothing has been saved yet. ${memoryTag('I prefer Python.')}`]);
+        `Use Save to approve this; nothing has been saved yet. ${memoryTag('I prefer Python.')}`], allowMemory('I prefer Python.'));
     const suggestions = [];
-    window.summarizeAndSaveMemory = fact => suggestions.push(fact);
+    window.showMemoryConsent = fact => suggestions.push(fact);
     await window.sendMessage('Remember that I prefer Python.');
-    assert.equal(requests.length, 1);
+    await window.memoryReviewPending;
+    assert.equal(requests.length, 2);
     assert.deepEqual(suggestions, ['I prefer Python.']);
     assert.match(window.chatHistory[0][1], /nothing has been saved yet/);
     assert.equal(errors.length, 0);
@@ -471,7 +559,7 @@ test('reply reasoning starts collapsed in both render and streaming paths', () =
         assert.match(source, /Thought process|<span>THINKING<\/span>/);
         assert.match(source, /<div class="thought-content" inert>/);
         assert.ok(!source.includes('class="thought-content expanded"'));
-        const version = script === 'render' ? '20261208-sources-170' : '20261207-search-language-154';
+        const version = script === 'render' ? '20261208-sources-170' : '20261207-memory-review-155';
         assert.ok(read('chat.html').includes(`js/${script}.js?v=${version}`));
     }
 });
@@ -647,10 +735,12 @@ test('HTML cache-busts the fixed website entry scripts', () => {
     assert.ok(html.includes('js/menus.js?v=20261207-history-outward-160'));
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
     for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
-        const version = ['chat-actions', 'render'].includes(file) ? '20261208-sources-170' : '20261207-search-language-154';
+        const version = file === 'chat-actions' ? '20261208-sources-170' :
+            file === 'render' ? '20261208-sources-170' :
+            file === 'streaming' ? '20261207-memory-review-155' : '20261207-search-language-154';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }
-    assert.ok(html.includes('js/utils.js?v=20261207-memory-extractive-153'));
+    assert.ok(html.includes('js/utils.js?v=20261207-memory-review-155'));
     assert.ok(html.includes('js/main.js?v=personality-20261202-newchat-deferred-142'), 'main needs a version bump');
     assert.ok(html.includes('js/chat-management.js?v=20261207-chat-title-task-159'), 'chat titles need a version bump');
     for (const script of ['account-modal']) {

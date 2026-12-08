@@ -10127,8 +10127,42 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
   [data-page="search"] .result.r-live { display: block; }
   [data-page="search"] .r-live > div { min-width: 0; overflow-wrap: anywhere; }
   [data-page="search"] .r-live-title { font: inherit; font-size: 22px; font-weight: 550; margin: 0 0 12px; }
-  [data-page="search"] .r-live-temperature { font-size: 32px; line-height: 1.25; margin: 12px 0; }
-  [data-page="search"] .r-live-days { list-style: none; padding: 0; margin: 16px 0; display: grid; gap: 8px; }
+  /* Weather uses Astra's own type and surfaces; colour identifies weather ink, not chrome. */
+  [data-page="search"] .r-weather { --weather-ink: #21676b; --weather-well: #f2f5f5; --weather-muted: #5b6262; }
+  .dark [data-page="search"] .r-weather { --weather-ink: #85ced1; --weather-well: #282d2d; --weather-muted: #b5bebe; }
+  [data-page="search"] .r-weather-current { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  [data-page="search"] .r-live-temperature { font-size: 64px; font-weight: 400; letter-spacing: -.04em; line-height: 1.1; margin: 0; font-variant-numeric: tabular-nums; }
+  [data-page="search"] .r-live-temperature > span { font-size: 28px; letter-spacing: 0; margin-left: 4px; }
+  [data-page="search"] .r-weather-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  [data-page="search"] .r-weather-current > .r-weather-icon { width: 80px; height: 80px; color: var(--weather-ink); stroke-width: 1.3; margin-right: 8px; }
+  [data-page="search"] .r-weather-condition { font-size: 18px; margin: 8px 0 0; }
+  [data-page="search"] .r-weather-time { font-size: 13px; color: var(--weather-muted); line-height: 1.6; margin: 12px 0 0; }
+  [data-page="search"] .r-weather-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 16px; margin: 20px 0 24px; background: var(--weather-well); border-radius: 16px; }
+  [data-page="search"] .r-weather-metrics dt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--weather-muted); }
+  [data-page="search"] .r-weather-metrics dd { margin: 8px 0 0; font-size: 18px; font-weight: 550; font-variant-numeric: tabular-nums; }
+  [data-page="search"] .r-weather-forecast-title { font: inherit; font-size: 16px; font-weight: 550; margin: 0; }
+  /* Seven columns fill the results width; phones use aligned rows instead of a clipped carousel. */
+  [data-page="search"] .r-live-days { list-style: none; padding: 0; margin: 16px 0 20px; display: grid; grid-template-columns: repeat(var(--weather-days, 7), minmax(0, 1fr)); gap: 8px; }
+  [data-page="search"] .r-live-days li { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  [data-page="search"] .r-live-days time { display: grid; gap: 4px; }
+  [data-page="search"] .r-live-days time strong { font-size: 14px; font-weight: 550; }
+  [data-page="search"] .r-live-days time span { font-size: 11px; color: var(--weather-muted); }
+  [data-page="search"] .r-weather-range { display: grid; gap: 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  [data-page="search"] .r-weather-range strong { font-weight: 550; }
+  [data-page="search"] .r-weather-range > span { color: var(--weather-muted); }
+  [data-page="search"] .r-weather-rain { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--weather-ink); }
+  [data-page="search"] .r-weather-rain .r-weather-icon { width: 28px; height: 28px; stroke-width: 1.4; }
+  @media (max-width: 600px) {
+    [data-page="search"] .r-live-temperature { font-size: 52px; }
+    [data-page="search"] .r-weather-current > .r-weather-icon { width: 64px; height: 64px; margin: 0; }
+    [data-page="search"] .r-weather-metrics { gap: 12px; padding: 14px 12px; }
+    [data-page="search"] .r-weather-metrics dt { flex-wrap: wrap; gap: 4px; }
+    [data-page="search"] .r-weather-metrics dd { font-size: 16px; }
+    [data-page="search"] .r-live-days { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    [data-page="search"] .r-live-days li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(100px, 1fr); align-items: center; gap: 12px; }
+    [data-page="search"] .r-weather-range { display: flex; gap: 8px; }
+    [data-page="search"] .r-weather-rain { justify-content: flex-end; font-size: 12px; }
+  }
   [data-page="search"] .r-live-game { display: grid; gap: 4px; padding: 12px 0; margin: 0; }
   [data-page="search"] .r-live-game strong { font-weight: 550; }
   [data-page="search"] .r-live-note { font-size: 13px; line-height: 1.6; margin: 12px 0 0; }

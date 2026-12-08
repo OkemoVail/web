@@ -802,7 +802,8 @@
 
     <!-- MODULAR JAVASCRIPT SYSTEM -->
     <script src="js/state.js?v=20261206-newchat-deferred-142"></script>
-    <script src="js/utils.js?v=20261207-memory-extractive-153"></script>
+    <script src="js/utils.js?v=20261207-memory-review-155"></script>
+    <script src="js/memory-review.js?v=20261207-memory-review-155"></script>
     <script src="js/storage.js"></script>
     <script src="js/cloud-storage.js?v=20261009-startup"></script>
     <script src="js/modals.js?v=20261204-delete-motion-64"></script>
@@ -821,7 +822,7 @@
     <script src="js/sidebar.js?v=20261205-sidebar-tablet-desktop-79"></script>
     <script src="js/folders.js?v=20261204-mobile-sidebar-scroll-73"></script>
     <script src="js/settings.js?v=20261205-sidebar-tablet-desktop-79"></script>
-    <script src="js/streaming.js?v=20261207-search-language-154"></script>
+    <script src="js/streaming.js?v=20261207-memory-review-155"></script>
     <script src="js/thinking-words.js?v=20261207-search-language-154"></script>
     <script src="js/chat-management.js?v=20261207-chat-title-task-159"></script>
     <script src="js/kv-context.js"></script>
@@ -1581,7 +1582,8 @@
             window.showMemoryConsent(rawText);
         };
 
-        window.showMemoryConsent = function (text) {
+        window.showMemoryConsent = function (text, permit) {
+            if (!window.consumeMemoryReview?.(permit) || permit.fact !== text) return;
             if (!localStorage.getItem('vail_auth_token')) return;
             const stack = document.getElementById('memory-consent-stack');
             if (!stack) return;

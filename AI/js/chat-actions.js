@@ -144,6 +144,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         console.log("Blocked: still generating");
         return;
     }
+    window.cancelMemoryReview?.();
     let msg = txt || window.els.input.value.trim();
     const attachment = window.uploadedFile || null;
     const canvasContext = window.ChatCodeWorkspace?.context() || null;
@@ -418,9 +419,6 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         if (memoryResult.text !== responseText) {
             responseText = memoryResult.text;
             window.typedResponseText = responseText;
-            memoryResult.facts.forEach(raw => {
-                if (typeof window.summarizeAndSaveMemory === 'function') window.summarizeAndSaveMemory(raw);
-            });
         }
         window.chatHistory[window.chatHistory.length - 1][1] = responseText;
         // Stash web search sources on the chat entry (index 5) so the Sources
@@ -434,6 +432,9 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             if (code) window.openCanvas(code);
         }
         window.isGenerating = false;
+        if (memoryResult.facts.length) {
+            void window.reviewMemoryCandidate?.(memoryResult.facts[0], msg, window.chatHistory.at(-1), baseUrl);
+        }
         if (typeof stopTokenPolling === 'function') stopTokenPolling();
         window.updateUI();
         window.toggleSendIcon('send');

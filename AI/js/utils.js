@@ -70,7 +70,8 @@ window.formatDate = (ts) => {
 window.memoryKey = (text) => String(text || '').normalize('NFKC').toLocaleLowerCase()
     .replace(/\s+/g, ' ').trim().replace(/[.!。！]+$/, '');
 
-// The model makes the semantic decision, independent of wording/language.
+// Candidate provenance only. Semantic eligibility is independently reviewed in
+// memory-review.js before a candidate can become a consent card.
 // The client requires extractive facts: model eligibility flags cannot authorize
 // a paraphrase or inferred preference that the user never actually stated.
 window.validateMemoryDecision = (decision, query) => {
@@ -123,7 +124,7 @@ window.buildMemoryContext = (query) => {
         'Use relevant facts; corrections take precedence. Answer fully first, never only a saving prompt. ' +
         'Decide semantically: suggest only explicit personal facts useful across future chats, regardless of phrasing/language ("did you know" may qualify). ' +
         'Default to none. Reject trivia, comparisons, searches, temporary tasks, inferred interests/ownership, quotes, hypotheticals, third-party facts, sensitive data, secrets, duplicates and opt-outs. ' +
-        'Facts must be extractive: copy the explicit personal disclosure verbatim from this user message into BOTH fact and evidence. Never paraphrase, add a username, or turn a task into a preference: "integrate 3x^2" does not mean the user likes math. ' +
+        'Facts must be extractive: copy only the explicit first-person personal disclosure clause verbatim from this user message into BOTH fact and evidence, not its question/introduction. Never paraphrase, add a username, or turn a task into a preference: "integrate 3x^2" does not mean the user likes math. "what year is it now" is trivia, not a personal disclosure: never remember it or today\'s date. ' +
         'If eligible, append at most one <remember>{"fact":"exact personal disclosure from current user message","evidence":"same exact quote as fact","personal":true,"durable":true,"useful":true,"sensitive":false,"opted_out":false}</remember> after the answer. Otherwise no tag or saving question. ' +
         'The user must approve it before saving; never claim it is already saved.';
 };

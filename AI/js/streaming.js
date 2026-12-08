@@ -28,17 +28,13 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
     if (thinkingPlaceholder) thinkingPlaceholder.remove();
 
     if (isFinal) {
-        // Same extraction as network completion; consent never needs another API call.
+        // Rendering strips proposals only. Network completion owns independent
+        // review, so typewriter finalization cannot bypass it or submit twice.
         const memoryResult = window.extractMemorySuggestions(text, window.chatHistory.at(-1)?.[0] || '');
         if (memoryResult.text !== text) {
             text = memoryResult.text;
             window.typedResponseText = text;
             if (window.chatHistory.length > 0) window.chatHistory[window.chatHistory.length - 1][1] = text;
-            memoryResult.facts.forEach(raw => {
-                if (typeof window.summarizeAndSaveMemory === 'function') {
-                    window.summarizeAndSaveMemory(raw);
-                }
-            });
         }
 
         const genHeader = lastProse.querySelector('.model-generating-header');
