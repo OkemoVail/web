@@ -14,7 +14,7 @@
     const openButton = document.createElement('button');
     openButton.id = 'workspace-open-code';
     openButton.type = 'button';
-    openButton.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg><span>Code</span>';
+    openButton.innerHTML = window.canvasGlyph + '<span>Canvas</span>';
     openButton.querySelector('span').textContent = 'Canvas';
     openButton.setAttribute('aria-label', 'Open Canvas');
     openButton.setAttribute('aria-controls', 'canvas-container');
@@ -141,6 +141,20 @@
     // Canvas belongs to a conversation, never the old browser-wide draft.
     // Leave that legacy storage key untouched rather than assigning it to a chat.
     const drafts = new Map();
+    let modelUndo = null;
+    const undoButton = document.createElement('button');
+    undoButton.type = 'button';
+    undoButton.id = 'canvas-undo-model-btn';
+    undoButton.className = 'code-copy-btn code-open-canvas-btn';
+    undoButton.textContent = 'Undo AI edit';
+    undoButton.hidden = true;
+    toolbarActions?.prepend(undoButton);
+    undoButton.onclick = () => {
+        if (!modelUndo) return;
+        const draft = modelUndo;
+        modelUndo = null; undoButton.hidden = true;
+        window.ChatCodeWorkspace.open(draft.code, draft.language);
+    };
     let restoring = false;
     fallback.value = window.currentCanvasCode;
     let opened = false;
@@ -212,6 +226,7 @@
         snapshot() { return { code: window.currentCanvasCode, language: window.currentCanvasLang, open: opened }; },
         restore(chat) {
             restoring = true;
+            modelUndo = null; undoButton.hidden = true;
             clearTimeout(previewTimer);
             const saved = chat?.canvas || drafts.get(window.currentChatId);
             window.currentCanvasCode = typeof saved?.code === 'string' ? saved.code : '';
@@ -234,6 +249,11 @@
         },
         toggle() { if (opened) this.close(); else this.open(); },
         context() { return opened ? { code: window.currentCanvasCode, language: window.currentCanvasLang } : null; },
+        applyModelDraft(code, language) {
+            if (!modelUndo) modelUndo = this.snapshot();
+            undoButton.hidden = false;
+            this.open(code, language);
+        },
         open(code, lang) {
             returnFocus = document.activeElement;
             if (typeof code === 'string') window.currentCanvasCode = code;

@@ -20,7 +20,9 @@ window.applyContentFeatures = (el) => {
         if (window.updateUI) window.updateUI();
     }
 
-    const canvasOn = !window.ChatCodeWorkspace && window.canvasEnabled !== false;
+    const canvasOn = window.ChatCodeWorkspace
+        ? !!window.canvasEnabled || !!window.ChatCodeWorkspace.context()
+        : window.canvasEnabled !== false;
     let firstCodeForCanvas = null;
 
     el.querySelectorAll('pre').forEach(pre => {
@@ -46,11 +48,11 @@ window.applyContentFeatures = (el) => {
                 : lang === 'code' ? 'Code Artifact'
                 : (lang.charAt(0).toUpperCase() + lang.slice(1)) + ' Snippet';
 
-            const iconSvg = isDoc && feather.icons['file-text']
+            const iconSvg = window.canvasGlyph || (isDoc && feather.icons['file-text']
                 ? feather.icons['file-text'].toSvg({ class: 'w-5 h-5' })
                 : (feather.icons.code)
                 ? feather.icons.code.toSvg({ class: 'w-5 h-5' })
-                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>');
 
             const pill = document.createElement('button');
             pill.type = 'button';
@@ -67,9 +69,9 @@ window.applyContentFeatures = (el) => {
                         <span class="canvas-pill-sub">${isGenerating ? 'Generating…' : formattedTime}</span>
                     </span>
                 </div>
-                ${isGenerating ? '' : '<span class="canvas-pill-open-btn">Open</span>'}
+                <span class="canvas-pill-open-btn">Open in Canvas</span>
             `;
-            const captured = trimmed;
+            const captured = codeText;
             pill.addEventListener('click', () => {
                 if (window.openCanvas) window.openCanvas(captured, lang);
             });
@@ -108,7 +110,7 @@ window.applyContentFeatures = (el) => {
         const openBtn = document.createElement('button');
         openBtn.type = 'button';
         openBtn.className = 'code-copy-btn code-open-canvas-btn';
-        openBtn.textContent = 'Open in editor';
+        openBtn.innerHTML = (window.canvasGlyph || '') + '<span>Open in Canvas</span>';
         openBtn.setAttribute('aria-controls', 'canvas-container');
         openBtn.onclick = () => window.openCanvas(codeText, lang);
         header.querySelector('.code-header-right').appendChild(openBtn);

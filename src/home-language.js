@@ -28,6 +28,8 @@
     astraAction: '使用 Astra 搜尋',
     wordStory: '撰寫內容、調整文件格式，並在需要修改段落時請 Lorne 協助. 您的文件始終是重點.',
     wordAction: '使用 Word 寫作',
+    moteStory: '在終端機中處理您的專案. 先與 Mote 規劃修改，再透過 Claw 編程引擎及您選擇的模型進行建構.',
+    moteAction: '下載 Mote Code',
     labTitle: '持續開發新工具.', labIntro: '模型、實驗，以及值得深入研究的問題.',
     labAction: '了解 Labs21', tools: '工具', lab: '實驗室', research: '研究',
     goals: '目標', connect: '聯絡', information: '資訊', versions: '版本',
@@ -64,6 +66,8 @@
     astraAction: 'Astraで検索',
     wordStory: '文章を書き、書式を整え、必要なときはLorneに推敲を手伝ってもらえます. 主役はいつも、あなたの文書です.',
     wordAction: 'Wordで書く',
+    moteStory: 'プロジェクトをターミナルへ. Moteと変更を計画し、Clawのコーディングエンジンと選んだモデルで実装します.',
+    moteAction: 'Mote Codeを入手',
     labTitle: 'まだまだ制作中.', labIntro: 'モデル、実験、ときには深掘りしたくなる話題.',
     labAction: 'Labs21を見る', tools: 'ツール', lab: 'ラボ', research: '研究',
     goals: '目標', connect: '連絡先', information: '情報', versions: 'バージョン',
@@ -78,6 +82,31 @@
   }
   Object.assign(chinese, {entryLabel: '搜尋網頁或向 Lorne 提問', entryPlaceholder: '搜尋或提出問題', searchAction: '搜尋網頁', askAction: '向 Lorne 提問', clearAction: '清除搜尋'});
   Object.assign(japanese, {entryLabel: 'ウェブを検索、またはLorneに質問', entryPlaceholder: '検索、または質問', searchAction: 'ウェブを検索', askAction: 'Lorneに質問', clearAction: '検索をクリア'});
+  const classical = {...chinese,
+    skip: '直至正文', greeting: '君安，吾乃Okemo.',
+    description: '吾作對談、尋索、著述之具，皆聚於此。',
+    discover: '探幽', explore: '尋索', uncover: '發微', searchPhrase: '尋', learn: '學', find: '求', wonder: '思',
+    ask: '問', look: '觀', browse: '覽', read: '讀', listen: '聽', watch: '觀', study: '研習', researchPhrase: '考究',
+    inspect: '察', examine: '審', observe: '觀察', follow: '循', seek: '求索', question: '詰問', connectPhrase: '聯',
+    compare: '比', consider: '思量', reflect: '省', imagine: '設想', create: '創', write: '書', think: '思', solve: '解',
+    build: '構', trace: '溯', check: '核', review: '覆閱', gather: '集', share: '與眾共之', choose: '擇', plan: '謀',
+    travel: '遊', map: '繪輿圖', navigate: '導行', venture: '探險', dig: '深究', focus: '專注', notice: '察',
+    decode: '解讀', clarify: '明之', understand: '悟', reveal: '顯之', revisit: '重訪',
+    searchLabel: '以 Astra 尋諸網頁', search: '尋', placeholder: '欲問何事？', storyTitle: '諸具何用？',
+    lorneStory: '有疑、有初念、有未成之文，皆可與 Lorne 論之。易其所觀，續其所談。', lorneAction: '與 Lorne 論之',
+    astraStory: '尋諸網頁，覽其所得，核其答與所據。欲參諸說，可閱「Perspectives」。', astraAction: '以 Astra 尋之',
+    wordStory: '著文、整其式，欲修其辭則問於 Lorne。所重者，君之篇也。', wordAction: '以 Word 著文',
+    moteStory: '於終端治君之專案。先與 Mote 謀其改，再藉 Claw 編程引擎與所選模型構之。', moteAction: '下載 Mote Code',
+    labTitle: '作具未輟。', labIntro: '模型、試驗與可深究之疑。', labAction: '覽 Labs21',
+    entryLabel: '尋諸網頁或問於 Lorne', entryPlaceholder: '欲尋何物，欲問何事？', searchAction: '尋諸網頁', askAction: '問於 Lorne', clearAction: '清除此尋',
+    pause: '暫止背景之動', lightTheme: '易為淺色', darkTheme: '易為深色', title: 'OkemoVail — 對談、尋索、著述之具',
+    ...(labs ? {meet: '識 ', chat: '對談', askLabel: '問於 Lorne', models: '模型。',
+      modelIntro: '日用之模型，應答迅捷，宜於對談；今之對談亦用之。', available: '今可用',
+      preview: '研究初覽 ', nextModel: '續研 Lorne 之新模型。', development: '研製中', notes: '試驗札記。',
+      allResearch: '覽諸研究 ', bounded: '以有界為本。', architectureIntro: 'Bounded Dynamic Highway，Labs21 所研之新架構也。',
+      hardware: '皆以一張 RTX 5080 構而訓之，期其益用而省其費。', exploreResearch: '覽其研究 ',
+      description: '識 Lorne，其所用者 Cadence 2.5。Labs21 研小型模型，試驗未輟。', title: 'Lorne Cadence 2.5 | Labs21'} : {})
+  };
   // Save only authored copy. Never replace link children, input values or live controls.
   const bindings = [...document.querySelectorAll('[data-home-copy]')].map(node => ({node, key: node.dataset.homeCopy}));
   const attributes = [
@@ -117,14 +146,14 @@
   function savedLanguage() {
     try { return localStorage.getItem(storageKey); } catch (_) { return null; }
   }
-  function text(key) { return ({'zh-Hant': chinese, ja: japanese, en: english})[language][key]; }
+  function text(key) { return ({'zh-Hant': chinese, 'zh-classical': classical, ja: japanese, en: english})[language][key]; }
   function syncLanguage() {
     const selected = sessionLanguage || savedLanguage();
-    language = ['zh-Hant', 'ja'].includes(selected) ? selected : 'en';
+    language = ['zh-Hant', 'zh-classical', 'ja'].includes(selected) ? selected : 'en';
     // Keep the existing saved value, but give glyph selection and AT the HK locale.
-    root.lang = language === 'zh-Hant' ? 'zh-Hant-HK' : language;
+    root.lang = ['zh-Hant', 'zh-classical'].includes(language) ? 'zh-Hant-HK' : language;
     // Site-owned state keeps typography stable if the browser normalizes lang.
-    root.dataset.homeLanguage = language;
+    root.dataset.homeLanguage = language === 'zh-classical' ? 'zh-Hant' : language;
     bindings.forEach(({node, key}) => {
       const copy = text(key);
       node.textContent = language !== 'en' && node.closest('.hp-search-title')
@@ -149,14 +178,28 @@
     labLabels.forEach(node => node.setAttribute('aria-label', text(node.dataset.labLabel)));
     document.title = text('title');
     button.lang = root.lang;
-    const label = {en: 'Choose language', 'zh-Hant': '選擇語言', ja: '言語を選択'}[language];
+    const label = {en: 'Choose language', 'zh-Hant': '選擇語言', 'zh-classical': '擇語文', ja: '言語を選択'}[language];
     button.setAttribute('aria-label', label);
     button.title = label;
     document.querySelector('#home-language-options').setAttribute('aria-label', label);
     document.querySelectorAll('[data-home-language-option]').forEach(option => option.setAttribute('aria-checked', String(option.dataset.homeLanguageOption === language)));
-    document.dispatchEvent(new Event('homelanguagechange'));
+    document.dispatchEvent(new CustomEvent('homelanguagechange', {detail: language}));
   }
   window.HomeLanguage = {text};
+  if (!document.querySelector('[data-home-language-option="zh-classical"]')) {
+    const option = document.createElement('button');
+    option.type = 'button'; option.role = 'menuitemradio'; option.lang = 'zh-Hant-HK';
+    option.textContent = '中文 文言文'; option.dataset.homeLanguageOption = 'zh-classical';
+    option.setAttribute('data-liquid-design', ''); option.setAttribute('translate', 'no');
+    document.querySelector('#home-language-options').append(option);
+  }
+  // Migrate the former chat-only preference once; subsequent choices are shared.
+  try {
+    if (localStorage.getItem('vail_chat_language_mode') === 'zh-classical') {
+      sessionLanguage = 'zh-classical';
+      localStorage.setItem(storageKey, 'zh-classical'); localStorage.removeItem('vail_chat_language_mode');
+    }
+  } catch (_) {}
   document.querySelectorAll('[data-home-language-option]').forEach(option => option.addEventListener('click', () => {
     sessionLanguage = option.dataset.homeLanguageOption;
     try { localStorage.setItem(storageKey, sessionLanguage); } catch (_) {}

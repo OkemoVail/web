@@ -18,7 +18,9 @@ const THINKING_POOL_KEY = 'vail_thinking_words';
 const THINKING_SEED = {
     en: ['Pondering', 'Musing', 'Brewing', 'Untangling', 'Mulling', 'Sketching',
          'Tinkering', 'Wondering', 'Piecing', 'Stargazing', 'Simmering', 'Noodling'],
-    zh: ['思考中', '琢磨中', '醞釀中', '整理思緒', '構思中', '推敲中', '沉思中', '翻找中', '拼湊中']
+    zh: ['思考中', '琢磨中', '醞釀中', '整理思緒', '構思中', '推敲中', '沉思中', '翻找中', '拼湊中'],
+    ja: ['考え中', '検討中', '整理中', '構想中', '確認中'],
+    'zh-classical': ['思之', '推求', '參詳', '斟酌', '尋繹']
 };
 
 const THINKING_SYSTEM_PROMPT = `You are Lorne Cadance 2.5 writing tiny status labels shown while you work on a reply.
@@ -31,7 +33,7 @@ const THINKING_SYSTEM_PROMPT_ZH = `你是 Lorne Cadance 2.5，正在為「思考
 
 window.thinkingWords = { words: [], index: 0, passes: 0 };
 
-const thinkingLang = () => (window.settings && window.settings.lang === 'zh' ? 'zh' : 'en');
+const thinkingLang = () => (['en', 'zh', 'ja', 'zh-classical'].includes(window.settings?.lang) ? window.settings.lang : 'en');
 
 // Letters and marks only (no spaces, so one word): the label is injected into
 // render()'s HTML, so nothing markup-shaped may survive. Over-long labels are
@@ -57,10 +59,10 @@ const readPool = () => {
     return [];
 };
 
-const writePool = (words) => {
+const writePool = (words, language) => {
     try {
         const all = JSON.parse(localStorage.getItem(THINKING_POOL_KEY) || '{}');
-        all[thinkingLang()] = words.slice(-THINKING_POOL_MAX);
+        all[language] = words.slice(-THINKING_POOL_MAX);
         localStorage.setItem(THINKING_POOL_KEY, JSON.stringify(all));
     } catch (e) { /* storage unavailable: the pool just isn't kept */ }
 };
@@ -104,6 +106,9 @@ window.refillThinkingWords = () => {
         if (readPool().length >= THINKING_POOL_MIN && Math.random() > 0.25) return;
         refillController = new AbortController();
         const { signal } = refillController;
+        const language = thinkingLang();
+        const prompt = language === 'en' ? THINKING_SYSTEM_PROMPT : language === 'zh' ? THINKING_SYSTEM_PROMPT_ZH :
+            'Write 12 distinct tiny pending-work labels in the selected language, each at most 4 characters. Output only comma-separated labels.';
         try {
             const baseUrl = await window.getOpenAIClient();
             if (window.isGenerating || signal.aborted) return;
@@ -118,9 +123,12 @@ window.refillThinkingWords = () => {
                 },
                 body: JSON.stringify({
                     model: window.currentModel.id,
+                    language,
+                    personality: '',
+                    web_search: false,
+                    auto_web_search: false,
                     messages: [
-                        { role: 'system', content: thinkingLang() === 'zh' ? THINKING_SYSTEM_PROMPT_ZH : THINKING_SYSTEM_PROMPT },
-                        { role: 'user', content: 'labels' }
+                        { role: 'user', content: prompt }
                     ],
                     temperature: 0.9,
                     seed: window.randomSeed(),
@@ -134,7 +142,7 @@ window.refillThinkingWords = () => {
             if (!response.ok) return;
             const data = await response.json();
             const fresh = window.parseThinkingWords(data.choices?.[0]?.message?.content);
-            if (fresh.length) writePool([...new Set([...readPool(), ...fresh])]);
+            if (fresh.length && !signal.aborted && language === thinkingLang()) writePool([...new Set([...readPool(), ...fresh])], language);
         } catch (e) {
             // Aborted or offline: the existing pool stays.
         } finally {
@@ -146,6 +154,7 @@ window.refillThinkingWords = () => {
 // One listener for every render(): render rebuilds the span, so state lives
 // on window and each pass boundary advances it.
 document.addEventListener('animationiteration', (e) => {
+    if (window.searchActivityActive) return;
     if (e.animationName !== 'chat-thinking-shimmer') return;
     const el = e.target;
     if (!el.closest?.('.thinking-container')) return;

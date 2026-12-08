@@ -12,13 +12,15 @@
   ]);
   L.capture(document.body, 'script, style, noscript, input, textarea, [contenteditable], [data-site-language-select], #doc-title, #ai-messages, #manage-list, #editor-content');
   if (document.querySelector('#editor[data-placeholder]')) L.bind(document.querySelector('#editor'), 'Start writing…', {}, 'data-placeholder');
+  // Word inherits Home's persisted language and cross-tab updates; no local picker.
+  if (document.body.dataset.page === 'word') return;
   if (!document.querySelector('[data-site-language-select]')) {
     const holder = document.createElement('div'); holder.className = 'site-language-corner';
     holder.innerHTML = '<select class="site-language-select" data-site-language-select aria-label="Language"><option value="en">English</option><option value="zh-Hant">繁體中文</option><option value="ja">日本語</option></select>';
     document.body.append(holder);
-    if (document.body.dataset.page === 'word') holder.classList.add('site-language-inline');
   }
   const select = document.querySelector('[data-site-language-select]');
+  L.mountControl(select);
   select.hidden = false; select.value = L.language; select.addEventListener('change', () => L.set(select.value));
   document.addEventListener('sitelanguagechange', () => { select.value = L.language; select.setAttribute('aria-label', L.text('Language')); });
 })();

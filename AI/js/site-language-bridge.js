@@ -4,6 +4,9 @@
   if (!L) return;
   const code = () => L.language === 'zh-Hant' ? 'zh' : L.language;
   const chinese = {...window.translations.zh};
+  // All four reply languages now follow the shared website preference.
+  const replyCode = code;
+  window.translations['zh-classical'] = chinese;
   window.translations.ja = {};
   for (const [key, source] of Object.entries(window.translations.en)) {
     window.translations.ja[key] = source;
@@ -18,19 +21,23 @@
   };
   function apply() {
     if (!window.settings) return;
-    window.settings.lang = code();
+    window.settings.lang = replyCode();
     window.applyTranslations?.();
-    window.updateLangButtons?.(code());
+    window.updateLangButtons?.(replyCode());
   }
-  window.setLang = value => L.set(value);
+  window.setLang = value => {
+    if (!['en', 'zh', 'ja', 'zh-classical'].includes(value)) return;
+    L.set(value);
+    apply();
+  };
   document.addEventListener('sitelanguagechange', apply);
   // Boot loads the saved settings object asynchronously; apply after its own
   // translation pass too, without persisting or rewriting unrelated settings.
   const original = window.applyTranslations;
   window.applyTranslations = () => {
-    if (window.settings) window.settings.lang = code();
+    if (window.settings) window.settings.lang = replyCode();
     for (const key of Object.keys(window.translations.en)) {
-      window.translations[code()][key] = window.getT(key);
+      window.translations[replyCode()][key] = window.getT(key);
     }
     original();
     document.querySelectorAll('[data-t]').forEach(node => {

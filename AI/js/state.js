@@ -32,7 +32,7 @@ window.CUSTOM_BACKEND_URL = localStorage.getItem('vail_custom_backend_url') || w
 window.ASSISTANT_NAME = 'Lorne';
 window.MODELS = {
     // Public branding is independent of the backend's existing model key and ID.
-    SAGA: { id: "lorne-cadance-2.5", name: "Lorne Cadance 2.5", icon: UNIQUE_SVG_SAGA }
+    SAGA: { id: "Lorne/Cadence-2-5", name: "Lorne Cadance 2.5", icon: UNIQUE_SVG_SAGA }
 };
 
 window.translations = {
@@ -347,7 +347,7 @@ window.settings = JSON.parse(localStorage.getItem('vail_settings_v4') || JSON.st
     temp: 0.5,
     top_p: 0.9,
     rep_pen: 1.3,
-    max_tokens: 512,
+    max_tokens: 4096,
     apiKey: '',
     accent: '#85ced1', userName: '', userPic: '',
     pfpX: 0, pfpY: 0, pfpScale: 1.0, hasCompletedTutorial: false,
@@ -365,6 +365,10 @@ if (!window.settings.userPic) {
     if (savedPic) window.settings.userPic = savedPic;
 }
 
+// Upgrade legacy small localStorage max_tokens defaults so answers don't cut off mid-response.
+if (!window.settings.max_tokens || window.settings.max_tokens <= 1024) {
+    window.settings.max_tokens = 4096;
+}
 if (typeof window.settings.gender !== 'string') window.settings.gender = '';
 
 if (!Array.isArray(window.settings.folders)) window.settings.folders = [];
@@ -381,7 +385,7 @@ window.currentJob = null;
 window.abortController = null;
 window.currentModel = window.MODELS.SAGA;
 window.allChats = {};
-window.currentChatId = window.createId();
+window.currentChatId = 'newchat';
 
 window.streamQueue = "";
 window.typedResponseText = "";
