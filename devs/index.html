@@ -9,7 +9,7 @@
   <script>try{const t=localStorage.getItem('vail_theme');document.documentElement.classList.toggle('dark',t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches))}catch{}</script>
    <link rel="preload" href="/Fonts/Satoshi-Variable.ttf" as="font" type="font/ttf" crossorigin>
    <link rel="stylesheet" href="/src/site.css?v=20261207-mote-blink">
-   <script src="/src/mote-devs.js?v=20261207-mote-blink" defer></script>
+   <script src="/src/mote-devs.js?v=20261208-mote-win-install" defer></script>
 </head>
 <body data-page="mote-devs">
   <header class="mote-nav"><a class="mote-brand" href="/">Okemo Services</a><nav aria-label="Mote"><a class="mote-icon" href="/AI/" aria-label="Lorne" title="Lorne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg></a><a class="mote-icon" href="#install" aria-label="Install Mote Code" title="Install Mote Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></a><button id="mote-theme" type="button" aria-label="Change theme" hidden><svg class="mote-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.1A8.5 8.5 0 0 1 10.9 3.5a8.5 8.5 0 1 0 9.6 9.6Z"/></svg><svg class="mote-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg></button></nav></header>
@@ -28,12 +28,12 @@
         <div id="mote-install-panel" role="tabpanel" aria-labelledby="mote-tab-unix" class="mote-command"><span class="mote-prompt" aria-hidden="true">$</span><pre tabindex="0" aria-label="macOS and Linux install command"><code id="install-command">curl -fsSL https://okemovail.com/devs/install.sh | bash</code></pre><button id="mote-copy" class="mote-icon" type="button" aria-label="Copy install command" title="Copy install command" hidden><svg class="mote-copy-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><svg class="mote-copied-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
       </div>
       <p id="mote-copy-status" role="status" aria-live="polite"></p>
-      <p class="mote-install-note">Paste into your terminal (PowerShell on Windows). Then open your project and run <code>mote</code>.</p>
+        <p class="mote-install-note">Paste into PowerShell or Command Prompt on Windows (or your terminal on macOS/Linux). Then open your project and run <code>mote</code>.</p>
       <details class="mote-install-details"><summary>Requirements &amp; manual downloads</summary>
         <p>Public 0.1.2 preview: Linux x86-64, macOS Apple Silicon / Intel, and Windows x64. Python 3 is required; Linux requires glibc 2.39 or newer. No sudo, model download or account setup during installation.</p>
         <p>Inspect the <a href="/devs/install.sh">macOS/Linux installer</a> or <a href="/devs/install.ps1">Windows installer</a>, or <a href="https://github.com/OkemoVail/web/releases/tag/mote-code-0.1.2">download archives and source</a>. Installers verify SHA-256 and refuse to replace existing installations.</p>
-        <p>macOS/Linux installs under <code>~/.local/share/mote-code/0.1.2</code>; add <code>~/.local/bin</code> to PATH if needed. Windows installs under <code>%LOCALAPPDATA%\mote-code\0.1.2</code>; follow the printed launch command or add <code>%LOCALAPPDATA%\mote-code\bin</code> to your user PATH.</p>
-        <p>Packages are unsigned and not notarized. Follow your organization’s security policy; checksums are not code signing. If PowerShell blocks unsigned scripts, use the ZIP and its <code>bin\mote.cmd</code> launcher instead of changing system-wide policy. ARM Windows is not included.</p>
+        <p>macOS/Linux installs under <code>~/.local/share/mote-code/0.1.2</code>; add <code>~/.local/bin</code> to PATH if needed. Windows installs under <code>%LOCALAPPDATA%\mote-code\0.1.2</code> and adds <code>%LOCALAPPDATA%\mote-code\bin</code> to your user PATH.</p>
+        <p>Packages are unsigned and not notarized. Follow your organization’s security policy; checksums are not code signing. If your policy blocks remote PowerShell scripts, download the ZIP and run its <code>bin\mote.cmd</code> launcher directly. ARM Windows is not included.</p>
       </details>
     </section>
     <section id="connect" aria-labelledby="connect-title" class="mote-connect">

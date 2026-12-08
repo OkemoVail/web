@@ -48,7 +48,7 @@
   const tabs = [...document.querySelectorAll('[data-platform]')];
   const commands = {
     unix: 'curl -fsSL https://okemovail.com/devs/install.sh | bash',
-    windows: 'Invoke-WebRequest https://okemovail.com/devs/install.ps1 -OutFile mote-install.ps1; & .\\mote-install.ps1'
+    windows: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = 3072; $w = New-Object Net.WebClient; $w.Encoding = [Text.Encoding]::UTF8; iex $w.DownloadString(\'https://okemovail.com/devs/install.ps1\')"'
   };
   const selectPlatform = tab => {
     tabs.forEach(item => {

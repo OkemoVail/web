@@ -25,18 +25,62 @@ jobs:
           OPENAI_BASE_URL=http://127.0.0.1:1/v1 OPENAI_API_KEY=ci-fixture-only MOTE_MODEL=fixture "$HOME/.local/bin/mote" --version
           if bash devs/install.sh; then exit 1; fi
           test ! -e "$HOME/.config/mote-code/auth.json"
-      - name: Install Windows package from public release
+      - name: Install Windows package in Windows PowerShell 5.1 (stock Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $origUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          try {
+            $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'mote-test-ps51'
+            # Simulate running the installer in memory under Restricted policy (no local .ps1 file execution)
+            $script = Get-Content -LiteralPath './devs/install.ps1' -Raw
+            Invoke-Expression $script
+            $env:OPENAI_BASE_URL = 'http://127.0.0.1:1/v1'
+            $env:OPENAI_API_KEY = 'ci-fixture-only'
+            $env:MOTE_MODEL = 'fixture'
+            # Verify 'mote' is directly runnable from PATH in the same session
+            & mote --version
+            if ($LASTEXITCODE -ne 0) { throw 'Launcher via PATH failed in PS 5.1' }
+            $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+            if ($userPath -notlike "*$env:LOCALAPPDATA\mote-code\bin*") { throw 'User PATH was not updated in PS 5.1' }
+            $refused = $false
+            try { Invoke-Expression $script } catch { $refused = $_.Exception.Message -like '*refusing to overwrite*' }
+            if (-not $refused) { throw 'Overwrite guard failed in PS 5.1' }
+            if (Test-Path "$env:LOCALAPPDATA\mote-code\auth.json") { throw 'Installer saved credentials in PS 5.1' }
+          } finally {
+            [Environment]::SetEnvironmentVariable('Path', $origUserPath, 'User')
+          }
+      - name: Install Windows package in PowerShell 7 (pwsh)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'mote-test-home'
-          & ./devs/install.ps1
-          $env:OPENAI_BASE_URL = 'http://127.0.0.1:1/v1'
-          $env:OPENAI_API_KEY = 'ci-fixture-only'
-          $env:MOTE_MODEL = 'fixture'
-          & "$env:LOCALAPPDATA\mote-code\bin\mote.cmd" --version
-          if ($LASTEXITCODE -ne 0) { throw 'Launcher failed' }
-          $refused = $false
-          try { & ./devs/install.ps1 } catch { $refused = $_.Exception.Message -like '*refusing to overwrite*' }
-          if (-not $refused) { throw 'Overwrite guard failed' }
-          if (Test-Path "$env:LOCALAPPDATA\mote-code\auth.json") { throw 'Installer saved credentials' }
+          $ErrorActionPreference = 'Stop'
+          $origUserPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+          try {
+            $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP 'mote-test-pwsh'
+            & ./devs/install.ps1
+            $env:OPENAI_BASE_URL = 'http://127.0.0.1:1/v1'
+            $env:OPENAI_API_KEY = 'ci-fixture-only'
+            $env:MOTE_MODEL = 'fixture'
+            & mote --version
+            if ($LASTEXITCODE -ne 0) { throw 'Launcher via PATH failed in pwsh' }
+            $refused = $false
+            try { & ./devs/install.ps1 } catch { $refused = $_.Exception.Message -like '*refusing to overwrite*' }
+            if (-not $refused) { throw 'Overwrite guard failed in pwsh' }
+            if (Test-Path "$env:LOCALAPPDATA\mote-code\auth.json") { throw 'Installer saved credentials in pwsh' }
+          } finally {
+            [Environment]::SetEnvironmentVariable('Path', $origUserPath, 'User')
+          }
+      - name: Verify live one-liner from cmd.exe (WebClient UTF-8 download)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set "LOCALAPPDATA=%RUNNER_TEMP%\mote-test-cmd"
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = 3072; $w = New-Object Net.WebClient; $w.Encoding = [Text.Encoding]::UTF8; iex $w.DownloadString('https://okemovail.com/devs/install.ps1')"
+          if errorlevel 1 exit /b 1
+          set "OPENAI_BASE_URL=http://127.0.0.1:1/v1"
+          set "OPENAI_API_KEY=ci-fixture-only"
+          set "MOTE_MODEL=fixture"
+          call "%LOCALAPPDATA%\mote-code\bin\mote.cmd" --version
+          if errorlevel 1 exit /b 1
