@@ -17,8 +17,6 @@ jobs:
             platform: macos-x86_64
           - os: windows-latest
             platform: windows-x86_64
-            source: mote-code-0.1.1-windows-source.tar.gz
-            sha256: 2acfb924622947c102e1de9980580548b8f171df5e1dc531e1851de5acf0de5e
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -30,10 +28,10 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          MOTE_SOURCE: ${{ matrix.source || 'mote-code-0.1.1-source.tar.gz' }}
-          MOTE_SOURCE_SHA256: ${{ matrix.sha256 || '9a09db1ca9442b8bd5e923f63aeab8471570edb292d6810f239eeeefd3283d41' }}
+          MOTE_SOURCE: mote-code-0.1.2-source.tar.gz
+          MOTE_SOURCE_SHA256: e368939de1565c04f85743bca1f37bef260fe1956cf36efa39261a7449a06104
         run: |
-          gh release download mote-code-0.1.1 --repo OkemoVail/web --pattern "$MOTE_SOURCE"
+          gh release download mote-code-0.1.2 --repo OkemoVail/web --pattern "$MOTE_SOURCE"
           python -c "import hashlib,pathlib,os; assert hashlib.sha256(pathlib.Path(os.environ['MOTE_SOURCE']).read_bytes()).hexdigest() == os.environ['MOTE_SOURCE_SHA256']"
           tar -xzf "$MOTE_SOURCE"
       - name: Build native engine
@@ -48,7 +46,7 @@ jobs:
         run: |
           for asset in mote-dist/*; do
             name="$(basename "$asset")"
-            if ! gh release view mote-code-0.1.1 --repo OkemoVail/web --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
-              gh release upload mote-code-0.1.1 "$asset" --repo OkemoVail/web
+            if ! gh release view mote-code-0.1.2 --repo OkemoVail/web --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
+              gh release upload mote-code-0.1.2 "$asset" --repo OkemoVail/web
             fi
           done

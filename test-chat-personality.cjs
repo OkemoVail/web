@@ -823,6 +823,16 @@ test('the /AI landing composer hands off to the fixed chat entry', () => {
     assert.ok(read('js/main.js').includes('window.sendMessage(handoff)'));
 });
 
+test('Settings shortcuts have a root sheet, literal General and versioned pointer-safe controls', () => {
+    const html = read('chat.html');
+    assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
+    assert.ok(html.includes('site.css?v=20261208-classical-language-181'));
+    assert.ok(!html.includes('data-t="tab_general"'));
+    const controls = read('js/plain-controls.js');
+    assert.ok(controls.includes('document.body.appendChild(panel)'));
+    assert.ok(controls.includes('!record.panel.contains(event.target)'));
+});
+
 test('optional site check verifies the actual served frontend, not a different copy', {
     skip: !process.env.AION_PERSONALITY_SITE_URL, timeout: 90000,
 }, async () => {
