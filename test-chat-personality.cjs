@@ -54,8 +54,9 @@ function setup(personality, liveBase = null, source = read('js/chat-actions.js')
             )};
         }})}};
     };
-    vm.runInNewContext(read('js/utils.js') + '\n' + read('js/memory-review.js') + '\n' + source, {
+    vm.runInNewContext(read('js/utils.js') + '\n' + read('js/memory-review.js') + '\n' + read('js/throwback.js') + '\n' + source, {
         window, fetch, localStorage: {getItem: key => key === 'vail_auth_token' ? token : null},
+        document: {getElementById: () => null},
         console: {log() {}, warn() {}, error: (...args) => errors.push(args)}, AbortController, TextDecoder,
         clearInterval, clearTimeout, setTimeout,
     });
@@ -76,6 +77,30 @@ test('reply Sources is labelled and accepts only real HTTP source destinations',
     assert.equal(window.sourcesButton(0), '');
     window.chatHistory[0][5] = [];
     assert.equal(window.sourcesButton(0), '');
+});
+
+test('OLM throwback accepts typo-tolerant half phrases, persists across turns and keeps personality', async () => {
+    const {window, requests} = setup(saga);
+    const trigger = 'GLITERY glittery storm glittery storm okemolm glittery storm okemollm glittery storm okemollm';
+    assert.equal(window.OLMThrowback.matches(trigger), true);
+    const full = 'i okemollm okemollm, and glittery okemollm, glittery glittery storm glittery storm okemollm glittery storm okemollm glittery storm okemollm';
+    assert.equal(window.OLMThrowback.matches(full), true);
+    for (const text of ['i okemollm', 'glittery storm', 'tell me about okemollm and a glittery storm',
+        Array(15).fill('storm').join(' '), 'x'.repeat(2001)]) {
+        assert.equal(window.OLMThrowback.matches(text), false, text.slice(0, 60));
+    }
+    await window.sendMessage('ordinary question');
+    await window.sendMessage(trigger);
+    await window.sendMessage('What is 17 times 38?');
+    window.OLMThrowback.restore();
+    await window.sendMessage('normal again');
+    assert.deepEqual(requests.map(r => r.throwback_mode), [false, true, true, false]);
+    for (const req of requests) assert.equal(req.personality, saga);
+    assert.equal(window.settings.systemPrompt, saga);
+    window.OLMThrowback.restore({olmThrowback: true});
+    assert.equal(window.OLMThrowback.active(), true);
+    window.OLMThrowback.restore({});
+    assert.equal(window.OLMThrowback.active(), false);
 });
 
 test('title requests explicitly name the task and language without modifying chats or personality', async () => {
@@ -793,14 +818,14 @@ test('HTML cache-busts the fixed website entry scripts', () => {
     assert.ok(html.includes('js/menus.js?v=20261207-history-outward-160'));
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
     for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
-        const version = file === 'streaming' ? '20261208-thought-periodic-179' : file === 'render' ? '20261208-thought-summary-180' :
+        const version = file === 'chat-actions' ? '20261208-olm-throwback-183' : file === 'streaming' ? '20261208-thought-periodic-179' : file === 'render' ? '20261208-thought-summary-180' :
             '20261208-classical-language-181';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }
     assert.ok(html.includes('js/utils.js?v=20261207-memory-review-155'));
     assert.ok(html.includes('js/main.js?v=personality-20261202-newchat-deferred-142'), 'main needs a version bump');
     for (const file of ['chat-management', 'i18n', 'site-language-bridge', 'thought']) {
-        const version = ['site-language-bridge', 'thought'].includes(file) ? '20261208-site-classical-182' : '20261208-classical-language-181';
+        const version = file === 'chat-management' ? '20261208-olm-throwback-183' : ['site-language-bridge', 'thought'].includes(file) ? '20261208-site-classical-182' : '20261208-classical-language-181';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }
     for (const script of ['account-modal']) {
@@ -826,7 +851,7 @@ test('the /AI landing composer hands off to the fixed chat entry', () => {
 test('Settings shortcuts have a root sheet, literal General and versioned pointer-safe controls', () => {
     const html = read('chat.html');
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
-    assert.ok(html.includes('site.css?v=20261208-classical-language-181'));
+    assert.ok(html.includes('site.css?v=20261208-olm-throwback-183'));
     assert.ok(!html.includes('data-t="tab_general"'));
     const controls = read('js/plain-controls.js');
     assert.ok(controls.includes('document.body.appendChild(panel)'));

@@ -256,6 +256,7 @@ window.save = () => {
         isThinkingEnabled: window.isThinkingEnabled,
         thinkingEffort: window.thinkingEffort,
         canvasEnabled: window.canvasEnabled,
+        olmThrowback: window.OLMThrowback?.active() === true,
         ...(canvas ? { canvas } : {})
     };
     window.allChats[window.currentChatId] = chat;
@@ -306,6 +307,7 @@ window.delChat = async (id) => {
                 window.chatHistory = [];
                 window.canvasEnabled = false;
                 window.ChatCodeWorkspace?.restore();
+                window.OLMThrowback?.restore();
                 window.render();
                 window.updateUI();
             }
@@ -335,6 +337,7 @@ window.loadChat = (id) => {
     window.updateChatTokens();
     window.chatHistory = chat.history;
     window.ChatCodeWorkspace?.restore(chat);
+    window.OLMThrowback?.restore(chat);
     const tokenDisplay = document.getElementById('token-count-display');
     if (tokenDisplay) tokenDisplay.innerText = window.formatTokenCount(chat.tokensUsed || 0);
     window.render();
@@ -456,6 +459,7 @@ window.resetChat = ({ saveCurrent = true } = {}) => {
     window.currentChatId = 'newchat'; window.chatHistory = []; window.isGenerating = false;
     window.syncChatUrl();
     window.ChatCodeWorkspace?.restore();
+    window.OLMThrowback?.restore();
     const tokenDisplay = document.getElementById('token-count-display');
     if (tokenDisplay) tokenDisplay.innerText = window.formatTokenCount(0);
 
@@ -497,6 +501,7 @@ window.switchToChat = async function (newChatId) {
     window.canvasEnabled = !!window.allChats[newChatId]?.canvasEnabled;
     window.syncChatUrl();
     window.ChatCodeWorkspace?.restore(window.allChats[newChatId]);
+    window.OLMThrowback?.restore(window.allChats[newChatId]);
 };
 
 window.updateStorageUsage = async () => {

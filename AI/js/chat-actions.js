@@ -55,6 +55,7 @@ window.handleAction = async () => {
         console.log("🛑 Stop button clicked. Terminating job:", window.currentJobId);
 
         window.isGenerating = false;
+        window.OLMThrowback?.refresh();
         window.setSearchActivity?.(false);
         window.toggleSendIcon('send');
 
@@ -154,6 +155,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         window.currentChatId = window.createId();
         window.syncChatUrl?.();
     }
+    window.OLMThrowback?.observe(msg);
 
     let displayMsg = msg;
     if (displayMsg.startsWith('/search ')) {
@@ -186,6 +188,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     window.currentGenerationIsSearch = window.isWebSearch || forceSearch;
     window.searchActivityActive = false;
     window.isGenerating = true;
+    window.OLMThrowback?.refresh();
     window.currentJobId = Math.random().toString(36).substring(7);
     // Draw this reply's labels from the local pool (no request) before render().
     window.startThinkingWords?.();
@@ -276,6 +279,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                 model: window.currentModel.id,
                 messages: messages,
                 personality: sysPrompt,
+                throwback_mode: window.OLMThrowback?.active() === true,
                 language: ['en', 'zh', 'ja', 'zh-classical'].includes(window.settings.lang) ? window.settings.lang : 'en',
                 max_tokens: window.settings.max_tokens || 4096,
                 stream: true,
@@ -469,6 +473,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             if (code) window.openCanvas(code);
         }
         window.isGenerating = false;
+        window.OLMThrowback?.refresh();
         if (memoryResult.facts.length) {
             void window.reviewMemoryCandidate?.(memoryResult.facts[0], msg, window.chatHistory.at(-1), baseUrl);
         }
@@ -523,6 +528,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     } finally {
         window.setSearchActivity?.(false);
         window.isGenerating = false;
+        window.OLMThrowback?.refresh();
         window.updateUI();
         window.toggleSendIcon('send');
         // Don't kill the typewriter mid-backlog on the success path — it

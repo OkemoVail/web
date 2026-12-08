@@ -15534,3 +15534,17 @@ body[data-page="chat"] #sidebar .history-load-more:is(:hover, :focus-visible) {
   [data-page="mote-devs"] .mote-connect { grid-template-columns: 1fr; gap: 0; }
   [data-page="mote-devs"] main > section:not(.mote-intro) { margin-bottom: 56px; }
 }
+/* The original OLM's glittery storm is a quiet transcript stamp, not flashing chrome. */
+body[data-page="chat"] #olm-throwback {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    color: var(--text-primary);
+    font-size: 12px;
+}
+body[data-page="chat"] #olm-throwback[hidden] { display: none; }
+body[data-page="chat"] #olm-throwback span { min-width: 0; overflow-wrap: anywhere; }
+body[data-page="chat"] #olm-throwback button { min-height: 44px; padding-inline: 12px; flex-shrink: 0; font-size: 12px; }
+body[data-page="chat"].olm-throwback .input-box-wrap { border-color: #85ced1; }
