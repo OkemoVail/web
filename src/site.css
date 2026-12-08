@@ -15548,3 +15548,48 @@ body[data-page="chat"] #olm-throwback[hidden] { display: none; }
 body[data-page="chat"] #olm-throwback span { min-width: 0; overflow-wrap: anywhere; }
 body[data-page="chat"] #olm-throwback button { min-height: 44px; padding-inline: 12px; flex-shrink: 0; font-size: 12px; }
 body[data-page="chat"].olm-throwback .input-box-wrap { border-color: #85ced1; }
+/* The Easter egg gets a whole-screen birthday, not a second app layout. */
+body[data-page="chat"] #olm-anniversary {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    border: 0;
+    border-radius: 0;
+    background: #c4e9e7;
+    color: #143b38;
+    font-family: 'Satoshi', sans-serif;
+    overflow: auto;
+    isolation: isolate;
+}
+body[data-page="chat"] #olm-anniversary[open] { display: grid; place-items: center; }
+body[data-page="chat"] #olm-anniversary::backdrop { background: var(--bg); }
+body[data-page="chat"] .olm-anniversary-copy { position: relative; z-index: 1; text-align: center; max-width: 720px; padding-block: 48px; }
+body[data-page="chat"] .olm-anniversary-name { font-size: clamp(72px, 16vw, 160px); line-height: 1; font-weight: 720; letter-spacing: -.06em; margin: 0 0 20px; }
+body[data-page="chat"] #olm-anniversary-title { font-size: clamp(28px, 5vw, 56px); line-height: 1.15; font-weight: 350; letter-spacing: -.035em; margin: 0; }
+body[data-page="chat"] #olm-anniversary-note { font-size: 17px; line-height: 1.6; margin: 28px 0 36px; }
+body[data-page="chat"] #olm-anniversary button { min-height: 48px; padding-inline: 24px; background: #143b38; color: #fff; border: 0; border-radius: 12px; }
+body[data-page="chat"] #olm-anniversary button:hover { background: #20514d; }
+body[data-page="chat"] #olm-anniversary button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+body[data-page="chat"] .olm-anniversary-fireworks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+body[data-page="chat"] .olm-firework { position: absolute; width: clamp(160px, 24vw, 360px); height: auto; fill: none; stroke: #237d78; stroke-width: 1.5; stroke-linecap: round; opacity: .28; }
+body[data-page="chat"] .olm-firework-0 { left: -5%; top: 8%; }
+body[data-page="chat"] .olm-firework-1 { right: 3%; top: 3%; }
+body[data-page="chat"] .olm-firework-2 { left: 15%; bottom: -3%; }
+body[data-page="chat"] .olm-firework-3 { right: -8%; bottom: 15%; }
+body[data-page="chat"] .olm-firework-4 { left: 32%; top: -17%; }
+body[data-page="chat"] .olm-firework-5 { right: 25%; bottom: -15%; }
+body[data-page="chat"] .olm-firework-6 { left: -12%; top: 45%; }
+.dark body[data-page="chat"] #olm-anniversary { background: #143b38; color: #d8f2ef; }
+.dark body[data-page="chat"] .olm-firework { stroke: #85ced1; }
+.dark body[data-page="chat"] #olm-anniversary button { background: #85ced1; color: #143b38; }
+.dark body[data-page="chat"] #olm-anniversary button:hover { background: #9ed8da; }
+@media (forced-colors: active) {
+    body[data-page="chat"] #olm-anniversary { background: Canvas; color: CanvasText; }
+    body[data-page="chat"] .olm-anniversary-fireworks { display: none; }
+    body[data-page="chat"] #olm-anniversary button { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
+}

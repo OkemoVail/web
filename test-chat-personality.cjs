@@ -79,6 +79,12 @@ test('reply Sources is labelled and accepts only real HTTP source destinations',
     assert.equal(window.sourcesButton(0), '');
 });
 
+test('OLM anniversary assets load the full-screen celebration controller and stylesheet', () => {
+    const html = fs.readFileSync(path.join(__dirname, 'AI/chat.html'), 'utf8');
+    assert.ok(html.includes('js/throwback.js?v=20261208-olm-anniversary-184'));
+    assert.ok(html.includes('site.css?v=20261208-olm-anniversary-184'));
+});
+
 test('OLM throwback accepts typo-tolerant half phrases, persists across turns and keeps personality', async () => {
     const {window, requests} = setup(saga);
     const trigger = 'GLITERY glittery storm glittery storm okemolm glittery storm okemollm glittery storm okemollm';
@@ -851,7 +857,7 @@ test('the /AI landing composer hands off to the fixed chat entry', () => {
 test('Settings shortcuts have a root sheet, literal General and versioned pointer-safe controls', () => {
     const html = read('chat.html');
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
-    assert.ok(html.includes('site.css?v=20261208-olm-throwback-183'));
+    assert.ok(html.includes('site.css?v=20261208-olm-anniversary-184'));
     assert.ok(!html.includes('data-t="tab_general"'));
     const controls = read('js/plain-controls.js');
     assert.ok(controls.includes('document.body.appendChild(panel)'));
