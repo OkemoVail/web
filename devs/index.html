@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>Mote Code — Okemo Services</title>
+   <meta name="description" content="Code with Lorne in your terminal. Mote Code is an Okemo Services coding tool, built on the Claw engine. Download for Linux, macOS or Windows.">
+  <link rel="canonical" href="https://okemovail.com/devs/">
+  <script>try{const t=localStorage.getItem('vail_theme');document.documentElement.classList.toggle('dark',t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches))}catch{}</script>
+   <link rel="preload" href="/Fonts/Satoshi-Variable.ttf" as="font" type="font/ttf" crossorigin>
+   <link rel="stylesheet" href="/src/site.css?v=20261207-mote-blink">
+   <script src="/src/mote-devs.js?v=20261207-mote-blink" defer></script>
+</head>
+<body data-page="mote-devs">
+  <header class="mote-nav"><a class="mote-brand" href="/">Okemo Services</a><nav aria-label="Mote"><a class="mote-icon" href="/AI/" aria-label="Lorne" title="Lorne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 3V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></svg></a><a class="mote-icon" href="#install" aria-label="Install Mote Code" title="Install Mote Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></a><button id="mote-theme" type="button" aria-label="Change theme" hidden><svg class="mote-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13.1A8.5 8.5 0 0 1 10.9 3.5a8.5 8.5 0 1 0 9.6 9.6Z"/></svg><svg class="mote-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg></button></nav></header>
+  <main>
+    <section class="mote-intro" aria-labelledby="mote-title">
+      <div><h1 id="mote-title">Mote Code</h1><p>Code with Lorne, right in your terminal. Plan a change, work through your project, and build when you’re ready.</p><a class="mote-action mote-icon" href="#install" aria-label="Get Mote Code" title="Get Mote Code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></a></div>
+      <svg class="mote-mascot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80" role="img" aria-labelledby="mote-mascot-title" shape-rendering="crispEdges"><title id="mote-mascot-title">Mote: an aqua little character with blinking eyes and a smile</title><path fill="#70cfc9" d="M60 0h20v10H60zM200 0h20v10h-20zM80 10h20v10H80zM180 10h20v10h-20zM80 20h120v10H80zM60 30h160v10H60zM40 40h200v20H40zM60 60h160v10H60zM80 70h120v10H80z"/><g class="mote-eyes" fill="#171e26"><rect x="80" y="40" width="20" height="20"/><rect x="180" y="40" width="20" height="20"/></g><rect x="120" y="60" width="40" height="10" fill="#328f9c"/></svg>
+    </section>
+    <section id="install" aria-labelledby="install-title" class="mote-install">
+      <h2 id="install-title">Meet your terminal.</h2>
+      <div class="mote-installer">
+        <div class="mote-install-tabs" role="tablist" aria-label="Installation platform" hidden>
+          <button id="mote-tab-windows" type="button" role="tab" aria-selected="false" aria-controls="mote-install-panel" tabindex="-1" data-platform="windows"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 8-1v7H3Zm10-1 8-1v8h-8ZM3 13h8v7l-8-1Zm10 0h8v8l-8-1Z"/></svg>Windows</button>
+          <button id="mote-tab-unix" type="button" role="tab" aria-selected="true" aria-controls="mote-install-panel" data-platform="unix"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 8 4 4-4 4m6 0h3"/></svg>macOS / Linux</button>
+        </div>
+        <div id="mote-install-panel" role="tabpanel" aria-labelledby="mote-tab-unix" class="mote-command"><span class="mote-prompt" aria-hidden="true">$</span><pre tabindex="0" aria-label="macOS and Linux install command"><code id="install-command">curl -fsSL https://okemovail.com/devs/install.sh | bash</code></pre><button id="mote-copy" class="mote-icon" type="button" aria-label="Copy install command" title="Copy install command" hidden><svg class="mote-copy-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><svg class="mote-copied-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>
+      </div>
+      <p id="mote-copy-status" role="status" aria-live="polite"></p>
+      <p class="mote-install-note">Paste into your terminal (PowerShell on Windows). Then open your project and run <code>mote</code>.</p>
+      <details class="mote-install-details"><summary>Requirements &amp; manual downloads</summary>
+        <p>Public 0.1.1 preview: Linux x86-64, macOS Apple Silicon / Intel, and Windows x64. Python 3 is required; Linux requires glibc 2.39 or newer. No sudo, model download or account setup during installation.</p>
+        <p>Inspect the <a href="/devs/install.sh">macOS/Linux installer</a> or <a href="/devs/install.ps1">Windows installer</a>, or <a href="https://github.com/OkemoVail/web/releases/tag/mote-code-0.1.1">download archives and source</a>. Installers verify SHA-256 and refuse to replace existing installations.</p>
+        <p>macOS/Linux installs under <code>~/.local/share/mote-code/0.1.1</code>; add <code>~/.local/bin</code> to PATH if needed. Windows installs under <code>%LOCALAPPDATA%\mote-code\0.1.1</code>; follow the printed launch command or add <code>%LOCALAPPDATA%\mote-code\bin</code> to your user PATH.</p>
+        <p>Packages are unsigned and not notarized. Follow your organization’s security policy; checksums are not code signing. If PowerShell blocks unsigned scripts, use the ZIP and its <code>bin\mote.cmd</code> launcher instead of changing system-wide policy. ARM Windows is not included.</p>
+      </details>
+    </section>
+    <section id="connect" aria-labelledby="connect-title" class="mote-connect">
+      <h2 id="connect-title">One Okemo account.</h2>
+      <div><p>Mote belongs alongside <a href="/AI/">Lorne</a>, <a href="/search/">Astra</a> and <a href="/word/">Word</a> in Okemo Services. Connect your Okemo account to use Lorne, or bring an API key for another OpenAI-compatible model.</p>
+      <p>The public 0.1.1 downloads still use terminal account setup. The newer local preview opens immediately in the same terminal; <code>/login</code> opens Okemo Services in your browser for explicit approval, and <code>/logout</code> signs out without closing Mote. Browser approval uses the same Okemo session: signing out of that session also signs Mote out. That preview is not yet included in these downloads.</p>
+      <p>For the public packages, first launch walks you through account or provider setup. Provider setup asks for your base URL, API key and exact model ID.</p>
+      <pre><code>mote login     # Okemo account
+mote setup     # choose account or provider
+mote logout    # revoke account session / remove saved key</code></pre>
+      <p>Credentials are stored as private plaintext in <code>~/.config/mote-code/auth.json</code> on macOS/Linux, or <code>%LOCALAPPDATA%\mote-code\auth.json</code> on Windows (XDG config overrides both). Unix uses mode 600; Windows uses a user-only access list. This is not an encrypted keychain. Passwords are not saved. Use <code>OKEMO_API_KEY</code>, or <code>OPENAI_BASE_URL</code> + <code>OPENAI_API_KEY</code> + <code>MOTE_MODEL</code>, to supply keys without saving them through setup.</p></div>
+    </section>
+    <section aria-labelledby="work-title" class="mote-work">
+      <h2 id="work-title">Plan first. Build when ready.</h2>
+      <p><code>/plan</code> works from your conversation without executing tools or reading files. <code>/build</code> enables the upstream file and coding tools with permission checks. Double Esc clears an idle draft or asks an active turn to stop.</p>
+      <p>Run <code>mote</code> in your project’s terminal. The local preview keeps the white composer at the bottom, shows activity beside the conversation, and copies visible text when you drag and release (requires terminal support for OSC52 clipboard writes). Public 0.1.1 packages instead offer an optional <code>mote --kitty</code> window on macOS/Linux; other terminals keep native selection.</p>
+      <p>This is an early preview, not a promise that every model will call tools correctly. Third-party support uses OpenAI-compatible APIs, not native Anthropic or Gemini authentication. Native build and launcher smoke tests do not establish live model behavior or a full interactive test on each OS.</p>
+    </section>
+  </main>
+  <footer class="mote-footer"><p class="mote-footer-name">Okemo Services</p><nav aria-label="Okemo Services"><a href="/AI/">Lorne</a><a href="/search/">Astra</a><a href="/word/">Word</a><a href="/account.html">Your account</a><a href="/">OkemoVail</a></nav><p>Mote Code is built on a modified <a href="https://github.com/ultraworkers/claw-code">Claw Code</a> engine. Upstream MIT license and notices are included in the download.</p></footer>
+</body>
+</html>

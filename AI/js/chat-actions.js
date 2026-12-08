@@ -3,12 +3,59 @@
 // Per-chat tracking of last sent system prompt — only re-send on first turn or change.
 const _sentSysPromptPerChat = {};
 
+// Use the server's source numbers, never infer a provider from answer text.
+window.safeSourceUrl = value => {
+    try {
+        const url = new URL(value);
+        return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
+    } catch { return null; }
+};
+window.sourcesButton = (pairIdx) => {
+    const sources = window.chatHistory[pairIdx]?.[5];
+    if (!Array.isArray(sources) || !sources.some(s => window.safeSourceUrl(s?.url))) return '';
+    return `<button type="button" onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View sources" aria-label="Sources"><i data-feather="link" class="w-4 h-4"></i><span>Sources</span><span class="sources-count">${sources.length}</span></button>`;
+};
+window.linkReplySources = (row, pairIdx) => {
+    const content = row.querySelector('.main-response-content');
+    const sources = window.chatHistory[pairIdx]?.[5];
+    if (!content || !Array.isArray(sources)) return;
+    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+        if (!walker.currentNode.parentElement.closest('a, code, pre, button, .katex')) nodes.push(walker.currentNode);
+    }
+    for (const node of nodes) {
+        const text = node.textContent;
+        const fragment = document.createDocumentFragment();
+        let end = 0;
+        for (const match of text.matchAll(/\[(\d+)\]/g)) {
+            const source = sources.find(s => Number(s?.idx) === Number(match[1]));
+            const url = window.safeSourceUrl(source?.url);
+            if (!url) continue;
+            fragment.append(document.createTextNode(text.slice(end, match.index)));
+            const link = document.createElement('a');
+            link.textContent = match[0];
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.title = `Source ${match[1]}: ${source.title || new URL(url).hostname}`;
+            fragment.append(link);
+            end = match.index + match[0].length;
+        }
+        if (end) {
+            fragment.append(document.createTextNode(text.slice(end)));
+            node.replaceWith(fragment);
+        }
+    }
+};
+
 window.handleAction = async () => {
     console.log("handleAction: isGenerating?", window.isGenerating);
     if (window.isGenerating) {
         console.log("🛑 Stop button clicked. Terminating job:", window.currentJobId);
 
         window.isGenerating = false;
+        window.setSearchActivity?.(false);
         window.toggleSendIcon('send');
 
         if (window.abortController) { window.abortController.abort(); window.abortController = null; }
@@ -72,7 +119,8 @@ window.finalizeLastAIMessage = () => {
             <div class="ai-actions-left">
                 <button onclick="window.copyMsg(${pairIdx}, this)" class="ai-action-btn" title="Copy"><i data-feather="copy" class="w-4 h-4"></i></button>
                 <button onclick="window.regenMsg(${pairIdx})" class="ai-action-btn" title="Regenerate"><i data-feather="rotate-cw" class="w-4 h-4"></i></button>
-                ${sources.length ? `<button onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View ${sources.length} sources"><i data-feather="link" class="w-4 h-4"></i><span class="sources-count">${sources.length}</span></button>` : ''}
+                ${window.factCheckButton?.(pairIdx) || ''}
+                ${window.sourcesButton(pairIdx)}
             </div>
             <div class="ai-actions-right">
                 <button onclick="window.sendFeedback(${pairIdx}, 'good', this)" class="ai-action-btn feedback-btn" title="Good response"><i data-feather="thumbs-up" class="w-4 h-4"></i></button>
@@ -85,6 +133,7 @@ window.finalizeLastAIMessage = () => {
         window.refreshChatActionGlass?.(aiRow);
     }
 
+    window.linkReplySources(aiRow, window.chatHistory.length - 1);
     // 3. Settle scroll at the bottom.
     if (window.els.chatCont) window.els.chatCont.scrollTop = window.els.chatCont.scrollHeight;
 };
@@ -95,11 +144,16 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         console.log("Blocked: still generating");
         return;
     }
+    window.cancelMemoryReview?.();
     let msg = txt || window.els.input.value.trim();
     const attachment = window.uploadedFile || null;
     const canvasContext = window.ChatCodeWorkspace?.context() || null;
     if (!msg && !attachment) return;
     if (!msg && attachment) msg = attachment.isImage ? `[Image: ${attachment.name}]` : `[File: ${attachment.name}]`;
+    if (window.currentChatId === 'newchat') {
+        window.currentChatId = window.createId();
+        window.syncChatUrl?.();
+    }
 
     let displayMsg = msg;
     if (displayMsg.startsWith('/search ')) {
@@ -126,7 +180,11 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
     let lastProse = null;
 
     window.chatHistory.push([displayMsg, null, null, Date.now(), attachment]);
+    // Persist the submitted prompt before waiting for the model, so a refresh
+    // can restore this UUID even while the first response is still pending.
+    window.save();
     window.currentGenerationIsSearch = window.isWebSearch || forceSearch;
+    window.searchActivityActive = false;
     window.isGenerating = true;
     window.currentJobId = Math.random().toString(36).substring(7);
     // Draw this reply's labels from the local pool (no request) before render().
@@ -214,6 +272,40 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         messages.push({ role: "user", content: msg });
 
         window.abortController = new AbortController();
+        const requestBody = {
+                model: window.currentModel.id,
+                messages: messages,
+                personality: sysPrompt,
+                language: ['en', 'zh', 'ja'].includes(window.settings.lang) ? window.settings.lang : 'en',
+                max_tokens: window.settings.max_tokens || 4096,
+                stream: true,
+                web_search: window.currentGenerationIsSearch,
+                use_thought: !['none', 'off'].includes(window.thinkingEffort),
+                thinking_effort: ({ none: 'off', medium: 'mid' })[window.thinkingEffort] || window.thinkingEffort || 'auto',
+                use_canvas: !!window.canvasEnabled || !!canvasContext,
+                canvas_context: canvasContext,
+                deep_research: false,
+                temperature: window.settings.temp,
+                seed: window.randomSeed(),
+                top_p: window.settings.top_p || 0.9,
+                repetition_penalty: window.settings.rep_pen || 1.3,
+                chat_id: window.currentChatId,
+                job_id: window.currentJobId,
+                user_name: (window.settings && window.settings.userName) || "",
+                user_token: null,
+                attachment: attachment ? {
+                    name: attachment.name,
+                    type: attachment.type,
+                    is_image: !!attachment.isImage,
+                    data_url: attachment.dataUrl,
+                    text_content: attachment.textContent || null
+                } : null
+        };
+        let responseText = '';
+        let collectedSources = [];
+        // One bounded recovery, only for memory-tag replies with no actual answer.
+        // Reuse this turn and its controls; do not recursively send a new chat turn.
+        for (let attempt = 0; attempt < 2; attempt++) {
         const response = await fetch(baseUrl + "/v1/chat/completions", {
             method: "POST",
             signal: window.abortController.signal,
@@ -223,34 +315,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                 "bypass-tunnel-reminder": "true",
                 ...(window.settings.apiKey ? { "Authorization": `Bearer ${window.settings.apiKey.trim()}` } : {})
             },
-            body: JSON.stringify({
-                model: window.currentModel.id,
-                messages: messages,
-                personality: sysPrompt,
-                max_tokens: window.settings.max_tokens || 4096,
-                stream: true,
-                web_search: window.currentGenerationIsSearch,
-                use_thought: !['none', 'off'].includes(window.thinkingEffort),
-                thinking_effort: ({ none: 'off', medium: 'mid' })[window.thinkingEffort] || window.thinkingEffort || 'auto',
-                use_canvas: !!window.canvasEnabled || !!canvasContext,
-                canvas_context: canvasContext,
-                deep_research: false, // Research has been retired from the chat tools.
-                temperature: window.settings.temp,
-                seed: window.randomSeed(),
-                top_p: window.settings.top_p || 0.9,
-                repetition_penalty: window.settings.rep_pen || 1.3,
-                chat_id: window.currentChatId,
-                job_id: window.currentJobId,
-                user_name: (window.settings && window.settings.userName) || "",
-                user_token: null, // The current backend accepts web_search without an account JWT.
-                attachment: attachment ? {
-                    name: attachment.name,
-                    type: attachment.type,
-                    is_image: !!attachment.isImage,
-                    data_url: attachment.dataUrl,
-                    text_content: attachment.textContent || null
-                } : null
-            })
+            body: JSON.stringify(requestBody)
         });
 
         if (!response.ok) {
@@ -259,9 +324,8 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
-        let responseText = "";
+        responseText = "";
         let buffer = "";
-        let collectedSources = [];
 
         while (true) {
             const { done, value } = await reader.read();
@@ -279,6 +343,10 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
                 try {
                     const data = JSON.parse(dataStr);
+                    if (data.search_status) {
+                        window.setSearchActivity?.(data.search_status === 'searching');
+                    }
+                    if (data.error) throw new Error(data.error);
                     // Side-channel: web search sources arrive as their own SSE event.
                     if (Array.isArray(data.sources) && data.sources.length) {
                         collectedSources = data.sources;
@@ -318,6 +386,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                         break;
                     }
                 } catch (e) {
+                    if (!(e instanceof SyntaxError)) throw e;
                     console.warn("SSE stream parse error:", e);
                 }
             }
@@ -331,14 +400,25 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             .replace(/^\s*I['\u2018\u2019]m here for \d+\.?\s*$/gim, '')
             .replace(/\n{3,}/g, '\n\n')
             .trim();
-        // Extract <remember> tags, show consent card, strip before storing/rendering
-        const memoryResult = window.extractMemorySuggestions(responseText);
+        const memoryOnly = window.isMemoryOnlyReply(responseText);
+        if (!memoryOnly) break;
+        if (attempt === 0) {
+            if (window.typeInterval) { clearInterval(window.typeInterval); window.typeInterval = null; }
+            window.streamQueue = '';
+            window.typedResponseText = '';
+            requestBody.messages = [...messages.slice(0, -1), {role: 'user', content:
+                'Answer the following request directly. Your previous attempt contained only a memory suggestion, not an answer. ' +
+                'Do not emit memory tags or saving prompts. If this is only a memory request, acknowledge that saving still requires approval.\n\n' + msg}];
+            requestBody.seed = window.randomSeed();
+        } else {
+            responseText = "I couldn't generate an answer to your request. Please try again. No memory was saved.";
+        }
+        }
+        // Validate the model's semantic decision and source evidence before consent.
+        const memoryResult = window.extractMemorySuggestions(responseText, msg);
         if (memoryResult.text !== responseText) {
             responseText = memoryResult.text;
             window.typedResponseText = responseText;
-            memoryResult.facts.forEach(raw => {
-                if (typeof window.summarizeAndSaveMemory === 'function') window.summarizeAndSaveMemory(raw);
-            });
         }
         window.chatHistory[window.chatHistory.length - 1][1] = responseText;
         // Stash web search sources on the chat entry (index 5) so the Sources
@@ -352,6 +432,9 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             if (code) window.openCanvas(code);
         }
         window.isGenerating = false;
+        if (memoryResult.facts.length) {
+            void window.reviewMemoryCandidate?.(memoryResult.facts[0], msg, window.chatHistory.at(-1), baseUrl);
+        }
         if (typeof stopTokenPolling === 'function') stopTokenPolling();
         window.updateUI();
         window.toggleSendIcon('send');
@@ -389,6 +472,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
         window.updateUI();
     } catch (e) {
+        window.setSearchActivity?.(false);
         window.streamQueue = "";
         if (e.name === 'AbortError') {
             console.log("Stream aborted by user.");
@@ -400,6 +484,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             window.render();
         }
     } finally {
+        window.setSearchActivity?.(false);
         window.isGenerating = false;
         window.updateUI();
         window.toggleSendIcon('send');
@@ -416,7 +501,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
 
 window.showSources = (idx) => {
     const entry = window.chatHistory[idx];
-    const sources = entry && entry[5];
+    const sources = Array.isArray(entry?.[5]) ? entry[5].filter(s => window.safeSourceUrl(s?.url)) : [];
     if (!sources || !sources.length) return;
 
     let overlay = document.getElementById('sources-modal-overlay');
@@ -424,6 +509,9 @@ window.showSources = (idx) => {
 
     overlay = document.createElement('div');
     overlay.id = 'sources-modal-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Sources');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:var(--z-dialog);background:rgba(0,0,0,0.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:1rem;animation:chat-fadeIn 0.18s ease;';
 
     const card = document.createElement('div');
@@ -437,7 +525,7 @@ window.showSources = (idx) => {
             <i data-feather="link" style="width:18px;height:18px;color:var(--accent-color);"></i>
             <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Sources <span style="color:var(--text-secondary);font-weight:500;font-size:0.85rem;">(${sources.length})</span></div>
         </div>
-        <button class="sources-close-btn" style="background:transparent;border:none;cursor:pointer;color:var(--text-secondary);padding:0.35rem;border-radius:8px;display:flex;">
+        <button aria-label="Close sources" class="sources-close-btn" style="background:transparent;border:none;cursor:pointer;color:var(--text-secondary);padding:0.35rem;border-radius:8px;display:flex;">
             <i data-feather="x" style="width:18px;height:18px;"></i>
         </button>
     `;
@@ -447,17 +535,18 @@ window.showSources = (idx) => {
 
     sources.forEach(s => {
         const item = document.createElement('a');
-        item.href = s.url || '#';
+        item.href = window.safeSourceUrl(s.url);
         item.target = '_blank';
         item.rel = 'noopener noreferrer';
         item.style.cssText = 'display:flex;gap:0.75rem;padding:0.85rem;border-radius:12px;border:1px solid var(--border);background:transparent;text-decoration:none;color:inherit;transition:background 0.15s ease, transform 0.15s ease;';
         item.onmouseenter = () => { item.style.background = 'var(--bg-hover, rgba(127,127,127,0.08))'; };
         item.onmouseleave = () => { item.style.background = 'transparent'; };
         const host = (() => { try { return new URL(s.url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
-        const safeTitle = (s.title || s.url || 'Untitled').replace(/[<>]/g, '');
-        const safeSnippet = (s.snippet || '').replace(/[<>]/g, '');
+        const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const safeTitle = escape(s.title || s.url || 'Untitled');
+        const safeSnippet = escape(s.snippet || '');
         item.innerHTML = `
-            <div style="flex:0 0 28px;height:28px;border-radius:8px;background:var(--accent-glow,rgba(127,127,127,0.12));color:var(--accent-color);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;">${s.idx || ''}</div>
+            <div style="flex:0 0 28px;height:28px;border-radius:8px;background:var(--accent-glow,rgba(127,127,127,0.12));color:var(--accent-color);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;">${escape(s.idx || '')}</div>
             <div style="min-width:0;flex:1;">
                 <div style="font-weight:600;font-size:0.88rem;color:var(--text-primary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${safeTitle}</div>
                 ${host ? `<div style="font-size:0.72rem;color:var(--text-secondary);margin-top:2px;">${host}</div>` : ''}
@@ -471,14 +560,23 @@ window.showSources = (idx) => {
     card.appendChild(list);
     overlay.appendChild(card);
 
-    const close = () => overlay.remove();
+    const previousFocus = document.activeElement;
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', esc); previousFocus?.focus(); };
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
     header.querySelector('.sources-close-btn').addEventListener('click', close);
-    document.addEventListener('keydown', function esc(e) {
-        if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
-    });
+    function esc(e) {
+        if (e.key === 'Escape') close();
+        if (e.key === 'Tab') {
+            const targets = [...overlay.querySelectorAll('button, a[href]')];
+            const first = targets[0], last = targets.at(-1);
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+    }
+    document.addEventListener('keydown', esc);
 
     document.body.appendChild(overlay);
+    header.querySelector('.sources-close-btn').focus();
     if (window.feather) feather.replace({ 'stroke-width': 2 }, overlay);
 };
 
