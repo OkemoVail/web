@@ -824,7 +824,7 @@ test('HTML cache-busts the fixed website entry scripts', () => {
     assert.ok(html.includes('js/menus.js?v=20261207-history-outward-160'));
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
     for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
-        const version = file === 'chat-actions' ? '20261210-canvas-pill-2' : file === 'streaming' ? '20261208-thought-periodic-179' : file === 'render' ? '20261208-thought-summary-180' :
+        const version = file === 'chat-actions' ? '20261210-tool-retry-3' : file === 'streaming' ? '20261208-thought-periodic-179' : file === 'render' ? '20261208-thought-summary-180' :
             '20261208-classical-language-181';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }

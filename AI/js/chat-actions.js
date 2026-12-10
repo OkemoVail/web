@@ -312,6 +312,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             requestBody.auto_web_search = false;
         }
         let canvasRounds = 0;
+        let malformedRetries = 0;
         let responseText = '';
         let collectedSources = [];
         // One bounded recovery, only for memory-tag replies with no actual answer.
@@ -338,6 +339,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         responseText = "";
         const toolCalls = new Map();
         let toolFinish = false;
+        let malformed = false;
         let buffer = "";
 
         while (true) {
@@ -359,7 +361,14 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                     if (data.search_status) {
                         window.setSearchActivity?.(data.search_status === 'searching');
                     }
-                    if (data.error) throw new Error(data.error);
+                    if (data.error) {
+                        const message = String(data.error.message || data.error);
+                        // The model sometimes emits a tool call the server can't
+                        // parse. Retry the round (once with tools, then without)
+                        // instead of ending the turn with no answer.
+                        if (/Malformed tool output/i.test(message) && malformedRetries < 2) { malformed = true; break; }
+                        throw new Error(message);
+                    }
                     // Side-channel: web search sources arrive as their own SSE event.
                     if (Array.isArray(data.sources) && data.sources.length) {
                         collectedSources = data.sources;
@@ -414,8 +423,18 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                     console.warn("SSE stream parse error:", e);
                 }
             }
+            if (malformed) break;
         }
 
+        if (malformed) {
+            reader.cancel().catch(() => {});
+            if (++malformedRetries === 2) { delete requestBody.tools; delete requestBody.tool_choice; }
+            requestBody.seed = window.randomSeed();
+            if (window.typeInterval) { clearInterval(window.typeInterval); window.typeInterval = null; }
+            window.streamQueue = ''; window.typedResponseText = '';
+            attempt--;
+            continue;
+        }
         if (toolCalls.size) {
             if (!toolFinish) throw new Error('Incomplete Canvas edit; nothing applied.');
             if (++canvasRounds > 6) throw new Error('Canvas tool limit reached. Ask to continue.');
@@ -521,9 +540,13 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
             console.log("Stream aborted by user.");
         } else {
             console.error("Chat Error Detail:", e);
-            if (window.chatHistory.length > 0 && window.chatHistory[window.chatHistory.length - 1][1] === null) {
-                window.chatHistory[window.chatHistory.length - 1][1] = `⚠️ [${e.message || 'Unknown'}]`;
+            const last = window.chatHistory[window.chatHistory.length - 1];
+            if (last && (last[1] === null || !String(last[1]).trim())) {
+                last[1] = `⚠️ [${e.message || 'Unknown'}]`;
             }
+            // Mark generation finished before rendering, so the loading
+            // indicator isn't drawn again and left on screen.
+            window.isGenerating = false;
             window.render();
         }
     } finally {
