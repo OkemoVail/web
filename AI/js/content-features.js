@@ -74,6 +74,11 @@ window.applyContentFeatures = (el) => {
             const captured = codeText;
             pill.addEventListener('click', () => {
                 if (window.openCanvas) window.openCanvas(captured, lang);
+                if (!pill.classList.contains('generating')) {
+                    window.ActionWave?.play(pill, pill.querySelector('.canvas-pill-open-btn'), {
+                        content: pill.querySelector('.canvas-pill-left-content')
+                    });
+                }
             });
             pre.replaceWith(pill);
             return;
