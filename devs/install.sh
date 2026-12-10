@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-VERSION=0.1.1
-BASE=https://github.com/OkemoVail/web/releases/download/mote-code-0.1.1
+VERSION=0.1.2
+BASE=https://github.com/OkemoVail/web/releases/download/mote-code-0.1.2
 fail() { printf 'Mote: %s\n' "$*" >&2; exit 1; }
 case "$(uname -s):$(uname -m)" in
   Linux:x86_64) PLATFORM=linux-x86_64 ;;

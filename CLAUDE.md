@@ -914,6 +914,35 @@ cases pass; publication npm 36 pass/4 skips. Screenshots reviewed. Scoped
 publication e476dd2 pushed without force atop latest main 58da634; deployment
 verification pending. No newly reproduced functional browser-auth failure from
 the supplied layout screenshot; real account exchange remains user-verification.
+Fact check icon (2026-12-07): user requests stacked tick/line and cross/line
+and no adjacent text. Existing button now uses18px outlined SVG in36px target,
+retaining localized accessible name/tooltip, handler and green/red highlights.
+Assets fact-icon-158. Local41 frontend tests and six mocked browser cases pass;
+scoped publication requested, unrelated work excluded. No backend/copy sync,
+real account/index/Passport access; live deployment not yet verified.
+
+Fact check inline highlights (2026-12-07): source-supported reply prose uses
+green fill/solid underline; contradicted uses red fill/wavy underline and verdict
+tooltips. Mixed/unverified/uncited claims stay neutral. Original history, code,
+reasoning and math remain unchanged; transient marks clear on Close/retry/stale
+reply and restore on rerender. Sources/explanations are collapsed underneath.
+Assets fact-highlight-157; local npm41 pass/4 skips, six mocked width/theme
+browser cases and eight code-width regressions pass. Scoped publication request;
+no backend restart, copy sync, real account/index/Passport access. Push and live
+deployment must be confirmed separately.
+
+Website publication (2026-12-07): user explicitly selects all accumulated website
+changes to main. Fresh origin/main b2a7a82 merged with local website delta in
+/tmp/opencode/website-publish-156; local permissions/screenshots/caches and ignored
+browser harnesses excluded. Fact check action/panel, settings-language/search
+status, wider inline code and Mote install tabs/eye blink included. Preserve
+published 0.1.2 installer/workflow/package bytes; new download layout copy retains
+current release/auth/selection facts rather than stale local 0.1.1 wording.
+Publication snapshot npm41 pass/4 optional skips; six Fact check, eight code-width
+and eight Mote install/theme Chromium cases pass using isolated mocked APIs at8772.
+Changed JS syntax/whitespace checks pass; published installers/workflows unchanged.
+Original working tree remains untouched. Backend fact-check route remains local:
+no restart or frontend-copy sync authorized. Push/deployment not yet verified.
 
 Memory inference follow-up (2026-12-07): exact send-path regression reproduced
 "integrate 3x^2" producing "okemovail likes math" despite quoted task evidence.
@@ -1187,6 +1216,17 @@ never a false saved claim. Assets memory-intent-135. Deterministic mocked SSE
 regressions cover comparison rejection, grounding, opt-out, retry bounds and
 explicit approval; no live-model adherence or persistence proof. Local only,
 no copied-backend changes, service restart, publication or account mutation.
+
+Mote download (2026-12-06): fourth Home tool and /devs installation manual.
+Linux x86-64 preview requires glibc >=2.39 and Python 3. Installer verifies
+checksum/archive paths, refuses overwrite, does not authenticate or need sudo.
+Modified source/upstream MIT license accompany binary release. Four auth tests,
+248 isolated serialized CLI tests, npm 24 pass/4 optional skips and Chromium
+320/390/768/1440 both themes pass. Copy, no-JS command, bounded layout and four
+Home tools checked. Immediate scoped theme switching fixes contrast race.
+No live account/provider tool accuracy, Windows/macOS/ARM or full design-audit
+claim. Simple manual intentionally omits stock images/decorative motion.
+Only task-scoped changes copied into this clean origin/main publication tree.
 
 GitHub contract diagnosis (2026-12-06): run 47609802321 failed because two
 tests unconditionally read ../okemollm, absent on hosted runners (ENOENT).

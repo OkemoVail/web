@@ -1,0 +1,1098 @@
+--- a/MOTE-FORK.md
++++ b/MOTE-FORK.md
+@@ -1,0 +2,22 @@
++
++## Connecting latency correction (2026-12-07)
++
++The Okemo gateway puts tool schemas and client context into its final user
++message before Auto effort routing. A five-character greeting plus the full
++57-tool catalog therefore routed as complex work. Credential-free HTTP probes
++reproduced multi-second first-byte waits (3.6–9.6s), compared with about 0.3s
++without tools; the full catalog with explicit off effort and client-owned search
++returned in about 1s in a later probe. These are single samples, not an SLA.
++
++Mote now sends Okemo-specific `thinking_effort` derived from original user text:
++greetings off, ordinary tasks low, long requests mid, explicit debugging/proofs/
++algorithm work high. Explicit `--reasoning-effort` is mapped to the gateway's
++field. Tool results and system/schema text never select effort. Build requests
++disable server auto-search because supplied client search tools retain their
++own permission checks. No tools, schema constraints, model, credentials or
++backend service settings were removed or changed; other providers are unchanged.
++
++253 CLI unit tests pass serially; parallel run exposed an existing environment/
++cwd-dependent doctor assertion. Disposable PTY/SSE fixture shows immediate
++first-token rendering without waiting for completion. No authenticated account
++or live tool execution verified, no backend restart or publication.
+@@ -31,3 +53,8 @@
+-On first launch, choose an Okemo account (email/password followed by the
+-website's email sign-in code), an Okemo API key, or another OpenAI-compatible
+-provider. Setup requires an interactive terminal. Passwords are never saved;
++On first launch, choose an Okemo account (option 1 opens browser sign-in and
++explicit Mote approval), an Okemo API key, or another OpenAI-compatible
++provider. `mote login` also opens the browser. Setup requires an interactive
++terminal; passwords and email codes are entered only on the website. A five-minute
++loopback listener validates random state and exchanges a two-minute, one-use
++PKCE-protected code; session tokens never appear in the callback URL. Ctrl+C
++cancels; a printed URL is available if automatic browser launch fails.
++Passwords are never saved;
+@@ -56,2 +83,19 @@
+-Four mocked launcher tests and six backend auth regressions pass; no real user
+-password/token was accessed and real account/provider sign-in remains unverified.
++Seven launcher tests, seventeen isolated backend contracts and five browser
++cases pass for this browser-flow revision. These use fixtures, not real accounts
++or a production database. The browser grant shares the approved website session:
++logout from either Mote or that browser session revokes both. Backend activation,
++website publication, updated native packages and installation are still pending;
++the published 0.1.1 retains terminal sign-in until updated.
++
++Local installation follow-up: `~/.local/bin/mote` now points to
++`~/.local/share/mote-code/0.1.1-browser-preview/bin/mote`. This separate copy
++uses the updated browser-auth launcher and the byte-identical 0.1.1 engine;
++original 0.1.1 is retained. Installed option-1 fixture dispatch passes without
++terminal password prompts. No real credentials were read or changed. The public
++approval page returned 404 at installation. Follow-up fix activated the confirmed
++serve-only backend (`tools/serve_qwen.py`, training disabled) and published the
++scoped approval/login changes. Live signed-out approval → login checks pass with
++state/PKCE parameters preserved; the installed launcher's public exchange reaches
++the backend and rejects an invalid fixture with HTTP 400 rather than 404.
++Clean-URL redirects are supported. Real account approval/exchange remains to be
++verified by the user; no account credentials were accessed for these checks.
+--- /dev/null
++++ b/RELEASE-0.1.2.md
+@@ -0,0 +1,24 @@
++# Mote Code 0.1.2 preview
++
++This source snapshot updates the published 0.1.1 Mote fork, retaining the upstream
++Claw engine, MIT license, permissions, tools, plugins and MCP support.
++
++- Okemo effort is selected from original user text, not gateway-added context or
++  tool schemas. Build disables gateway auto-search; client search permissions stay
++  in place. Other providers and the model ID are unchanged.
++- Plain `mote` opens in the current terminal. Dashboard `/login` opens browser
++  approval; `/logout` stays in Mote. Only sign-in attempts expire after five minutes.
++- Browser child stdout cannot contaminate the private login JSON protocol.
++- Drag/release selection highlights text and emits OSC52 clipboard writes.
++  Acceptance depends on terminal clipboard policy; no global Kitty settings change.
++- Account/email greys, Services branding and inline aqua activity are included.
++
++Packages are unsigned/not notarized. Python 3 is required; Linux requires glibc
++2.39+. Native CI build/launcher checks are not full interactive OS verification.
++Real-account approval, authenticated live tool chat, physical clipboard acceptance
++and selection during active work remain unverified. Timing probes are samples,
++not latency guarantees. Previous sections of MOTE-FORK.md record historical
++intermediate previews; this document describes the 0.1.2 publication snapshot.
++
++The engine's upstream crate version remains 0.1.16; 0.1.2 is the Mote distribution
++version. Credentials and earlier installations are not migrated or overwritten.
+--- a/rust/Cargo.lock
++++ b/rust/Cargo.lock
+@@ -2268,0 +2269 @@
++ "base64",
+@@ -2282,0 +2284 @@
++ "unicode-width",
+--- a/rust/crates/rusty-claude-cli/Cargo.toml
++++ b/rust/crates/rusty-claude-cli/Cargo.toml
+@@ -15,0 +16,2 @@
++base64 = "0.22"
++unicode-width = "0.2"
+@@ -37 +38,0 @@
+-
+--- a/rust/crates/rusty-claude-cli/src/branding.rs
++++ b/rust/crates/rusty-claude-cli/src/branding.rs
+@@ -68,0 +69 @@
++    writeln!(out, "Okemo Services")?;
+@@ -85,0 +87,22 @@
++}
++
++fn account_detail(model: &str, provider: &str, width: usize) -> io::Result<String> {
++    let (login, email) = provider.split_once(" · ").map_or((provider, None), |(login, email)| (login, Some(email)));
++    let mut out = Vec::new();
++    let mut remaining = width;
++    let segments = [
++        (model, Color::Reset),
++        (" · ", Color::Rgb { r: 105, g: 105, b: 105 }),
++        (login, Color::Rgb { r: 150, g: 150, b: 150 }),
++        (if email.is_some() { " · " } else { "" }, Color::Rgb { r: 105, g: 105, b: 105 }),
++        (email.unwrap_or(""), Color::Rgb { r: 190, g: 190, b: 190 }),
++    ];
++    for (text, color) in segments {
++        let clipped: String = text.chars().take(remaining).collect();
++        remaining = remaining.saturating_sub(clipped.chars().count());
++        if !clipped.is_empty() {
++            queue!(out, SetForegroundColor(color), Print(clipped))?;
++        }
++    }
++    queue!(out, ResetColor)?;
++    Ok(String::from_utf8(out).expect("account label is UTF-8"))
+@@ -98,0 +122 @@
++        "Okemo Services".to_string(),
+@@ -102 +125,0 @@
+-        String::new(),
+@@ -105 +128 @@
+-        return Ok(details[..3]
++        return Ok(details
+@@ -111,0 +135,5 @@
++        let detail = if i == 2 {
++            account_detail(model, provider, width.saturating_sub(17))?
++        } else {
++            details[i].chars().take(width.saturating_sub(17)).collect::<String>()
++        };
+@@ -114,4 +142 @@
+-            details[i]
+-                .chars()
+-                .take(width.saturating_sub(17))
+-                .collect::<String>()
++            detail
+@@ -123 +148 @@
+-        format!("Using {model} · /help")
++        "Plan · Build · /help"
+@@ -164,3 +189,5 @@
+-        assert!(lines[0].contains("Mote Code"));
+-        assert!(lines[1].contains("Qwen/Qwen3-4B · Okemo API"));
+-        assert!(lines[2].contains("/project"));
++        assert!(lines[0].contains("Okemo Services"));
++        assert!(lines[1].contains("Mote Code"));
++        assert!(lines[2].contains("Qwen/Qwen3-4B"));
++        assert!(lines[2].contains("Okemo API"));
++        assert!(lines[3].contains("/project"));
+@@ -169 +196 @@
+-        assert_eq!(compact.len(), 3);
++        assert_eq!(compact.len(), 4);
+@@ -170,0 +198,12 @@
++    }
++
++    #[test]
++    fn account_metadata_uses_distinct_greys_and_clips_before_ansi() {
++        let label = account_detail("model", "Okemo account · user@example.com", 80).unwrap();
++        assert!(label.contains("105;105;105"));
++        assert!(label.contains("150;150;150"));
++        assert!(label.contains("190;190;190"));
++        assert!(label.contains("user@example.com"));
++        let short = account_detail("model", "Okemo account · user@example.com", 5).unwrap();
++        assert!(short.contains("model"));
++        assert!(!short.contains("Okemo account"));
+@@ -180,3 +219,3 @@
+-        assert_eq!(text.lines().count(), 7);
+-    }
+-}
++        assert_eq!(text.lines().count(), 8);
++    }
++}
+--- a/rust/crates/rusty-claude-cli/src/dashboard.rs
++++ b/rust/crates/rusty-claude-cli/src/dashboard.rs
+@@ -10,0 +11 @@
++    EnableMouseCapture, DisableMouseCapture, MouseButton, MouseEventKind,
+@@ -47,0 +49,2 @@
++    visible_lines: Vec<String>,
++    mouse_selection: Option<((u16, u16), (u16, u16))>,
+@@ -252 +255 @@
+-        execute!(out, EnterAlternateScreen, EnableBracketedPaste)?;
++        execute!(out, EnterAlternateScreen, EnableBracketedPaste, EnableMouseCapture)?;
+@@ -268,0 +272,2 @@
++            visible_lines: Vec::new(),
++            mouse_selection: None,
+@@ -312,0 +318 @@
++            DisableMouseCapture,
+@@ -564,0 +571,2 @@
++        "/login" => "Sign in through Okemo Services in your browser",
++        "/logout" => "Sign out and remove your saved login",
+@@ -690,2 +698,2 @@
+-    let guard = state().lock().unwrap();
+-    let Some(screen) = guard.as_ref() else {
++    let mut guard = state().lock().unwrap();
++    let Some(screen) = guard.as_mut() else {
+@@ -694 +702 @@
+-    if screen.copy_paused {
++    if screen.copy_paused && screen.mouse_selection.is_none() {
+@@ -717 +725,22 @@
+-    let transcript = transcript_rows(screen, width);
++    if let Some((anchor, end)) = screen.mouse_selection {
++        let mut lines = screen.visible_lines.clone();
++        highlight_selection(&mut lines, anchor, end);
++        return paint(out, previous, Frame { size: (cols, rows), lines, cursor: previous.cursor }, footer,
++            Color::Rgb { r: 112, g: 207, b: 201 });
++    }
++    let mut transcript = transcript_rows(screen, width);
++    if screen.phase != "Ready" && screen.candidates.is_empty() {
++        let elapsed = screen.started.elapsed().as_secs_f32();
++        let label = screen.activity_word.as_ref().map(|word| format!("{word}…"))
++            .unwrap_or_else(|| match screen.phase {
++                "Thinking" => "Thinking…".to_string(),
++                "Waiting for model" => "Connecting…".to_string(),
++                "Responding" => "Responding…".to_string(),
++                "Running tool" => "Working…".to_string(),
++                other => other.to_string(),
++            });
++        let status = if matches!(screen.phase, "Running tool" | "Reading files") {
++            format!("{} {label} {}", activity_icon(elapsed), activity_bar(elapsed))
++        } else { format!("{} {label}", activity_icon(elapsed)) };
++        append_activity_row(&mut transcript, &status, width)?;
++    }
+@@ -749,20 +778 @@
+-    let elapsed = screen.started.elapsed().as_secs_f32();
+-    let indicator = activity_icon(elapsed);
+-    if screen.phase != "Ready" && screen.candidates.is_empty() {
+-        let label = match screen.phase {
+-            "Thinking" => "Thinking…",
+-            "Waiting for model" => "Connecting…",
+-            "Responding" => "Responding…",
+-            "Running tool" => "Working…",
+-            other => other,
+-        };
+-        let label = screen
+-            .activity_word
+-            .as_ref()
+-            .map(|word| format!("{word}…"))
+-            .unwrap_or_else(|| label.to_string());
+-        let status = if matches!(screen.phase, "Running tool" | "Reading files") {
+-            format!("{indicator} {label} {}", activity_bar(elapsed))
+-        } else { format!("{indicator} {label}") };
+-        lines[footer as usize] = format!(" {}", status.chars().take(width).collect::<String>());
+-    } else if screen.candidates.is_empty() {
++    if screen.phase == "Ready" && screen.candidates.is_empty() {
+@@ -794 +804 @@
+-            "{} mode · Shift+Tab to switch · /help · F2 to pause/copy",
++            "{} mode · Shift+Tab to switch · /help · drag to auto-copy",
+@@ -813,0 +824 @@
++    screen.visible_lines = lines.clone();
+@@ -824,0 +836,87 @@
++}
++
++#[test]
++fn mouse_selection_copies_clean_unicode_and_reversed_drags() {
++    let lines = vec!["hello world".to_string(), "a界b".to_string()];
++    assert_eq!(selected_text(&lines, (6, 0), (10, 0)), "world");
++    assert_eq!(selected_text(&lines, (10, 0), (6, 0)), "world");
++    assert_eq!(selected_text(&lines, (1, 1), (2, 1)), "界");
++    let mut output = Vec::new();
++    copy_selection(&mut output, "world").unwrap();
++    assert_eq!(output, b"\x1b]52;c;d29ybGQ=\x07");
++}
++
++fn append_activity_row(rows: &mut Vec<String>, status: &str, width: usize) -> io::Result<()> {
++    while rows.last().is_some_and(|line| plain(line).trim().is_empty()) {
++        rows.pop();
++    }
++    let mut out = Vec::new();
++    queue!(out, SetForegroundColor(Color::Rgb { r: 112, g: 207, b: 201 }),
++        Print(format!(" {}", status.chars().take(width.saturating_sub(1)).collect::<String>())), ResetColor)?;
++    rows.push(String::from_utf8(out).expect("activity row is UTF-8"));
++    Ok(())
++}
++
++#[test]
++fn activity_is_directly_below_submitted_message_without_blank_gap() {
++    let mut rows = vec![" ❯ hello".to_string(), "".to_string(), " ".to_string()];
++    append_activity_row(&mut rows, "Thinking…", 80).unwrap();
++    assert_eq!(rows.len(), 2);
++    assert_eq!(plain(&rows[1]), " Thinking…");
++}
++
++fn selection_bounds(a: (u16, u16), b: (u16, u16)) -> ((u16, u16), (u16, u16)) {
++    if (a.1, a.0) <= (b.1, b.0) { (a, b) } else { (b, a) }
++}
++
++fn selected_text(lines: &[String], a: (u16, u16), b: (u16, u16)) -> String {
++    use unicode_width::UnicodeWidthChar;
++    let (a, b) = selection_bounds(a, b);
++    let mut result = Vec::new();
++    for y in a.1..=b.1 {
++        let Some(line) = lines.get(y as usize) else { break };
++        let start = if y == a.1 { a.0 as usize } else { 0 };
++        let end = if y == b.1 { b.0 as usize + 1 } else { usize::MAX };
++        let mut column = 0;
++        let text: String = plain(line).chars().filter(|c| {
++            let width = c.width().unwrap_or(0);
++            let selected = column < end && column + width > start;
++            column += width;
++            selected
++        }).collect();
++        result.push(text.trim_end().to_string());
++    }
++    result.join("\n")
++}
++
++fn highlight_selection(lines: &mut [String], a: (u16, u16), b: (u16, u16)) {
++    use unicode_width::UnicodeWidthChar;
++    let (a, b) = selection_bounds(a, b);
++    for y in a.1..=b.1 {
++        let Some(line) = lines.get_mut(y as usize) else { break };
++        let start = if y == a.1 { a.0 as usize } else { 0 };
++        let end = if y == b.1 { b.0 as usize + 1 } else { usize::MAX };
++        let mut column = 0;
++        let mut highlighted = Vec::new();
++        let mut active = false;
++        for c in plain(line).chars() {
++            let width = c.width().unwrap_or(0);
++            let selected = column < end && column + width > start;
++            if selected != active {
++                queue!(highlighted, SetAttribute(if selected { Attribute::Reverse } else { Attribute::NoReverse })).unwrap();
++                active = selected;
++            }
++            queue!(highlighted, Print(c)).unwrap();
++            column += width;
++        }
++        queue!(highlighted, SetAttribute(Attribute::Reset)).unwrap();
++        *line = String::from_utf8(highlighted).unwrap();
++    }
++}
++
++fn copy_selection(out: &mut impl Write, text: &str) -> io::Result<()> {
++    use base64::Engine;
++    // OSC 52 writes only this selection to the clipboard, never reads it.
++    let payload = base64::engine::general_purpose::STANDARD.encode(text.as_bytes());
++    queue!(out, Print(format!("\x1b]52;c;{payload}\x07")))?;
++    out.flush()
+@@ -911,0 +1010,37 @@
++        if let Event::Mouse(mouse) = event {
++            match mouse.kind {
++                MouseEventKind::Down(MouseButton::Left) => {
++                    screen.mouse_selection = Some(((mouse.column, mouse.row), (mouse.column, mouse.row)));
++                }
++                MouseEventKind::Drag(MouseButton::Left) => {
++                    if let Some((_, end)) = screen.mouse_selection.as_mut() {
++                        *end = (mouse.column, mouse.row);
++                    }
++                }
++                MouseEventKind::Up(MouseButton::Left) => {
++                    if let Some((anchor, _)) = screen.mouse_selection.take() {
++                        let end = (mouse.column, mouse.row);
++                        if anchor != end {
++                            let text = selected_text(&screen.visible_lines, anchor, end);
++                            if !text.is_empty() {
++                                copy_selection(&mut io::stdout().lock(), &text)?;
++                                screen.copy_notice = Some((text.chars().count(), Instant::now()));
++                            }
++                        }
++                    }
++                }
++                MouseEventKind::ScrollUp => {
++                    screen.mouse_selection = None;
++                    let (cols, rows) = terminal::size()?;
++                    let total = transcript_rows(screen, cols.saturating_sub(2) as usize).len();
++                    let capacity = transcript_capacity(screen, cols, rows)?;
++                    screen.scroll = screen.scroll.saturating_add(3).min(scroll_limit(total, capacity));
++                }
++                MouseEventKind::ScrollDown => {
++                    screen.mouse_selection = None;
++                    screen.scroll = screen.scroll.saturating_sub(3);
++                }
++                _ => {}
++            }
++            continue;
++        }
+@@ -918 +1053 @@
+-            // Copying is native terminal behavior; never capture the mouse or clipboard.
++            // Freeze keyboard editing while paused; mouse selection still works.
+--- a/rust/crates/rusty-claude-cli/src/main.rs
++++ b/rust/crates/rusty-claude-cli/src/main.rs
+@@ -3212,0 +3213,96 @@
++fn okemo_request_context(sections: &[String]) -> String {
++    sections.iter().map(|section| {
++        // A diff is inspectable data, not project instructions. Never truncate
++        // safety/instruction sections or silently clip tool results to fit.
++        if section.starts_with("# Project context") {
++            if let Some((prefix, _)) = section.split_once("Git diff snapshot:") {
++                return format!("{prefix}Git diff snapshot omitted from initial context to fit the model window. Inspect changes with tools before making claims about them.");
++            }
++        }
++        section.clone()
++    }).collect::<Vec<_>>().join("\n\n")
++}
++
++fn okemo_request_options(
++    messages: &[ConversationMessage],
++    explicit_effort: Option<&str>,
++    enable_tools: bool,
++) -> std::collections::BTreeMap<String, serde_json::Value> {
++    // The gateway wraps the tool catalog into the user message. Its Auto router
++    // otherwise mistakes schema documentation for a complex user question.
++    let query = messages.iter().rev().find_map(|message| {
++        if message.role != MessageRole::User {
++            return None;
++        }
++        let text = message.blocks.iter().filter_map(|block| match block {
++            ContentBlock::Text { text } => Some(text.as_str()),
++            _ => None,
++        }).collect::<Vec<_>>().join("\n");
++        (!text.is_empty()).then_some(text)
++    }).unwrap_or_default();
++    let words = query.to_lowercase();
++    let complex = words.split(|c: char| !c.is_alphanumeric()).any(|word| {
++        matches!(word, "prove" | "proof" | "debug" | "algorithm" | "derive" | "optimize" | "optimise")
++    }) || ["證明", "证明", "除錯", "调试"].iter().any(|word| words.contains(word));
++    let effort = match explicit_effort {
++        Some("none" | "off") => "off",
++        Some("medium" | "mid") => "mid",
++        Some("low") => "low",
++        Some("high") => "high",
++        Some("ultra") => "ultra",
++        _ if complex => "high",
++        _ if query.chars().count() > 500 => "mid",
++        _ if ["hi", "hello", "hey", "thanks", "thank you", "你好", "こんにちは"]
++            .contains(&words.trim().trim_end_matches(['.', '!', '?'])) => "off",
++        _ => "low",
++    };
++    let mut options = std::collections::BTreeMap::from([
++        ("thinking_effort".to_string(), serde_json::json!(effort)),
++    ]);
++    if enable_tools {
++        // Search belongs to the client's supplied tools and permissions, not an
++        // automatic server search triggered by words inside schema descriptions.
++        options.insert("auto_web_search".to_string(), serde_json::json!(false));
++    }
++    options
++}
++
++#[test]
++fn okemo_effort_uses_user_text_not_catalog_or_tool_results() {
++    let message = |role, blocks| ConversationMessage { role, blocks, usage: None };
++    let text = |s: &str| ContentBlock::Text { text: s.to_string() };
++    let mut messages = vec![
++        message(MessageRole::System, vec![text("debug algorithm compare latest news")]),
++        message(MessageRole::User, vec![text("hello")]),
++    ];
++    messages.push(message(MessageRole::User, vec![ContentBlock::ToolResult {
++        tool_use_id: "fixture".into(), tool_name: "read_file".into(),
++        output: "debug algorithm".repeat(1000), is_error: false,
++    }]));
++    let options = okemo_request_options(&messages, None, true);
++    assert_eq!(options["thinking_effort"], "off");
++    assert_eq!(options["auto_web_search"], false);
++    messages.push(message(MessageRole::User, vec![text("debug this failure")]));
++    assert_eq!(okemo_request_options(&messages, None, true)["thinking_effort"], "high");
++    assert_eq!(okemo_request_options(&messages, Some("medium"), true)["thinking_effort"], "mid");
++    assert_eq!(okemo_request_options(&messages, Some("none"), true)["thinking_effort"], "off");
++    assert!(!okemo_request_options(&messages, None, false).contains_key("auto_web_search"));
++    messages.push(message(MessageRole::User, vec![text("read the project README")]));
++    assert_eq!(okemo_request_options(&messages, None, true)["thinking_effort"], "low");
++    messages.push(message(MessageRole::User, vec![text(&"Detailed requirements ".repeat(50))]));
++    assert_eq!(okemo_request_options(&messages, None, true)["thinking_effort"], "mid");
++}
++
++#[test]
++fn okemo_context_omits_only_eager_diff_and_preserves_instructions() {
++    let sections = vec!["Safety rules".to_string(),
++        format!("# Project context\nGit status: modified\nGit diff snapshot:\n{}", "diff".repeat(10000)),
++        "# Project instructions\nNever overwrite backups".to_string()];
++    let context = okemo_request_context(&sections);
++    assert!(context.len() < 400);
++    assert!(context.contains("Never overwrite backups"));
++    assert!(context.contains("Git status: modified"));
++    assert!(context.contains("Inspect changes with tools"));
++    assert_eq!(okemo_request_context(&["ordinary context".to_string()]), "ordinary context");
++}
++
+@@ -7292,0 +7389,51 @@
++fn mote_authenticate(login: bool) -> Result<Option<String>, Box<dyn std::error::Error>> {
++    let helper = env::var("MOTE_AUTH_HELPER")?;
++    let python = env::var("MOTE_AUTH_PYTHON")?;
++    let output = std::process::Command::new(python)
++        .arg(helper)
++        .arg(if login { "--login-env" } else { "--session-env" })
++        .stdin(std::process::Stdio::null())
++        .stderr(std::process::Stdio::null())
++        .output()?;
++    if !output.status.success() {
++        return Err("Sign-in could not complete or expired. Use /login to retry. Saved credentials were not removed.".into());
++    }
++    let result: serde_json::Value = serde_json::from_slice(&output.stdout)
++        .map_err(|_| "The sign-in helper returned an invalid response. Restart Mote and use /login to retry.")?;
++    if result["authenticated"] != true {
++        return Ok(None);
++    }
++    let model = result["model"].as_str().ok_or("Missing sign-in model")?.to_string();
++    let values = result["env"].as_object().ok_or("Missing sign-in configuration")?;
++    for key in ["OPENAI_BASE_URL", "OPENAI_API_KEY", "MOTE_MODEL_DISPLAY_NAME", "MOTE_PROVIDER_LABEL"] {
++        let value = values.get(key).and_then(|v| v.as_str()).ok_or("Invalid sign-in configuration")?;
++        env::set_var(key, value);
++    }
++    Ok(Some(model))
++}
++
++fn mote_logout() -> Result<(), Box<dyn std::error::Error>> {
++    let output = std::process::Command::new(env::var("MOTE_AUTH_PYTHON")?)
++        .arg(env::var("MOTE_AUTH_HELPER")?)
++        .arg("--logout-env")
++        .stdin(std::process::Stdio::null())
++        .stderr(std::process::Stdio::null())
++        .output()?;
++    if !output.status.success() {
++        return Err("Sign-out could not complete. Saved credentials were not removed; use /logout to retry.".into());
++    }
++    let result: serde_json::Value = serde_json::from_slice(&output.stdout)
++        .map_err(|_| "The sign-out helper returned an invalid response. Use /logout to retry.")?;
++    if result["authenticated"] != false {
++        return Err("Invalid sign-out response.".into());
++    }
++    for key in ["OPENAI_API_KEY", "OKEMO_API_KEY"] {
++        env::remove_var(key);
++    }
++    env::set_var("OPENAI_BASE_URL", "https://api.okemovail.com/v1");
++    env::set_var("OPENAI_API_KEY", "mote-sign-in-required");
++    env::set_var("MOTE_PROVIDER_LABEL", "Not signed in");
++    env::set_var("MOTE_MODEL_DISPLAY_NAME", "Lorne Cadance 2.5");
++    Ok(())
++}
++
+@@ -7304,3 +7450,0 @@
+-    let resolved_model = resolve_repl_model(model)?;
+-    let mut cli = LiveCli::new(resolved_model, true, allowed_tools, permission_mode)?;
+-    cli.set_reasoning_effort(reasoning_effort);
+@@ -7315,0 +7460,21 @@
++    let mote_auth = env::var_os("MOTE_AUTH_HELPER").is_some();
++    let mut authenticated = !mote_auth;
++    let mut model = model;
++    if mote_auth {
++        dashboard::set_welcome("Lorne Cadance 2.5", "Checking sign-in", &env::current_dir()?.display().to_string());
++        match mote_authenticate(false) {
++            Ok(Some(saved_model)) => { model = saved_model; authenticated = true; }
++            Ok(None) => dashboard::append("No login found. Use /login to sign in with your Okemo account.\n"),
++            Err(_) => dashboard::append("Could not verify your login. Use /login to sign in again. Saved credentials were not removed.\n"),
++        }
++        if !authenticated {
++            // A non-secret placeholder permits local UI initialization; all turns are gated below.
++            env::set_var("OPENAI_BASE_URL", "https://api.okemovail.com/v1");
++            env::set_var("OPENAI_API_KEY", "mote-sign-in-required");
++            env::set_var("MOTE_PROVIDER_LABEL", "Not signed in");
++            env::set_var("MOTE_MODEL_DISPLAY_NAME", "Lorne Cadance 2.5");
++        }
++    }
++    let resolved_model = resolve_repl_model(model)?;
++    let mut cli = LiveCli::new(resolved_model, true, allowed_tools, permission_mode)?;
++    cli.set_reasoning_effort(reasoning_effort);
+@@ -7338 +7503 @@
+-        candidates.extend(["/plan".to_string(), "/build".to_string()]);
++        candidates.extend(["/plan".to_string(), "/build".to_string(), "/login".to_string(), "/logout".to_string()]);
+@@ -7340 +7505 @@
+-            candidates = ["/plan", "/build", "/help", "/status", "/clear", "/exit", "/quit"]
++            candidates = ["/plan", "/build", "/login", "/logout", "/help", "/status", "/clear", "/exit", "/quit"]
+@@ -7349,0 +7515,42 @@
++                    continue;
++                }
++                if trimmed == "/logout" && mote_auth {
++                    match mote_logout() {
++                        Ok(()) => {
++                            authenticated = false;
++                            let model = "openai/Lorne/Cadence-2-5".to_string();
++                            let client = ApiProviderClient::from_model_with_anthropic_auth(&model, None)?;
++                            if let Some(rt) = cli.runtime.runtime.as_mut() {
++                                rt.api_client_mut().client = client;
++                                rt.api_client_mut().model = model.clone();
++                            }
++                            cli.model = model;
++                            dashboard::set_welcome("Lorne Cadance 2.5", "Not signed in", &env::current_dir()?.display().to_string());
++                            dashboard::append("Signed out; saved login removed. Use /login to sign in again. Environment-provided API keys may still apply when you restart Mote.\n");
++                        }
++                        Err(error) => dashboard::append(&format!("{error}\n")),
++                    }
++                    continue;
++                }
++                if trimmed == "/login" && mote_auth {
++                    dashboard::append("Opening Okemo Services → Mote Code in your browser. Approve there; this attempt expires in 5 minutes.\n");
++                    match mote_authenticate(true) {
++                        Ok(Some(model)) => {
++                            let client = ApiProviderClient::from_model_with_anthropic_auth(&model, None)?;
++                            cli.system_prompt = build_system_prompt(&model)?;
++                            if let Some(rt) = cli.runtime.runtime.as_mut() {
++                                rt.api_client_mut().client = client;
++                                rt.api_client_mut().model = model.clone();
++                            }
++                            cli.model = model;
++                            authenticated = true;
++                            dashboard::set_welcome(&env::var("MOTE_MODEL_DISPLAY_NAME")?, &env::var("MOTE_PROVIDER_LABEL")?, &env::current_dir()?.display().to_string());
++                            dashboard::append("Signed in. You can continue in this session.\n");
++                        }
++                        Ok(None) => dashboard::append("No login found. Use /login to retry.\n"),
++                        Err(error) => dashboard::append(&format!("{error}\n")),
++                    }
++                    continue;
++                }
++                if !authenticated && !matches!(trimmed.as_str(), "/help" | "/status" | "/exit" | "/quit" | "/plan" | "/build") {
++                    dashboard::append("Sign in first with /login. No request was sent.\n");
+@@ -7375 +7582 @@
+-                        "/help" => "/plan: planning with tools disabled\n/build: normal agent mode with existing permission rules\n/status: current model\n/exit: quit\nTab accepts a suggestion; arrows select; Ctrl+J inserts a newline.\nPgUp/PgDn scroll the transcript. Esc interrupts active work.\nOther upstream slash commands currently require MOTE_SCROLLBACK=1.\n".to_string(),
++                        "/help" => "/login: sign in through Okemo Services in your browser (5-minute attempt)\n/logout: sign out and remove saved login\n/plan: planning with tools disabled\n/build: normal agent mode with existing permission rules\n/status: current model\n/exit: quit\nTab accepts a suggestion; arrows select; Ctrl+J inserts a newline.\nPgUp/PgDn scroll the transcript. Esc interrupts active work.\nOther upstream slash commands currently require MOTE_SCROLLBACK=1.\n".to_string(),
+@@ -13480,0 +13688 @@
++        let okemo = env::var("OPENAI_BASE_URL").ok().as_deref() == Some("https://api.okemovail.com/v1");
+@@ -13483 +13691 @@
+-            max_tokens: api::max_tokens_for_model_with_override(
++            max_tokens: if okemo { 2048 } else { api::max_tokens_for_model_with_override(
+@@ -13486 +13694 @@
+-            ),
++            ) },
+@@ -13488 +13696,3 @@
+-            system: (!request.system_prompt.is_empty()).then(|| request.system_prompt.join("\n\n")),
++            system: (!request.system_prompt.is_empty()).then(|| if okemo {
++                okemo_request_context(&request.system_prompt)
++            } else { request.system_prompt.join("\n\n") }),
+@@ -13493,0 +13704,3 @@
++            extra_body: if okemo {
++                okemo_request_options(&request.messages, self.reasoning_effort.as_deref(), enable_local_tools)
++            } else { Default::default() },
+--- a/scripts/mote-auth.py
++++ b/scripts/mote-auth.py
+@@ -3,0 +4,4 @@
++import base64
++import hashlib
++import hmac
++from http.server import BaseHTTPRequestHandler, HTTPServer
+@@ -4,0 +9,2 @@
++import contextlib
++import io
+@@ -5,0 +12 @@
++import re
+@@ -9,0 +17,2 @@
++import secrets
++import time
+@@ -12,0 +22 @@
++import webbrowser
+@@ -73,0 +84,2 @@
++    # PowerShell 7's inherited module path breaks Windows PowerShell's Security module.
++    acl_env = {key: value for key, value in os.environ.items() if key.upper() != "PSMODULEPATH"}
+@@ -75 +87 @@
+-        env={**os.environ, "MOTE_AUTH_ACL_PATH": str(path), "MOTE_AUTH_ACL_PROTECT": "1" if protect else "0"},
++        env={**acl_env, "MOTE_AUTH_ACL_PATH": str(path), "MOTE_AUTH_ACL_PROTECT": "1" if protect else "0"},
+@@ -125,0 +138,76 @@
++def open_browser(url):
++    # Python redirect_stdout does not capture browser child-process output.
++    # Isolate native stdout as well so the private JSON protocol stays clean.
++    original = os.dup(1)
++    try:
++        with open(os.devnull, "wb") as sink:
++            os.dup2(sink.fileno(), 1)
++            return webbrowser.open(url, new=2)
++    finally:
++        os.dup2(original, 1)
++        os.close(original)
++
++
++def browser_login():
++    """Receive only a one-time PKCE code on an ephemeral IPv4 loopback listener."""
++    deadline = time.monotonic() + 300
++    state = secrets.token_urlsafe(32)
++    verifier = secrets.token_urlsafe(32)
++    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
++    received = {}
++
++    class Callback(BaseHTTPRequestHandler):
++        def log_message(self, *args):
++            pass  # Callback query strings must never be logged.
++
++        def do_GET(self):
++            parsed = urllib.parse.urlsplit(self.path)
++            query = urllib.parse.parse_qs(parsed.query)
++            valid = (time.monotonic() < deadline
++                     and self.headers.get("Host") == server.server_name_for_auth
++                     and parsed.path == "/mote/callback"
++                     and set(query) == {"state", "code"}
++                     and all(len(v) == 1 for v in query.values())
++                     and re.fullmatch(r"[A-Za-z0-9_-]{43}", query.get("state", [""])[0])
++                     and hmac.compare_digest(query.get("state", [""])[0], state)
++                     and re.fullmatch(r"[A-Za-z0-9_-]{43}", query.get("code", [""])[0]))
++            if valid and not received:
++                received["code"] = query["code"][0]
++            self.send_response(200 if valid else 400)
++            self.send_header("Content-Type", "text/plain; charset=utf-8")
++            self.send_header("Cache-Control", "no-store")
++            self.send_header("Referrer-Policy", "no-referrer")
++            self.end_headers()
++            self.wfile.write(b"Return to Mote Code to finish sign-in." if valid else b"Invalid sign-in callback.")
++
++    with HTTPServer(("127.0.0.1", 0), Callback) as server:
++        original_get_request = server.get_request
++        def bounded_request():
++            sock, address = original_get_request()
++            sock.settimeout(2)
++            return sock, address
++        server.get_request = bounded_request
++        server.server_name_for_auth = f"127.0.0.1:{server.server_port}"
++        redirect = f"http://{server.server_name_for_auth}/mote/callback"
++        url = "https://okemovail.com/devs/auth.html?" + urllib.parse.urlencode({
++            "redirect_uri": redirect, "state": state, "code_challenge": challenge})
++        print("Opening browser sign-in. This attempt expires in 5 minutes; Ctrl+C cancels.")
++        print("If the browser does not open, visit:\n" + url)
++        try:
++            open_browser(url)
++        except webbrowser.Error:
++            pass
++        server.timeout = 1
++        while not received and time.monotonic() < deadline:
++            server.handle_request()
++        if not received:
++            raise ValueError("Browser sign-in expired. Run mote login to try again.")
++    result = api("/api/accounts/mote/exchange", {
++        "code": received["code"], "code_verifier": verifier, "redirect_uri": redirect})
++    token = result.get("token")
++    if not isinstance(token, str) or not token:
++        raise ValueError("Browser authorization did not return a valid session")
++    api("/api/accounts/me", token=token)
++    return {"kind": "account", "base_url": OKEMO + "/v1", "key": token}
++
++
+@@ -132,13 +220 @@
+-        email = input("Okemo email: ").strip()
+-        password = getpass.getpass("Password: ")
+-        result = api("/api/accounts/login", {"email": email, "password": password})
+-        del password
+-        if result.get("login_verification_required"):
+-            print("Enter the six-digit code sent to your email.")
+-            code = getpass.getpass("Email code: ").strip()
+-            result = api("/api/accounts/verify-login", {"challenge": result["challenge"], "code": code})
+-        token = result.get("token")
+-        if not isinstance(token, str) or not token:
+-            raise ValueError("Account sign-in requires a verified email; finish verification on the website")
+-        api("/api/accounts/me", token=token)
+-        config = {"kind": "account", "base_url": OKEMO + "/v1", "key": token}
++        config = browser_login()
+@@ -165,0 +242,7 @@
++def account_label(profile):
++    email = profile.get("email", "") if isinstance(profile, dict) else ""
++    if not isinstance(email, str) or not email or len(email) > 254 or any(ord(c) < 32 or ord(c) == 127 for c in email):
++        return "Okemo account"
++    return "Okemo account · " + email
++
++
+@@ -167,0 +251,44 @@
++    if command == "--logout-env":
++        with contextlib.redirect_stdout(io.StringIO()):
++            main(["logout"])
++        print(json.dumps({"authenticated": False}))
++        return
++    if command in ("--session-env", "--login-env"):
++        profile = {}
++        with contextlib.redirect_stdout(io.StringIO()):
++            if command == "--login-env":
++                config = browser_login()
++                save(config)
++            elif os.environ.get("OKEMO_API_KEY"):
++                config = {"kind": "api_key", "base_url": OKEMO + "/v1", "key": os.environ["OKEMO_API_KEY"]}
++            elif os.environ.get("OPENAI_BASE_URL") and os.environ.get("OPENAI_API_KEY"):
++                config = {"kind": "provider", "base_url": endpoint(os.environ["OPENAI_BASE_URL"]),
++                          "key": os.environ["OPENAI_API_KEY"], "model": os.environ.get("MOTE_MODEL")}
++            else:
++                config = load()
++            if config and config["kind"] == "account":
++                if endpoint(config["base_url"]) != OKEMO + "/v1":
++                    raise ValueError("Account tokens can only be sent to Okemo")
++                profile = api("/api/accounts/me", token=config["key"])
++        if not config:
++            print(json.dumps({"authenticated": False}))
++            return
++        model = config.get("model") if config["kind"] == "provider" else os.environ.get("OKEMO_MODEL", "Lorne/Cadence-2-5")
++        if not isinstance(model, str) or not model or any(ord(c) < 32 for c in model):
++            raise ValueError("Set the exact provider model ID")
++        print(json.dumps({"authenticated": True, "model": "openai/" + model, "env": {
++            "OPENAI_BASE_URL": endpoint(config["base_url"]), "OPENAI_API_KEY": config["key"],
++            "MOTE_MODEL_DISPLAY_NAME": model if config["kind"] == "provider" else "Lorne Cadance 2.5",
++            "MOTE_PROVIDER_LABEL": account_label(profile) if config["kind"] == "account" else "API key"}}))
++        return
++    if not args and sys.stdin.isatty() and sys.stdout.isatty():
++        name = "claw.exe" if os.name == "nt" else "claw"
++        binary = next((p for p in (ROOT / "bin" / name, ROOT / "rust/target/release" / name, ROOT / "rust/target/debug" / name) if p.is_file()), None)
++        if not binary:
++            raise ValueError("Build claw first from claw-code/rust")
++        env = {**os.environ, "MOTE_AUTH_HELPER": str(Path(__file__).resolve()),
++               "MOTE_AUTH_PYTHON": sys.executable}
++        argv = [str(binary), "--model", "openai/Lorne/Cadence-2-5"]
++        if os.name == "nt":
++            sys.exit(subprocess.call(argv, env=env))
++        os.execve(binary, argv, env)
+@@ -187,0 +315 @@
++    profile = {}
+@@ -191 +319 @@
+-        api("/api/accounts/me", token=config["key"])
++        profile = api("/api/accounts/me", token=config["key"])
+@@ -207 +335 @@
+-           "MOTE_PROVIDER_LABEL": "Okemo account" if config["kind"] == "account" else
++           "MOTE_PROVIDER_LABEL": account_label(profile) if config["kind"] == "account" else
+--- a/scripts/mote-kitty.sh
++++ b/scripts/mote-kitty.sh
+@@ -9 +9,2 @@
+-COPY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mote-copy.XXXXXX")"
++COPY_DIR="$(mktemp -d "${TMPDIR:-/tmp/opencode}/mote-copy.XXXXXX")"
++export MOTE_KITTY_WINDOW=1
+@@ -16,0 +18,2 @@
++  --override 'mouse_map left press ungrabbed mouse_selection normal' \
++  --override 'mouse_map left release ungrabbed mouse_handle_click selection link prompt' \
+--- /dev/null
++++ b/tests/test_mote_auth.py
+@@ -0,0 +1,278 @@
++import os
++from pathlib import Path
++import runpy
++import tempfile
++import unittest
++from unittest.mock import patch
++
++
++AUTH = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/mote-auth.py"))
++
++
++class AuthTests(unittest.TestCase):
++    def test_account_label_includes_email_and_rejects_terminal_controls(self):
++        self.assertEqual(AUTH['account_label']({'email': 'user@example.com'}),
++                         'Okemo account · user@example.com')
++        for email in ['', None, 'user\x1b[2J@example.com', 'user\n@example.com']:
++            self.assertEqual(AUTH['account_label']({'email': email}), 'Okemo account')
++
++    def test_direct_kitty_launch_stays_in_same_window(self):
++        ns = AUTH['main'].__globals__
++        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as directory:
++            root = Path(directory)
++            (root / 'bin').mkdir()
++            (root / 'bin/claw').touch()
++            execute = unittest.mock.Mock(side_effect=RuntimeError('same window'))
++            with patch.dict(ns, {'ROOT': root}), \
++                 patch.dict(os.environ, {'TERM': 'xterm-kitty'}, clear=True), \
++                 patch('sys.stdin.isatty', return_value=True), \
++                 patch('sys.stdout.isatty', return_value=True), \
++                 patch('os.execv', side_effect=AssertionError('No new Kitty window')), \
++                 patch('os.execve', execute):
++                with self.assertRaisesRegex(RuntimeError, 'same window'):
++                    AUTH['main']([])
++            self.assertEqual(execute.call_args.args[0], root / 'bin/claw')
++
++    def test_browser_process_output_does_not_pollute_login_json(self):
++        import json
++        import subprocess
++        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as directory:
++            browser = Path(directory) / 'browser'
++            browser.write_text('#!/bin/sh\necho "Opening in existing browser session."\n')
++            browser.chmod(0o700)
++            code = (
++                'import runpy,webbrowser; ns=runpy.run_path(' + repr(str(Path(__file__).resolve().parents[1] / 'scripts/mote-auth.py')) + '); '
++                'g=ns["main"].__globals__; '
++                'g["browser_login"]=lambda: (ns.get("open_browser",webbrowser.open)("https://okemovail.com/devs/auth"), '
++                '{"kind":"account","key":"fixture","base_url":ns["OKEMO"]+"/v1"})[1]; '
++                'g["save"]=lambda c:None; g["api"]=lambda *a,**k:{}; ns["main"](["--login-env"])'
++            )
++            result = subprocess.check_output([os.sys.executable, '-c', code],
++                                             env={**os.environ, 'BROWSER': str(browser)})
++            self.assertTrue(json.loads(result)['authenticated'])
++
++    def test_logout_helper_revokes_account_and_removes_saved_login(self):
++        import io
++        import json
++        ns = AUTH['main'].__globals__
++        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as directory:
++            path = Path(directory) / 'auth.json'
++            path.write_text('fixture')
++            revoke = unittest.mock.Mock()
++            output = io.StringIO()
++            with patch.dict(ns, {'load': lambda: {'kind': 'account', 'key': 'fixture'},
++                                 'config_path': lambda: path, 'api': revoke}), \
++                 patch('sys.stdout', output):
++                AUTH['main'](['--logout-env'])
++            revoke.assert_called_once_with('/api/accounts/logout', {}, token='fixture')
++            self.assertFalse(path.exists())
++            self.assertEqual(json.loads(output.getvalue()), {'authenticated': False})
++
++    def test_logout_failure_preserves_saved_login(self):
++        ns = AUTH['main'].__globals__
++        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as directory:
++            path = Path(directory) / 'auth.json'
++            path.write_text('fixture')
++            with patch.dict(ns, {'load': lambda: {'kind': 'account', 'key': 'fixture'},
++                                 'config_path': lambda: path,
++                                 'api': unittest.mock.Mock(side_effect=ValueError('offline'))}):
++                with self.assertRaisesRegex(ValueError, 'offline'):
++                    AUTH['main'](['--logout-env'])
++            self.assertEqual(path.read_text(), 'fixture')
++
++    def test_logout_api_key_is_local_and_idempotent(self):
++        import io
++        ns = AUTH['main'].__globals__
++        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as directory:
++            path = Path(directory) / 'auth.json'
++            path.write_text('fixture')
++            revoke = unittest.mock.Mock(side_effect=AssertionError('Do not revoke provider keys'))
++            with patch.dict(ns, {'load': lambda: {'kind': 'provider', 'key': 'fixture'},
++                                 'config_path': lambda: path, 'api': revoke}), \
++                 patch('sys.stdout', io.StringIO()):
++                AUTH['main'](['--logout-env'])
++                AUTH['main'](['--logout-env'])
++            self.assertFalse(path.exists())
++
++    def test_session_probe_does_not_prompt_when_signed_out(self):
++        import io
++        import json
++        ns = AUTH['main'].__globals__
++        output = io.StringIO()
++        with patch.dict(ns, {'load': unittest.mock.Mock(return_value=None)}), \
++             patch.dict(os.environ, {}, clear=True), \
++             patch('sys.stdout', output), \
++             patch('builtins.input', side_effect=AssertionError('No startup prompt')):
++            AUTH['main'](['--session-env'])
++        self.assertEqual(json.loads(output.getvalue()), {'authenticated': False})
++
++    def test_login_probe_uses_browser_and_saves_without_password(self):
++        import io
++        import json
++        ns = AUTH['main'].__globals__
++        output = io.StringIO()
++        saved = unittest.mock.Mock()
++        with patch.dict(ns, {'browser_login': unittest.mock.Mock(return_value={
++            'kind': 'account', 'key': 'fixture', 'base_url': AUTH['OKEMO'] + '/v1'}),
++            'save': saved, 'api': unittest.mock.Mock(return_value={})}), \
++             patch('sys.stdout', output), \
++             patch('getpass.getpass', side_effect=AssertionError('No password prompt')):
++            AUTH['main'](['--login-env'])
++        result = json.loads(output.getvalue())
++        self.assertTrue(result['authenticated'])
++        self.assertEqual(result['env']['OPENAI_API_KEY'], 'fixture')
++        saved.assert_called_once()
++
++    def test_interactive_start_launches_ui_before_loading_credentials(self):
++        ns = AUTH['main'].__globals__
++        with tempfile.TemporaryDirectory(dir='/tmp/opencode') as directory:
++            root = Path(directory)
++            (root / 'bin').mkdir()
++            (root / 'bin/claw').touch()
++            execute = unittest.mock.Mock(side_effect=RuntimeError('launched'))
++            with patch.dict(ns, {'ROOT': root, 'load': unittest.mock.Mock(side_effect=AssertionError('UI first'))}), \
++                 patch('sys.stdin.isatty', return_value=True), \
++                 patch('sys.stdout.isatty', return_value=True), \
++                 patch('os.execve', execute):
++                with self.assertRaisesRegex(RuntimeError, 'launched'):
++                    AUTH['main']([])
++            self.assertIn('MOTE_AUTH_HELPER', execute.call_args.args[2])
++
++    def test_private_storage_and_no_password(self):
++        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as directory:
++            with patch.dict(os.environ, {"XDG_CONFIG_HOME": directory}):
++                AUTH["save"]({"kind": "account", "key": "fixture"})
++                path = AUTH["config_path"]()
++                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
++                self.assertEqual(path.parent.stat().st_mode & 0o777, 0o700)
++                self.assertEqual(AUTH["load"]()["key"], "fixture")
++                os.chmod(path, 0o644)
++                with self.assertRaises(ValueError):
++                    AUTH["load"]()
++
++    def test_reject_symlink_credentials(self):
++        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as directory:
++            with patch.dict(os.environ, {"XDG_CONFIG_HOME": directory}):
++                path = AUTH["config_path"]()
++                path.parent.mkdir()
++                target = Path(directory) / "target"
++                target.write_text("unchanged")
++                path.symlink_to(target)
++                with self.assertRaises(OSError):
++                    AUTH["save"]({"key": "secret"})
++                self.assertEqual(target.read_text(), "unchanged")
++
++    def test_provider_url_security(self):
++        for value in ["http://remote.example/v1", "https://user:secret@example.com/v1",
++                      "https://example.com/v1?key=secret", "file:///tmp/model"]:
++            with self.assertRaises(ValueError):
++                AUTH["endpoint"](value)
++        self.assertEqual(AUTH["endpoint"]("http://127.0.0.1:8001/v1/"), "http://127.0.0.1:8001/v1")
++
++    def test_browser_login_password_not_requested(self):
++        ns = AUTH["setup"].__globals__
++        with patch.dict(ns, {"browser_login": unittest.mock.Mock(return_value={
++                                 "kind": "account", "key": "fixture-token"}),
++                              "save": unittest.mock.Mock()}), \
++             patch("sys.stdin.isatty", return_value=True), \
++             patch("builtins.input", side_effect=AssertionError("No terminal prompt")), \
++             patch("getpass.getpass", side_effect=AssertionError("No password prompt")):
++             result = AUTH["setup"](True)
++             self.assertEqual(result["kind"], "account")
++             self.assertNotIn("password", result)
++
++    def test_option_one_launches_browser(self):
++        ns = AUTH["setup"].__globals__
++        browser = unittest.mock.Mock(return_value={"kind": "account", "key": "fixture"})
++        with patch.dict(ns, {"browser_login": browser, "save": unittest.mock.Mock()}), \
++             patch("sys.stdin.isatty", return_value=True), patch("builtins.input", return_value="1"):
++            AUTH["setup"]()
++        browser.assert_called_once()
++
++    def test_browser_callback_state_and_pkce(self):
++        import urllib.parse
++        import urllib.request
++        import threading
++        ns = AUTH["browser_login"].__globals__
++        calls = []
++        threads = []
++        def open_browser(url, **kwargs):
++            query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
++            self.assertTrue(url.startswith("https://okemovail.com/devs/auth.html?"))
++            def callback():
++                base = query["redirect_uri"][0]
++                bad = urllib.parse.urlencode({"state": "wrong", "code": "c" * 43})
++                with self.assertRaises(urllib.error.HTTPError):
++                    urllib.request.urlopen(base + "?" + bad)
++                good = urllib.parse.urlencode({"state": query["state"][0], "code": "c" * 43})
++                with urllib.request.urlopen(base + "?" + good) as response:
++                    self.assertEqual(response.status, 200)
++            thread = threading.Thread(target=callback)
++            thread.start()
++            threads.append(thread)
++            calls.append(query)
++            return True
++        mock_api = unittest.mock.Mock(side_effect=[{"token": "fixture"}, {}])
++        with patch.dict(ns, {"api": mock_api}), patch("webbrowser.open", side_effect=open_browser):
++            config = AUTH["browser_login"]()
++        for thread in threads:
++            thread.join()
++        payload = mock_api.call_args_list[0].args[1]
++        challenge = ns["base64"].urlsafe_b64encode(ns["hashlib"].sha256(payload["code_verifier"].encode()).digest()).decode().rstrip("=")
++        self.assertEqual(challenge, calls[0]["code_challenge"][0])
++        self.assertEqual(config["key"], "fixture")
++
++    def test_browser_timeout(self):
++        with patch("webbrowser.open", return_value=False), patch("time.monotonic", side_effect=[0, 301]):
++            with self.assertRaisesRegex(ValueError, "expired"):
++                AUTH["browser_login"]()
++
++    def test_browser_launch_time_counts_toward_expiry(self):
++        ns = AUTH["browser_login"].__globals__
++        mock_api = unittest.mock.Mock()
++        with patch.dict(ns, {"api": mock_api}), \
++             patch("webbrowser.open", return_value=True), \
++             patch("time.monotonic", side_effect=[0, 300]):
++            with self.assertRaisesRegex(ValueError, "expired"):
++                AUTH["browser_login"]()
++        mock_api.assert_not_called()
++
++    def test_callback_at_five_minute_deadline_is_rejected(self):
++        import io
++        import urllib.parse
++        ns = AUTH["browser_login"].__globals__
++        captured = {}
++        class Server:
++            server_port = 54321
++            def __init__(self, address, handler):
++                self.handler = handler
++            def __enter__(self):
++                return self
++            def __exit__(self, *args):
++                pass
++            def get_request(self):
++                raise AssertionError("No real socket needed")
++            def handle_request(self):
++                callback = object.__new__(self.handler)
++                callback.path = '/mote/callback?' + urllib.parse.urlencode({
++                    'state': captured['state'][0], 'code': 'c' * 43})
++                callback.headers = {'Host': self.server_name_for_auth}
++                callback.send_response = unittest.mock.Mock()
++                callback.send_header = unittest.mock.Mock()
++                callback.end_headers = unittest.mock.Mock()
++                callback.wfile = io.BytesIO()
++                callback.do_GET()
++                callback.send_response.assert_called_once_with(400)
++        def open_browser(url, **kwargs):
++            captured.update(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query))
++        mock_api = unittest.mock.Mock()
++        with patch.dict(ns, {'HTTPServer': Server, 'api': mock_api}), \
++             patch('webbrowser.open', side_effect=open_browser), \
++             patch('time.monotonic', side_effect=[0, 299, 300, 300]):
++            with self.assertRaisesRegex(ValueError, 'expired'):
++                AUTH['browser_login']()
++        mock_api.assert_not_called()
++
++
++if __name__ == "__main__":
++    unittest.main()

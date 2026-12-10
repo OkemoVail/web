@@ -12,7 +12,7 @@ import zipfile
 
 source = Path('mote-code-source').resolve()
 platform = sys.argv[1]
-version = '0.1.1'
+version = '0.1.2'
 dist = Path('mote-dist').resolve()
 dist.mkdir(exist_ok=True)
 root = Path(tempfile.mkdtemp()) / 'mote-code'
@@ -25,7 +25,7 @@ if os.name == 'nt':
 else:
     shutil.copy2(source / 'scripts/mote-release-launcher.py', root / 'bin/mote')
     (root / 'bin/mote').chmod(0o755)
-for name in ('LICENSE', 'MOTE-FORK.md'):
+for name in ('LICENSE', 'MOTE-FORK.md', 'RELEASE-0.1.2.md'):
     shutil.copy2(source / name, root / name)
 (root / 'RELEASE.md').write_text(f'Mote Code {version} preview: {platform}. Python 3 required.\nUnsigned and not notarized. Native CI build and launcher/credential smoke tests; no live account/model verification.\nUpstream MIT license included. Modified source accompanies release.\n')
 subprocess.run([str(root / 'bin' / binary), 'version'], check=True)
