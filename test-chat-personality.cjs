@@ -828,7 +828,7 @@ test('HTML cache-busts the fixed website entry scripts', () => {
             '20261208-classical-language-181';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }
-    assert.ok(html.includes('js/utils.js?v=20261207-memory-review-155'));
+    assert.ok(html.includes('js/utils.js?v=20261210-memory-ack-190'));
     assert.ok(html.includes('js/main.js?v=personality-20261202-newchat-deferred-142'), 'main needs a version bump');
     for (const file of ['chat-management', 'i18n', 'site-language-bridge', 'thought']) {
         const version = file === 'chat-management' ? '20261208-olm-throwback-183' : ['site-language-bridge', 'thought'].includes(file) ? '20261208-site-classical-182' : '20261208-classical-language-181';
