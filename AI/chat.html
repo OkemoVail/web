@@ -34,6 +34,57 @@
     <script defer src="js/plain-controls.js?v=20261207-settings-align-166"></script>
     
 
+    <style id="canvas-pill-styles">
+        /* Capsule pills with a round action button (Canvas demo style). */
+        [data-page="chat"] .canvas-reply-pill,
+        [data-page="chat"] .canvas-pill,
+        [data-page="chat"] .canvas-activity-pill,
+        [data-page="chat"] .mem-consent-card {
+            border-radius: 999px;
+        }
+        [data-page="chat"] .canvas-reply-pill,
+        [data-page="chat"] .canvas-activity-pill {
+            display: flex; align-items: center; gap: 12px;
+            width: 100%; max-width: 520px; min-height: 56px; box-sizing: border-box;
+            margin: 0.8rem 0; padding: 0 8px 0 20px;
+            border: 1px solid rgba(0, 0, 0, .08); background: rgba(0, 0, 0, .03);
+            color: var(--text-primary); font: inherit; text-align: left;
+        }
+        .dark [data-page="chat"] .canvas-reply-pill,
+        .dark [data-page="chat"] .canvas-activity-pill { border-color: rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .04); }
+        [data-page="chat"] .canvas-reply-pill { cursor: pointer; transition: background .2s ease; }
+        [data-page="chat"] .canvas-reply-pill:hover { background: rgba(0, 0, 0, .05); }
+        .dark [data-page="chat"] .canvas-reply-pill:hover { background: rgba(255, 255, 255, .06); }
+        [data-page="chat"] .canvas-reply-pill-content { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+        [data-page="chat"] :is(.canvas-reply-pill-label, .canvas-activity-label) { color: var(--accent-color); font-weight: 600; font-size: 13px; flex-shrink: 0; }
+        html:not(.dark) [data-page="chat"] :is(.canvas-reply-pill-label, .canvas-activity-label) { color: color-mix(in srgb, var(--accent-color) 55%, #000); }
+        [data-page="chat"] .canvas-reply-pill-text { color: var(--text-secondary); font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+        [data-page="chat"] :is(.canvas-reply-pill-go, .canvas-pill .canvas-pill-open-btn) {
+            display: grid; place-items: center; flex-shrink: 0;
+            width: 40px; height: 40px; padding: 0; border-radius: 50%;
+            background: var(--accent-color); color: var(--accent-contrast, #fff);
+            transition: transform .32s cubic-bezier(.3, 1.6, .5, 1), filter .2s;
+        }
+        [data-page="chat"] .canvas-pill { padding: 8px 8px 8px 12px; }
+        [data-page="chat"] .canvas-reply-pill:active .canvas-reply-pill-go { transform: scale(.92); filter: brightness(.9); transition-duration: .07s; }
+        /* Shown while the model writes into Canvas. */
+        [data-page="chat"] .canvas-activity-pill { gap: 12px; }
+        [data-page="chat"] .canvas-activity-text {
+            font-size: 14px; font-weight: 500;
+            background: linear-gradient(90deg, var(--text-secondary, #888) 20%, var(--accent-color) 50%, var(--text-secondary, #888) 80%);
+            background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: canvas-activity-shimmer 1.6s linear infinite;
+        }
+        [data-page="chat"] .canvas-activity-pill .canvas-activity-icon { display: grid; place-items: center; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--accent-color) 18%, transparent); color: var(--accent-color); }
+        [data-page="chat"] .canvas-activity-pill .canvas-activity-icon svg { width: 18px; height: 18px; }
+        @keyframes canvas-activity-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+        /* Memory card: capsule with pill buttons. */
+        [data-page="chat"] .mem-consent-card { padding: 6px 6px 6px 18px; }
+        [data-page="chat"] .mem-consent-card .mem-consent-btns button { border-radius: 999px; }
+        @media (prefers-reduced-motion: reduce) {
+            [data-page="chat"] .canvas-activity-text { animation: none; color: var(--text-secondary); background: none; }
+        }
+    </style>
     <style id="dynamic-accent-styles">
         :root {
             /* Dynamic accent — JS in settings.js updates --accent-color for user customization */
@@ -814,9 +865,27 @@
     <script src="js/site-language-bridge.js?v=20261208-site-classical-182"></script>
     <script src="js/theme.js?v=20261204-settings-segments-38"></script>
     <script src="js/thought.js?v=20261208-site-classical-182"></script>
-    <script src="js/canvas-tools.js?v=20261208-canvas-tools-177"></script>
+    <script src="js/canvas-tools.js?v=20261210-canvas-pill-2"></script>
     <script src="js/action-wave.js?v=20261210-action-wave-1"></script>
-    <script src="js/content-features.js?v=20261210-action-wave-1"></script>
+    <script>
+        // "Generating in Canvas" status in the streaming reply while the model
+        // writes a Canvas draft; removed when generation ends.
+        window.setCanvasActivity = function (active) {
+            const prose = window.els?.chatMsgs?.querySelector('.ai-row:last-child .prose-target');
+            const current = document.querySelector('.canvas-activity-pill');
+            if (!active) { current?.remove(); return; }
+            if (!prose || prose.contains(current)) return;
+            current?.remove();
+            const pill = document.createElement('div');
+            pill.className = 'canvas-activity-pill';
+            pill.setAttribute('role', 'status');
+            pill.innerHTML = '<span class="canvas-activity-label">Canvas</span><span class="canvas-activity-text">Generating in Canvas…</span><span class="canvas-activity-icon"></span>';
+            pill.querySelector('.canvas-activity-icon').innerHTML = window.canvasGlyph || '';
+            prose.append(pill);
+            window.els.chatCont.scrollTop = window.els.chatCont.scrollHeight;
+        };
+    </script>
+    <script src="js/content-features.js?v=20261210-canvas-pill-2"></script>
     <script src="js/api.js"></script>
 
     <script src="js/profile.js?v=20261204-chat-photo-editor-27"></script>
@@ -833,7 +902,7 @@
     <script src="js/file_upload.js?v=20261204-canvas-files-46"></script>
     <script src="../src/motion.js"></script>
     <script src="js/send-morph.js?v=20261204-chat-centered-send-12"></script>
-    <script src="js/chat-actions.js?v=20261208-olm-throwback-183"></script>
+    <script src="js/chat-actions.js?v=20261210-canvas-pill-2"></script>
     <script src="js/fact-check.js?v=20261208-site-classical-182"></script>
     <script src="js/voice.js"></script>
     <script src="js/feedback.js"></script>

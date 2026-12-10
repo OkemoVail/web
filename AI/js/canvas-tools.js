@@ -2,6 +2,7 @@
 (() => {
     'use strict';
     const MAX = 24000;
+    const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     window.canvasGlyph = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13v7H3V3h10M3 16l5-5 5 5 2-2"/><circle cx="8" cy="7" r="1"/><path d="m14 10 6-7a1.4 1.4 0 0 1 2 2l-7 6M14 10l1 1c0 3-2 4-5 3 2-1 0-4 4-4Z"/></svg>';
     document.querySelectorAll('[data-canvas-icon]').forEach(el => { el.innerHTML = window.canvasGlyph; });
     const spec = (name, description, properties, required) => ({type: 'function', function: {
@@ -60,10 +61,22 @@
             }
         };
     };
-    window.canvasReplyButton = index => window.chatHistory[index]?.[6]
-        ? `<button type="button" class="code-copy-btn code-open-canvas-btn" onclick="window.openReplyCanvas(${index})" aria-controls="canvas-container">${window.canvasGlyph}<span>Open in Canvas</span></button>` : '';
-    window.openReplyCanvas = index => {
+    const esc = text => String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+    // Reply artifact: a capsule like the Canvas demo pill, with a round
+    // arrow button that the light wave leaves from.
+    window.canvasReplyButton = index => {
         const draft = window.chatHistory[index]?.[6];
-        if (draft && typeof draft.code === 'string') window.openCanvas(draft.code, draft.language);
+        if (!draft) return '';
+        const lines = typeof draft.code === 'string' ? draft.code.split('\n').length : 0;
+        const sub = `${esc(draft.language || 'plaintext')} · ${lines} line${lines === 1 ? '' : 's'}`;
+        return `<button type="button" class="canvas-reply-pill" onclick="window.openReplyCanvas(${index}, this)" aria-controls="canvas-container" aria-label="Open in Canvas">`
+            + `<span class="canvas-reply-pill-content"><span class="canvas-reply-pill-label">Canvas</span><span class="canvas-reply-pill-text">AI edits applied · ${sub}</span></span>`
+            + `<span class="canvas-reply-pill-go">${ARROW}</span></button>`;
+    };
+    window.openReplyCanvas = (index, pill) => {
+        const draft = window.chatHistory[index]?.[6];
+        if (!draft || typeof draft.code !== 'string') return;
+        window.openCanvas(draft.code, draft.language);
+        if (pill?.isConnected) window.ActionWave?.play(pill, pill.querySelector('.canvas-reply-pill-go'), {content: pill.querySelector('.canvas-reply-pill-content')});
     };
 })();

@@ -376,6 +376,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
                         call.function.arguments += part.function?.arguments || '';
                         if (call.function.arguments.length > 100000) throw new Error('Canvas tool arguments too large.');
                         toolCalls.set(part.index, call);
+                        if (/^canvas_(create|edit)/.test(call.function.name)) window.setCanvasActivity?.(true);
                     }
                     if (finishReason === 'tool_calls') toolFinish = true;
                     if (delta !== "__DONE__") {
@@ -527,6 +528,7 @@ window.sendMessage = async (txt = null, forceSearch = false) => {
         }
     } finally {
         window.setSearchActivity?.(false);
+        window.setCanvasActivity?.(false);
         window.isGenerating = false;
         window.OLMThrowback?.refresh();
         window.updateUI();
