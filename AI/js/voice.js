@@ -16,6 +16,10 @@
     function setState(label, speaking) {
         if (els.state) els.state.innerText = label;
         if (els.overlay) els.overlay.classList.toggle('speaking', !!speaking);
+        const phase = speaking ? 'speaking' : label === 'Listening…' ? 'listening' : label === 'Muted' ? 'muted' : 'processing';
+        if (els.overlay) els.overlay.dataset.voicePhase = phase;
+        window.ActionLight?.clear(els.orb);
+        if (phase === 'listening' || phase === 'speaking') window.ActionLight?.sweep(els.orb, phase);
     }
     function setTranscript(t) { if (els.transcript) els.transcript.innerText = t || ''; }
 
@@ -110,10 +114,12 @@
         const last = window.chatHistory[window.chatHistory.length - 1];
         const reply = (last && last[1]) ? String(last[1]) : '';
         if (reply) {
-            setState('Speaking…', true);
+            setState('Preparing speech…', false);
             const spoken = reply.replace(/<[^>]+>/g, ' ').slice(0, 2000);
             setTranscript(spoken);
             const url = await synthesize(spoken);
+            if (!active) { URL.revokeObjectURL(url); return; }
+            setState('Speaking…', true);
             await playAudio(url);
         }
         if (active) return loopOnce();
@@ -170,6 +176,8 @@
         audioEl = null;
         if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
         if (els.overlay) els.overlay.classList.remove('active', 'speaking');
+        window.ActionLight?.clear(els.orb);
+        if (els.overlay) delete els.overlay.dataset.voicePhase;
         setTranscript('');
         if (window.updateUI) window.updateUI();
     }
@@ -185,6 +193,7 @@
         // Tapping the orb during playback stops speech; playAudio's onpause resolves
         // the loop, which then returns to Listening (active is still true).
         if (els.overlay) els.overlay.classList.remove('speaking');
+        window.ActionLight?.clear(els.orb);
         if (audioEl) { try { audioEl.pause(); } catch (_) {} }
     }
 

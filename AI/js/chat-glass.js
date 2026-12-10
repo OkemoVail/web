@@ -12,6 +12,7 @@
 
     const menu = document.createElement('div');
     menu.id = 'chat-title-menu';
+    menu.className = 'chat-shortcut-menu';
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', 'Title actions');
     menu.hidden = true;
@@ -21,9 +22,6 @@
         ['Regenerate title', 'rotate-cw', () => window.regenerateCurrentTitle()],
         ['Good title', 'thumbs-up', () => window.setTitleFeedback(window.currentChatId, 'good', document.getElementById('header-feedback-good'))],
         ['Bad title', 'thumbs-down', () => window.setTitleFeedback(window.currentChatId, 'bad', document.getElementById('header-feedback-bad'))],
-        ['Memories', 'book', () => window.openMemoriesPanel()],
-        ['Personality', 'smile', () => window.openPersonality()],
-        ['Settings', 'settings', () => window.toggleSettingsPanel()],
         ['Toggle theme', 'sun', () => window.toggleTheme()]
     ];
     actions.forEach(([label, icon, action]) => {
@@ -36,7 +34,7 @@
         // Let Options close and restore its trigger before opening a dialog.
         button.addEventListener('click', () => setTimeout(action, 0));
         menu.appendChild(button);
-        if (label === 'Bad title' || label === 'Settings') {
+        if (label === 'Bad title') {
             const divider = document.createElement('div');
             divider.className = 'chat-menu-separator';
             divider.setAttribute('role', 'separator');
@@ -307,6 +305,15 @@
         const rows = Array.from(scope.querySelectorAll('.user-row,.ai-row'));
         if (scope.matches('.user-row,.ai-row')) rows.unshift(scope);
         rows.forEach(row => {
+            // Assistant commands stay in flow beneath the reply, not in a
+            // lifted message menu. This also handles streaming completion.
+            if (row.matches('.ai-row')) {
+                row.querySelectorAll('.ai-msg-actions button').forEach(button => {
+                    button.type = 'button';
+                    button.setAttribute('aria-label', button.title);
+                });
+                return;
+            }
             const buttons = Array.from(row.querySelectorAll('.user-msg-actions button,.ai-msg-actions button'));
             if (!buttons.length || messageOptions.has(row)) return;
             const bubble = row.querySelector('.user-bubble-container,.ai-bubble-container');

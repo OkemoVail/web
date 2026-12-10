@@ -1,5 +1,1193 @@
 # CLAUDE.md
 
+Reference-layout correction (2026-12-10): user says sweep AND layout differ.
+Prototype now uses cropped static pre-action reference frame as card surface,
+not invented Canvas layout; both360x424 comparison cards share exact image/layout.
+This is a raster study fixture, not rebuilt payment UI or app migration. Broadens
+spectral crest32/52px and faster growth. Peak overlay reviewed: layout now aligns,
+reference still stronger/longer defocus than prototype; sweep parity NOT established.
+Only temporary demo assets and this note changed, no production publication/restart.
+
+Motion displacement correction (2026-12-10): user still misses displacement.
+Prototype SVG field was sized to filtered-content bounds rather than card bounds,
+and scale18 yielded only~4px travel. Set filter/primitive userSpaceOnUse with
+card-sized field offset into content coordinates; scale100 plus broad signed
+compression/expansion profile, reduce blur4.5->2.2 to expose actual bending.
+Reviewed250ms prototype-only screenshot: Canvas glyph baseline visibly bends,
+rows distort across crest. Not just blur; no exact match claim. Chromium390/1440
+finite cleanup/filter restoration/reduced-motion pass; overlay no page errors.
+Prototype v4 only, production assets/cache tags unchanged; no publication/restart/
+copy sync/data or microphone access.
+
+Motion optical prototype (2026-12-10): user approves making reference-like
+version. Replaced /tmp/opencode/action-light-demo/wave.js thin ring with bounded
+Canvas2D broad conic-colour crest, faster~400ms top arrival/~650ms rim transition,
+moving spectral perimeter and1.7s finite fade. SVG filter on demo content uses
+120px-wide30Hz displacement map, transient blur and red/cyan offsets rather than
+scaled backdrop-filter (previous mirror artifact removed). Aqua dominates with
+muted blue/lilac/mint fringes. Overlay seek now drives exact prototype render(ms)
+against extracted30fps reference frames. Peak screenshot reviewed; closer, not
+pixel-identical/native-physics claim or physical-device/performance proof.
+Chromium390/1100 replay/cleanup/reduced-motion/overlay/no-page-error pass.
+Prototype only; production action-light.js/CSS/cache tags and app behavior unchanged.
+No publication, restart, copied frontend sync, account writes or microphone access.
+
+Motion overlay sequence inspection (2026-12-10): user requests agent check.
+Scrubbed100/250/400/650/900/1250/1600ms and reviewed chronological screenshot
+sheet. Reference already broad at100ms, rises through card by250–400ms, resolves
+to perimeter by~650ms; local thin circular crest lags. Reference defocus and
+colour-separated edges affect content behind/around wave, then resolve as success
+appears; reference rim has uneven moving hotspots, not uniform opacity fade.
+Prototype scaled backdrop blur also shows reflected/doubled Canvas ink near400ms,
+an unwanted artifact, not faithful refraction. Differing content means raw overlay
+cannot be a pixel similarity score; action alignment remains approximate. No
+new animation edits or production changes in this inspection.
+
+Motion overlay review (2026-12-10): user rejects second prototype as too simple
+and requests recording overlay. /tmp/opencode/action-light-demo/overlay.html
+aligns cropped card bounds and approximate action onset (recording1.10s), uses
+30fps extracted contact-sheet frames for reliable local seeking, synchronized
+paused prototype WAAPI timelines, time scrub and recording opacity slider.
+At400ms reference crest reaches top while prototype crest is near middle;
+reference broad colour dispersion/strong content defocus vs prototype thin
+aqua ring/mostly sharp content. This is visual evidence of mismatch, not parity.
+Overlay screenshot reviewed. App animation untouched; no publication/restart/
+copied-frontend sync or data/microphone access.
+
+Motion reference second trial (2026-12-10): inspected user-supplied Downloads/
+ScreenRecording_12-08-2026 14-06-05_1.mov frame by frame. Reference expands a
+curved halo from the action, briefly refracts/defocuses content, then settles
+into a fading rim with coordinated result reveal; not a straight beam. User
+approved trying it. Isolated /tmp/opencode/action-light-demo on loopback8776 now
+compares the unchanged actual sweep with a 1.7s aqua/mint layered radial wave,
+masked backdrop blur approximation, finite edge glow/rim and demo check reveal.
+No physical displacement/chromatic text separation claim. Prototype only; app
+animation and cache tags unchanged. Chromium390/1440 replay/cleanup/reduced-motion/
+no-overflow/no-page-error checks pass, desktop screenshot reviewed. No publication,
+backend restart, copied-frontend sync, saved-data writes or microphone access.
+Earlier user-approved serving-only Search restart completed healthy at PID4158560,
+unchanged GGUF SHA, training disabled, availability timer restored.
+
+Search/tool coexistence (2026-12-09): browser Canvas/memory catalogs no longer
+disable automatic Search. Backend capabilities acknowledge existing Astra index
+and supported live feeds without inventing callable Search tools or granting
+filesystem/shell/unrestricted network access. Routing uses original question and
+history, not catalog wrappers/tool payloads; utility/auto opt-outs/no-search and
+cancellation retained. Tool-result continuations suppress repeat retrieval and
+carry bounded Search-only grounding as untrusted user data; sources/status remain
+visible across rounds. No unrelated system instructions enter that side channel.
+chat-actions cache tag tool-search-188; other integration/anniversary/action-light
+versions unchanged. Backend43 isolated protocol regressions pass, frontend56
+contracts pass/4 optional skips; Canvas and mixed/memory/error/Stop/switch/review/
+Save browser suites each pass390/1440 light/dark on local8771 with mocked APIs.
+Not live-model/retrieval quality or real-account proof. Local only; no publication,
+serving restart, copied-frontend sync, account/index/Passport access. Activation
+still needs separately approved serving-only restart.
+
+Browser model tools (2026-12-09): existing Canvas read/create/edit and signed-in
+memory_propose are supplied as OpenAI-compatible function schemas with fragmented
+SSE assembly, model-facing tool results and six bounded follow-up rounds. Mixed
+batches validate memory provenance before atomic Canvas edits; memory tool results
+say saved:false/review pending/user Save required. Independent post-answer review
+and one-use consent still gate explicit Save. Transient turn-keyed tool activity
+survives full renders and cannot be overwritten by Search/Thinking cleanup.
+Generation guards reject stopped/switched turns; Stop captures its cancellation
+job ID before asynchronous URL resolution. Saved personality/language/chat data,
+Canvas direct editing/Undo and action-light behavior retained; no voice tools or
+token-usage display added, VOICE_READY remains false. Integration scripts use
+chat-tools-187; anniversary/action-light cache versions unchanged. Backend19
+isolated protocol tests pass; frontend55 contracts pass/4 optional skips including
+malformed-stream rejection; changed JS syntax passes. Canvas four width/theme browser cases
+and mixed/memory/invalid/Stop/switch/independent-review/explicit-Save four cases
+pass on /AI/chat.html with mocked APIs/isolated storage. Not live-model adherence,
+real-account persistence or publication proof. Local8771 /AI/chat still404 from
+static server, /AI/chat.html works. No push, serving restart or frontend-copy
+synchronization; new backend browser instructions require separately approved
+serving-only activation. Unrelated dirty/untracked work preserved.
+
+Motion reference implementation (2026-12-09): user selected Canvas AI edits,
+Memories saving and voice features from the supplied recording. action-light.js
+adds a finite 1.1s clipped aqua sweep; no permanent glass/glow. Canvas model
+commit shows edits-applied status and retains Undo; close/chat restore cancels.
+Memory consent Save verifies local persistence before Saved locally/checkmark
+and sweep; quota omission rolls back the new in-memory entry without success.
+Voice listening/speaking phases use finite sweeps; mute/stop/interrupt cancel.
+VOICE_READY remains false: no microphone/release activation. Reduced motion,
+hidden page, removed host and pagehide cancel decorations; no stored visuals.
+CSS/workspace/voice/action-light cache tag action-light-186. Mocked browser
+checks pass 390/1440 light/dark for Canvas/Undo, consent Save and voice-state
+fixture (not real microphone/audio proof); screenshots reviewed. Canvas tools
+four cases and Send spinner six cases pass; npm52 pass/4 optional skips.
+Local only: no publication, backend restart or copied-frontend synchronization.
+
+Send spinner repair (2026-12-09): real-click held-response Chromium regression
+reproduces chat-composer-icon-in overriding the loading ring's infinite spin.
+Excluded .send-spinner from the icon entrance selector; entrance fill now
+backwards instead of pinning transforms. Existing hover/focus Stop behavior
+and reduced-motion static ring retained; no generation/controller changes.
+Chat CSS cache tag send-spin-185; anniversary controller remains184. Six
+390/900/1440 light/dark mocked browser cases pass continuous rendered rotation,
+UI refresh, hover Stop, reduced-motion reversal, completion/actual Stop cleanup.
+Local only: no push, backend restart, frontend-copy sync or saved-data edits.
+
+OLM anniversary publication (2026-12-08): user explicitly requests main push.
+Four-file scoped commit d9f7120204570c31f99774410e20b0a23f820ee4 pushed
+without force to origin/main; exact remote SHA confirmed by git ls-remote.
+Publication worktree website-publish-182 clean; reviewed runtime files match
+local implementation. Publication52 contracts pass/4 optional skips and six
+390/900/1440 both-theme mocked browser cases pass; JS syntax/whitespace pass.
+Unrelated original work/index retained. Live deployment not yet verified;
+no backend restart or copied-frontend synchronization performed.
+
+OLM anniversary clarification (2026-12-08): user wants the hidden phrase to
+show a full-screen 1 year anniversary with fireworks, not only a composer badge.
+Added native dialog with OLM / 1 year anniversary, original seven radial SVG
+bursts, finite staggered scale/opacity animation and Continue chatting/Escape.
+First activation shows it; reload/switch retain conversation mode without replay.
+Closing/switch/pagehide/hidden/reduced-motion changes cancel motion; reduced
+motion/webdriver keep still artwork. Existing chat/Canvas/personality untouched.
+Assets olm-anniversary-184 for controller/CSS; npm51 pass/4 skips and six
+390/900/1440 light/dark mocked browser cases pass full-screen geometry, fireworks,
+focus, Continue/Escape, reduced motion, reload/isolation/personality. Screenshots
+reviewed and user supplied matching captures; images alone imply no further
+edit or publication approval. Changed JS syntax/scoped CR-aware whitespace pass.
+Local only; no push, backend restart or frontend-copy synchronization performed.
+Anniversary labels remain English; physical-device/Safari/live-model unverified.
+
+OLM website push (2026-12-08): user requests git push. Scoped six-file commit
+09722e924bb7f76d6316d45b2b0c577ffda7ef3d non-force pushed to origin/main;
+git ls-remote confirms exact SHA. Publication worktree website-publish-182 clean;
+five runtime files match reviewed local implementation, existing Settings contract
+retained with updated CSS version.51 contracts pass/four optional skips; four
+390/1440 light/dark mocked browser cases pass on publication8775. Changed JS
+syntax/CR-aware whitespace pass. Original local work preserved. Live deployment
+not verified; backend has no remote and remains unactivated (no restart/copy sync).
+
+OLM throwback Easter egg (2026-12-08): user chooses typo-tolerant half-original-
+phrase trigger (~60% similarity), lasting the conversation; accepts website/style
+direction. Added bounded normalized sliding12-word edit-distance matching with
+distinctive okemollm/glittery/storm anchors (75% each) to avoid short mentions.
+Per-chat olmThrowback saved/restored/new/delete/switch isolated; composer stamp
+and44px Exit disable during generation. Requests send boolean throwback_mode,
+never change saved personality. Backend adds fixed playful/surreal style after
+base prompt, before language override; identity/accuracy/code/serious topics kept,
+title/status utilities excluded. Not original model restoration or private secret
+(frontend code/flag inspectable). Assets olm-throwback-183. npm50 pass/4 skips,
+backend48 fixture tests pass; four390/1440 light/dark mocked browser checks pass
+send/reload/isolation/exit/personality/geometry. Screenshots reviewed; no live
+model-style proof. Local only: no push, backend restart/frontend-copy sync,
+training/weights/index/Passport/real-account access. Backend activation requires
+separate serving-only restart approval. Badge labels currently English.
+
+Website publication (2026-12-08): all accumulated website changes reconciled in
+/tmp/opencode/website-publish-182 with latest main eccb526. Non-force main push
+succeeded at d5bb8991a0dea81114ece77bfca7d22e01c7b1a7; git ls-remote confirms.
+Original branch/index/product files preserved; settings/artifacts/caches/local
+harnesses excluded. Published Mote installers/auth/release/package files and
+independent memory-review bytes unchanged. Merge preserved language/Canvas/UI
+intent; obsolete duplicated asset assertions corrected. Snapshot npm50 pass/4
+skips, served8775 contracts51 pass/3 skips, live-data6 pass; Canvas4, reasoning6,
+Classical6, ordinary-language6 and cross-page migration/transport/isolation browser
+fixtures pass (mocked APIs). Changed JS syntax/CR-aware whitespace pass.
+GitHub contract run48082040520 succeeded; Pages48082039363 queued at last check.
+Immediate custom-domain /AI/chat still serves old language/thought assets and no
+Classical selector: live deployment NOT verified. Prior real-model Classical
+language/title/activity quality and untranslated-UI limitations remain. No new
+backend restart/copy sync, training/weights/index/Passport/real-account access.
+
+Classical backend activation (2026-12-08): user approves serving-only restart.
+Confirmed serve_qwen.py, training disabled and unchanged GGUF SHA; paused/restored
+availability timer and restarted aion-training.service only. PID1641649 healthy,
+zh-classical OpenAPI loaded. Six credential-free/search-free live checks:
+Low streamed math answers 文言文/646 with closed bounded reasoning; nonthinking
+conflicting-language math instead answers English. Classical title is an explanatory
+paragraph, activity returns two lines (client rejects), reasoning still rehearses
+instructions in English. Japanese translation exception and English restoration
+pass. Thus transport/instructions active, NOT reliable language/title/status quality.
+Evidence /tmp/opencode/site-classical-live-182.json. No website publication/copy
+sync, training/weights/index/tunnel restart or Passport/real-account access.
+
+Website-wide Classical selection (2026-12-08): supersedes chat-only scope below.
+中文 文言文 now shares vail_home_language across Home/Labs/Accounts/Astra/Word/
+chat and migrates/removes legacy vail_chat_language_mode. Readable legacy choice
+survives failed storage writes; menu choices still work in memory. Semantic locale
+zh-Hant-HK, existing Chinese Home typography retained. Saved personality unchanged;
+UI translation does not rewrite replies, document titles or editor content.
+Astra answer/waiting/Perspectives, Word assistant and Fact-check forward
+zh-classical; Perspectives rejects stale-language results and waiting lines reject
+previous-request results. Cached reasoning activity labels are language-scoped.
+Changed shared/Home/bridge/thought/Astra/Word/Fact-check asset tags site-classical-182.
+npm49 pass/4 skips; served8771 contract50 pass/3 live skips; six Classical/six
+ordinary-language/six reasoning browser fixtures pass. New site-classical-language
+harness passes390/1440 migration/navigation/cross-tab/Fact-check/Word transport,
+document isolation and write-blocked migration/selection. Mocked APIs only;
+Word requested Japanese translation remains in request, not live obedience proof.
+Unreviewed Classical copy falls back to Traditional Chinese; remaining English
+dynamic UI/public pages mean complete whole-page Classical translation is NOT
+established. Backend121 fixture regressions pass/1 known identity mismatch excluded.
+No new-language serving restart, publication/copied-frontend sync, real account,
+index/Passport/training/weights access. Activation requires separate approval.
+
+Classical Chinese reply mode (2026-12-08): added 中文 文言文 in chat Settings,
+wire identifier zh-classical, Traditional Chinese interface and local-only
+vail_chat_language_mode persistence. Shared EN/HK/JA updates and asynchronous
+profile restore cannot erase this register; explicitly choosing an ordinary
+chat language clears it. No personality/profile writes on selection. Replies,
+Canvas continuations, titles and activity requests carry the mode; generic idle
+pending pools now distinguish JA/Classical too, with stale-language refill guard.
+Bridge translation passes write only the active reply dictionary, preventing
+Classical mode from corrupting English restoration. Assets classical-language-181.
+npm49 pass/4 skips; six Chromium width/theme Classical selection/reload/shared-
+locale isolation/title/layout fixtures pass. Screenshot loader removed only in
+fixture before capture. Old lorne-languages harness times out selecting the now
+hidden native fallback; not claimed passing. Backend114 isolated regressions
+pass/1 existing identity test excluded. No live-model language quality proof,
+serving restart, publication/copy sync, account/index/Passport/weights access.
+New backend instructions need separate approved serving-only restart.
+
+Mote Windows installer repair (2026-12-08): diagnosed five Windows failures
+hidden by the pwsh-only CI check: `[RuntimeInformation]::OSArchitecture` is
+unloaded in stock Windows PowerShell 5.1, the old `/devs/` command failed under
+default `Restricted` ExecutionPolicy and left a stray `mote-install.ps1`, the
+Python check hit the WindowsApps Microsoft Store stub, `%LOCALAPPDATA%\mote-code\bin`
+was not added to `PATH`, and staging in `%TEMP%` risked cross-volume `Move-Item`
+errors (plus slow PS 5.1 progress bar). Rewrote `devs/install.ps1` for PS 5.1 +
+PS 7 (TLS 1.2/1.3, silent progress, `Is64BitOperatingSystem`/`PROCESSOR_ARCH*`,
+multi-candidate Python check skipping `WindowsApps`, same-volume staging,
+idempotent User + session `PATH` update, per-version overwrite guard allowing
+upgrades over old `bin\mote.cmd`). Updated `/devs/` Windows one-liner in
+`src/mote-devs.js` (`20261208-mote-win-install`) to use `powershell -NoProfile
+-ExecutionPolicy Bypass` + UTF-8 `Net.WebClient.DownloadString` (works in both
+PowerShell and `cmd.exe` despite `application/octet-stream` response header).
+Pushed `eccb526` to `main`, Pages deployed (`48073774966`), and real CI smoke
+tests (`48074055382`) passed across Windows PowerShell 5.1, PowerShell 7, live
+`cmd.exe` one-liner, Ubuntu 24.04, macOS ARM64, and macOS Intel.
+
+Thinking activity summaries (2026-12-08): user wants Gemini-like short phrases
+generated by the model for the current task, NOT fixed Thinking… or copied
+reasoning sentences. Supersedes periodic-excerpt note below. thought.js now
+requests explicit thinking_status utility with bounded current prompt/latest
+reasoning, blank utility personality, language en/zh/ja, no search/tools/chat
+state. First request after1s of reasoning; subsequent requests4s after response,
+max4 attempts per turn/job, one in flight,5s abort and late-result identity guards.
+Completion/Stop cancels; invalid/offline response retains previous/pending label.
+Existing generic pending-word pool is only fallback, not claimed task-generated.
+Markdown layout and Canvas retained; model reasoning and saved personality not
+changed. Backend server-owned utility added separately; needs approved serving
+restart before real labels work. Assets thought-summary-180. npm48 pass/4 skips,
+six both-theme width browser fixtures pass model-summary transport/periodic
+updates/completion/late response/unsafe output/layout; backend69 isolated tests
+pass. Fixture screenshots, not live-model quality/latency proof; extra same-model
+inference may delay replies. No restart/publication/copy sync/account/index/
+Passport access performed.
+
+Thinking periodic clarification (2026-12-08): user rejects fixed Thinking…;
+keep reasoning-derived header but sample latest excerpt every3s, not per token.
+Initial excerpt immediate, completion clears timer/retains elapsed label; detached
+disclosures stop their next tick. Markdown layout and model words unchanged.
+thought/streaming assets thought-periodic-179; no backend/restart/publication.
+
+Thinking layout correction (2026-12-08): user clarifies layout/changing status,
+not model reasoning content. Removed this session's backend prompt addition.
+Disclosure header stays Thinking… during reasoning instead of sentence excerpts;
+elapsed completion label retained. Shared renderThought formats Markdown lists/
+bold/paragraphs in full and streamed paths, escaping raw HTML and disabling
+images/non-HTTP links. Compact heading/list rhythm, wrapping and explicit header
+flex alignment; collapsed default/keyboard/reader expansion retained. Assets
+thought-layout-178. npm48 pass/4 skips; six390/900/1440 both-theme Chromium
+fixture cases pass nested list formatting, safe HTML/links, no overflow, fixed
+header, streaming/keyboard/expansion. Backend58 isolated tests pass after rollback.
+No model words/history/personality mutations, restart/copy sync/publication,
+real accounts/index/Passport access or live-model claims.
+
+Direct Canvas tools (2026-12-08): user requests model edits inside Canvas,
+painting-and-brush glyph and Open in Canvas action instead of replacement code
+in chat. Added browser-only canvas_read/create/edit tool transport with bounded
+rounds, exact unique replacements, atomic batch validation, stale draft/chat/job
+guards and Undo AI edit. Reply artifacts reopen their captured draft; model-mode
+fenced fallback is compact rather than a full code dump. Existing preview/layout/
+personality retained. Screenshot exposed a44px icon-only rule clipping the new
+label; generalized labelled-action sizing and added actual label/icon containment
+regression. Assets canvas-tools-177. npm48 pass/4 skips; isolated Chromium390/1440
+both-theme mocked SSE edit/preview/undo/reopen and tool validation pass. Backend
+17 isolated protocol tests pass. Not real-model tool adherence or live deployment
+proof. Local only: no push, serving restart, copied frontend sync, account/index/
+Passport access. Backend instruction activation requires separate approval.
+
+Language light-mode face correction (2026-12-08): user screenshot clarifies
+dark teal circle remains unwanted in light Account page; earlier white-glyph
+change misunderstood target. Shared globe now white face/dark teal glyph in
+light, dark teal face/white glyph in dark. Native fallback, animated material
+and return clone consume shared face/ink tokens; Home/Labs unaffected.
+Account cache tag light-face-176. Actual8771 Chromium light/dark opening and
+Escape return checks pass computed face/SVG stroke. Local only/no push.
+
+Local preview restored (2026-12-08): user reports127 unreachable. Confirmed
+no8771 listener; restarted loopback-only tools/preview-site.py on8771 with
+extensionless routes/no-store. Home/account/search/AI/chat all HTTP200.
+Temporary24-hour background preview, not permanent service. Backend untouched.
+
+Shared language white icon (2026-12-08): user requests white globe on other
+pages. Shared native/animated trigger and return-clone ink now pure white,
+with explicit label color shielding engine foreground overrides. Home/Labs
+theme-aware controls and menu-row theme ink unchanged; forced colors retains
+ButtonText. Relevant account/search/login/info stylesheet tags language-white-175.
+Local only, no publication or backend changes. Primary8771 preview unavailable.
+
+Weather icon refinement (2026-12-08): user reports odd tiny forecast glyphs.
+Simplified sun/showers overlap and storm bolt geometry; forecast SVGs28px with
+lighter1.4 stroke and6px text gap. Conditions/rain percentages unchanged.
+Six renderer tests/eight width-theme browser fixtures pass; desktop render
+reviewed. Assets icons-174. Local only, no publication/backend restart needed.
+
+Forecast conditions activated (2026-12-08): user approves serving-only restart.
+Confirmed serve_qwen.py/training disabled; paused/restored availability timer.
+Health healthy/same checkpoint SHA, serve_only true/training_enabled false.
+Actual local Hong Kong weather response includes daily condition descriptions.
+Evidence /tmp/opencode/weather-conditions-173-live.json. Local8771 serves
+conditions-173 renderer; public website publication not performed/verified.
+No training/index/Passport/accounts/frontend-copy changes.
+
+Forecast condition icons (2026-12-08): user rejects droplet icons for daily
+forecast, wants sun/rain/sun-with-rain. Backend now passes already-requested
+Open-Meteo daily weather-code descriptions; renderer maps reported conditions
+to local SVGs (sun/cloud/rain/showers sun-rain/snow/fog/storm). Rain percentage
+remains separate text; missing conditions show unknown, never inferred from
+probability. Humidity retains its droplet. Six frontend/31 isolated backend
+tests pass; width/theme fixture checks pass. Assets conditions-173. Local only;
+requires approved serving restart for new daily fields and website publication.
+No restart/copy sync/account/index/Passport access performed.
+
+Weather forecast tomorrow-first (2026-12-08): user clarifies daily forecast
+must exclude today, not relabel Tuesday as Wednesday. Canonical renderer filters
+today/earlier before seven-row cap using fetch time in provider timezone, falling
+back to local observation date; browser timezone never shifts forecast dates.
+Existing seven-day feed yields six future days, without invented extra readings.
+Desktop columns follow returned count; mobile rows retained. Assets tomorrow-172.
+Regression reproduced inclusion before fix; timezone-boundary tests cover Hong
+Kong/Los Angeles. Local only; no publication/backend restart/copy/index access.
+
+Reply Sources (2026-12-08): reproduced icon/count-only source action for the
+Hong Kong weather example. Both render and stream completion now visibly label
+Sources; numbered plain-text citations link to exact server idx/HTTP(S) URL,
+excluding code/math/existing links and never guessing missing sources. Retired
+research.js override removed locally; shared dialog rejects unsafe URLs, escapes
+metadata and supports Escape/Tab/focus return. Four phone/desktop light/dark
+fixture checks cover completed/rerendered replies;48 contracts pass/4 skips.
+Assets sources-170. Scoped publication snapshot excludes unrelated memory work.
+No backend restart/account/index/Passport access. Scoped five-file ca5c192 pushed
+main without force; publication44 contracts/4 skips and four browser fixtures
+pass. Immediate public /AI/chat check still shows old icon/count-only action:
+deployment not yet verified, do not claim live fix available.
+
+Live reply publication (2026-12-07): user approves screenshot/source-dump and
+live-answer fixes/push/restart. Scoped search seed no longer copies long live
+description; current-weather structured context omits unrequested forecast while
+search rows retain full seven days. Assets live-replies-169. Three renderer
+checks and43 publication contracts/4 skips pass. Non-force main pushes dce9a56
+and1abf6ef; unrelated ongoing semantic-memory work not published/overwritten.
+Backend short source cards/structured facts, concise current-weather prompt and
+pre/in/post guidance active after approved serving restart; same model healthy,
+training off/watchdog restored. ESPN NBA range HTTP400 fixed by bounded daily
+requests; real Lakers next-game lookup succeeds. Exact weather repro now short,
+model-based/cited but still says local time rather than explicit HKT (strict
+timezone check fails); not universal output quality proof. Final public browser
+confirmed live-replies-169, short cited weather, pre-game/no-score sports and
+eight clean layouts. Generated prose can still omit timestamps/delay caveats or
+mix UTC dates with EST times; cards retain explicit metadata. No accounts,
+Passport/index/training/weights/tunnel/copy sync work.
+
+Independent semantic memory review (2026-12-07): user rejects disclosure regex
+as brittle. Removed that gate; supersedes memory-disclosure-154. New
+AI/js/memory-review.js independently evaluates proposed facts against user text
+and bounded saved-memory context, with no reply-model eligibility claims supplied.
+Any language/wording can qualify. One non-streaming, temperature-zero, no-search/
+no-thought request only for an extractively supported candidate after answer
+generation. Reply personality unchanged; review has blank style. Strict verdict
+fields and exact evidence required; uncertainty/outage/invalid output fails closed.
+10s abort, new-turn cancellation and token/chat/turn identity guards prevent stale
+cards. One-use context-checked permit required at consent boundary; rendering
+strips tags only and cannot independently create cards or duplicate review.
+Manual entry and saved facts untouched. Adds inference work on candidate turns;
+same model in a separate request is not an infallible classifier or distinct model.
+Mocked tests validate review routing, novel wording/languages, decisions, failures,
+cancellation and permits, NOT real-model classification accuracy. Assets review
+155/actions157. Local only, no backend/service/GPU/account mutation/publication.
+
+Live deployment verification (2026-12-07): real okemovail.com/search weather
+and NBA API rows plus streamed AI complete. Eight390/1440 light/dark row checks
+have no root overflow/page JS errors, one search/query, no pagination sentinel;
+provider links/timestamps visible. Weather24.7C/overcast and four scheduled NBA
+fixtures match feeds. Evidence: /tmp/opencode/live-answer-verification/.
+AI gaps: weather omits timestamp/model-based caveat; NBA incorrectly says scores
+stay null until games conclude and hedges pre-game as 'just beginning'. Local
+NBA omits citation/timestamp; Lakers next-game feed unavailable, missing city/
+league prompts for detail. No live/final-score/follow-up/all-league/physical-
+device proof. Isolated browser blocks suggestions/Perspectives; actual feed/chat
+responses not mocked. No runtime changes, publication/restart/copy sync or
+account/Passport/index access; unrelated local work retained.
+
+Memory trivia-card safeguard (2026-12-07): screenshot shows "what year is it
+now" offered as memory. Reproduced with exact query/fact/evidence and incorrectly
+eligible model flags: extractive evidence alone proved provenance, not personal
+meaning. Added conservative first-person disclosure-form gate to decision
+validation AND consent-card creation; current-year questions/tasks cannot create
+cards even through direct legacy callers. Prompt asks for disclosure clause only
+and explicitly excludes the current-date example. Supported EN/HK/JA forms are
+heuristics, not complete semantic classification: ambiguous/unsupported disclosures
+may be skipped; manual memory entry unchanged. Existing saved facts untouched.
+Asset memory-disclosure-154. Regression covers actual send path for four year
+questions, direct real card boundary, and existing valid disclosure flows.
+Local only; no backend/model changes, real-account writes or publication.
+
+Live weather/sports (2026-12-07): user approves Open-Meteo and ESPN public
+scoreboard feeds for both AI answers and search; ordinary chat retrieval stays
+on own index. Backend ../okemollm/live_data.py adds bounded fixed-URL feeds,
+timestamps/status, seven-day forecasts, supported league schedules/scores,
+cache/single-flight and unavailable/detail states without index fallback.
+Canonical search adds safe text-only plain result renderer, source links and
+no extra-page fetching for live rows; asset live-data-167. Search AI carries
+live status/timestamps as untrusted user context because client systems are
+filtered. Saved personality/account data unchanged.138 isolated backend tests,
+44 frontend tests/4 optional skips and eight Chromium width/theme fixture
+checks pass; real Hong Kong weather/NBA feed lookups succeed. Screenshots are
+fixtures, not live forecasts/model-output proof. Open-Meteo commercial terms
+and ESPN unsupported-feed permissions/SLA require review before deployment;
+see ../okemollm/docs/live-data.md. No restart/publication/copy sync, real
+account/model/index/Passport access. Backend activation needs separate approval.
+
+Settings menu alignment & duplicate removal (2026-12-07): removed duplicate
+`Memories`, `Personality`, and `Settings` entries (and extra separator) from
+the top three-dot `#chat-title-menu` in `AI/js/chat-glass.js`, keeping
+`Rename chat`, `Regenerate title`, `Good title`, `Bad title`, and `Toggle theme`.
+Aligned the Settings shortcut sheet directly above the Settings gear
+(`left = clamp(anchor.left)`, `top = anchor.top - 8 - height`) in
+`AI/js/plain-controls.js` so it opens straight over the gear in both expanded
+and collapsed sidebar states instead of shifted past the sidebar edge. Bumped
+script tags to `20261207-settings-align-166`. Verified `tests/settings-outward.cjs`
+across 320/390/768/1440 light/dark with real motion on local 8773 and snapshot
+8774, reviewed expanded/collapsed/top-More screenshots, and ran 42/42 contract
+tests. Pushed 4-file commit `a3c55ac` to `main`; deployment run `47849447190`
+in progress.
+
+Settings hover highlight and pointer cursor (2026-12-07): user clarified they
+want the hover highlight and pointer (hand) cursor when hovering over the
+Settings toggle and shortcut items (earlier messages "no mouse highlight" had
+meant the missing hover/cursor rather than removing them). Restored 8% hover /
+12% active background fill and `cursor: pointer` on `#settings-submenu-wrap >
+button`, `#settings-submenu button`, `#chat-title-menu button`, and `#chat-new-button`
+/ `#chat-title-more` in `src/site.css` (cache tag `20261207-settings-hover-165`),
+keeping `user-select: none` and no gear scale pop/squish. Verified with
+`tests/settings-outward.cjs` across 320/390/768/1440 light/dark with real
+motion on local 8773 and scoped snapshot 8774, plus settled light/dark hover
+screenshots and 42/42 contract tests. Pushed 3-file commit `8d03e09` to `main`
+and started deployment watch for run 47846207319.
+
+Settings/top More parity (2026-12-07): user requests Settings use the top
+three-dot toggle with its own items. Both use existing plain Options controller;
+shared chat-shortcut-menu surface now252px/18px/12px blur/84% theme fill/no
+shadow,44px rows/16px side padding/18px icons. Settings retains gear, five
+shortcuts, above/outward placement and pointer highlight/press suppression.
+Shortcut rows tabIndex=-1 and deferred existing actions match top More.
+Real-motion eight width/theme cases pass on local8773 and scoped snapshot8774,
+including computed menu surface equality, five visible rows, geometry, selection,
+Escape/focus and General dialog dispatch;42 contracts pass/4 skips. Hidden
+top More trigger cannot be pointer-clicked behind phone drawer; surface equality
+checks its computed style without activating it. Settled light/dark desktop
+Settings screenshots reviewed (earlier captures caught closed animation).
+Five-file scoped main push verified at
+fcf7c2c5df239ed33d4028e555957800952f7cf8. Deployment47844149372 running;
+immediate live test still served prior232px unblurred sheet, so new live parity
+not yet verified. Watch launched; rerun exact live/AI/chat after completion.
+No unrelated title/history changes, notes or preview tools published; no backend
+restart/copy sync/account/index/Passport access.
+
+Settings preview/press publication (2026-12-07): user reports preview empty
+and approves scoped publication. Local real-motion menu contains five visible
+rows; no empty-sheet symptom reproduced at chat.html. Clean8771/AI/chat404
+is confirmed. Added loopback tools/preview-site.py with extensionless HTML
+mapping/no-store, running8773; /AI/chat now200. Red-capable expanded Settings
+harness catches legacy sb-icon-btn transform on press; scoped gear reset
+removes hover pop/press squish/resting fill, keeps keyboard outline. All five
+rows/General/above-gear/outward bounds/no text selection/keyboard/General
+dispatch pass eight width/theme cases with webdriver guard disabled on local
+8773 and Settings-only snapshot8774. Snapshot42 contracts pass/4 skips.
+Only four Settings files pushed to main at
+4e3fe051f3ddbe7ca2cf3b404e9a3a14b7af94ab; remote SHA verified. No history/title
+changes, preview tool, notes, unrelated work or backend-copy changes published.
+Immediate live regression still fails old press effect; deployment47842883586
+in progress, watch started. Do not yet claim live fix verified. No account/
+backend/Passport access or service changes.
+
+Settings route diagnosis (2026-12-07): actual Chromium navigation to
+https://okemovail.com/AI/chat returns200 and lands at ?chat=newchat;
+served assets are site.css fact-icon-158, plain-controls menu-reverse-43,
+menus sidebar-tablet-desktop-79. Actual shortcut text is tab_general.
+Local8771/AI/chat returns404 while /AI/chat.html serves settings-above-162
+and literal General. Thus previous local passing tests did not cover the
+user's live route; Settings changes were never published. Remote main still
+9f7f27df1e9801f44fcae13309c5609ac330c43d. HTTP Python fetches got403 but
+Chromium reached the live page; no cache diagnosis or new CSS fix inferred.
+Scoped Settings publication needs approval; no push/copy/backend changes made.
+
+Settings above/no selection (2026-12-07): user requests no mouse selection
+highlight, menu above gear and General not tab_general. Outward sheet now
+ends12px above gear top; user-select:none and transparent tap highlight apply
+to Settings shortcuts/gear only. General literal label retained. Keyboard
+focus and handlers unchanged; assets settings-above-162. Eight isolated
+Chromium width/theme checks pass above-gear/outward bounds, no selected text
+during mouse drag, transparent hover, General label, arrows/Escape and General
+dispatch. Drag fixture suppresses its release click to isolate selection from
+normal activation. npm42 pass/4 skips. Local only; no Git push requested by
+"push it above" (positioning), no backend/copy/account/Passport work.
+
+Settings outward correction (2026-12-07): user clarifies intended target is
+sidebar Settings, not chat-row menu. Settings shortcuts now portal to body,
+fixed8px beyond sidebar right/bottom-aligned with gear; viewport clamp retains
+phone reachability. Pointer row/gear fills and pointer focus outline removed;
+keyboard outline/arrows/Escape retained. Portal participates in outside-click
+checks and stops click bubbling so General does not immediately close its
+newly opened dialog. Removed missing tab_general binding exposing raw key;
+General remains English, consistent with partial dynamic-menu translation.
+Assets settings-outward-161. Eight Chromium width/theme Settings geometry,
+transparent hover, keyboard/focus and actual General dispatch cases pass;
+eight history-menu cases still pass; npm42 pass/4 optional skips. Desktop
+screenshots reviewed. Local8771 only; no publication/backend/copy/account/
+Passport work. Earlier chat-row change remains local, not reverted.
+
+History menu outward (2026-12-07): user requests extension outside sidebar,
+no highlight or mouse-click overlay. Plain row menu now anchors8px beyond
+sidebar right with viewport clamping on narrow phones. Removed duplicate
+ellipsis DOM; hidden internal controller proxy is not a Tab target. Menu
+pointer hover/press/focus tiles removed; keyboard outline, arrows and Escape
+source-focus restoration retained. Prevented duplicate arrow handling between
+menu and compatibility controller. Existing actions/title/personality untouched.
+Assets history-outward-160. npm42 pass/4 optional skips; isolated Chromium
+320/390/768/1440 both themes passes geometry, absent overlay/proxy visibility,
+transparent hover, keyboard and Rename/Cancel dispatch. Desktop light/dark
+screenshots reviewed. Phone viewport clamp can overlap drawer because full
+outward200px sheet cannot fit; actions stay reachable. Local8771 only, no push,
+backend restart/copy sync or real account/Passport access.
+
+Chat title activated (2026-12-07): user approves backend serving-only restart.
+Confirmed launcher/training disabled before/after; availability timer restored.
+Health ok/newPID2879229; chat_title registered. Live nonsearch explicit Flask
+title and legacy-browser Evening small talk pass, ordinary math646 retained.
+No broad title-quality/language claim, existing-title rewrite, frontend-copy
+sync, Git publication or account/index/Passport access. Reload8771 for updated
+task/language transport; existing deployed naming prefix also supported.
+
+Chat title fix (2026-12-07): actual canonical generateChatTitle request replay
+through backend reproduces conversational Good evening! because lock_chat_request
+discards client title system instructions. Added explicit chat_title task,
+settings language and search/thinking opt-out; backend appends fixed server-owned
+topic-only naming instructions without trusting arbitrary client systems. Narrow
+legacy prompt-prefix compatibility covers existing canonical/copied browsers.
+Cadence/manual locks/history/personality unchanged; assets chat-title-task-159.
+124 mocked backend regressions,42 frontend tests/4 skips and six local title
+harness groups pass;8771 serves updated title task. No live-model quality test,
+restart/publication/copy sync or account/index/Passport access. Activation needs
+separately approved serving-only restart. Existing titles not bulk rewritten.
+
+Fact check icon pushed (2026-12-07): scoped five-file publication at
+9f7f27df1e9801f44fcae13309c5609ac330c43d pushed without force to main;
+remote SHA verified. Publication41 frontend tests/4 skips and six mocked
+Chromium cases pass. Original unrelated local work preserved; live deployment
+not verified. No backend/copy sync or real account/index/Passport access.
+
+Fact check icon (2026-12-07): user selects stacked tick/line and cross/line
+button and explicitly removes adjacent Fact check text. Replaced shield/label
+with an outlined18px SVG in existing36px action target; localized tooltip and
+accessible name retained. Green/red reply highlights and handler unchanged.
+Assets fact-icon-158; local only, no push/backend/copy sync or drive access.
+
+Inline highlighting pushed (2026-12-07): scoped five-file snapshot in
+/tmp/opencode/website-publish-156 committed at
+07aa2438b16dcb41d0b8dc46ba5542a9261cd072 and non-force pushed to main;
+git ls-remote confirms exact remote SHA. Publication npm41 pass/4 skips and
+six mocked Chromium highlighting cases pass against port8772. Unrelated local
+work/settings/screenshots/caches excluded and preserved. Live deployment not
+verified; no backend restart/copy sync, account/index/Passport access.
+
+Fact check inline highlights (2026-12-07): user rejects separate-only assessment
+and requests green correct/red incorrect reply text. Source-supported prose now
+gets green fill/solid underline; contradicted gets red fill/wavy underline with
+verdict tooltip. Mixed/unverified/uncited claims stay uncoloured. Exact normalized
+rendered-text matching spans bold/link text without rewriting HTML/history;
+code/reasoning/math/buttons excluded. Close/retry/stale reply clears marks;
+rerender restores transient marks. Source explanations use collapsed disclosure.
+Assets fact-highlight-157. npm41 pass/4 skips and six Chromium width/theme mocked
+cases pass colours/formatting/text isolation/rerender/close/error/cancel. No real
+verdict quality test, backend restart, publication or drive/account access.
+
+Fact check backend activation (2026-12-07): user reports inactive route and asks
+fix. Local/public404 reproduced; restarted confirmed serve-only backend after
+pausing watchdog timer, restored timer. Public POST/api/fact-check now200 with
+website Origin/browser UA, code-only smoke avoids real index access. Backend
+health ok/training disabled,100 fixture regressions pass. No frontend edits/push,
+index/Passport access or real sourced-verdict quality verification in this task.
+
+Website push completed (2026-12-07): user selects all accumulated website changes
+to main. Publication worktree /tmp/opencode/website-publish-156 merged latest
+origin/main b2a7a82 with local delta; non-force push succeeded at
+6e4427801ccdb43db8fb66e932f2b8402c1a4375 and git ls-remote confirms remote main.
+Most accumulated Word/language/layout work was already on main; new delta adds
+Fact check/search-language/code width and Mote tabs/blink. Preserved 0.1.2
+installers/workflows/auth bytes and retained updated release facts in new layout.
+Publication npm41 pass/4 skips; six Fact check/eight code-width/eight Mote browser
+cases and changed JS syntax/whitespace pass, isolated API fixtures only. Local
+settings/screenshots/caches/ignored harnesses excluded; original work preserved.
+Live deployment not verified; backend Fact check activation still requires
+separate serving-only restart approval. No backend copy sync or drive access.
+
+Mote native release completion (2026-12-07): run47778485381 succeeded on
+Linux x64,macOS ARM/Intel and Windows x64 including launcher/private-credential
+smokes; all four packages and checksums published under mote-code-0.1.2.
+Downloaded all release assets into /tmp/opencode and independently matched all
+five archive SHA256 files. Scoped installer/version/auth-selection copy updates
+pushed at b2a7a82ab978ee97a759bbe4e95f4dc71f60282c; remote main verified.
+Website layout/blink and unrelated local edits remain unpublished. npm36 pass/
+4 skips,bash syntax and whitespace checks pass. Custom-domain install.sh still
+served0.1.1 immediately after push: live installer deployment not yet verified.
+No real install/credentials/backend or upstream mutations. Existing installations
+are still protected by installer refusal-to-overwrite guards.
+
+Fact check (2026-12-07): user requests source-based reply verification. Added
+labelled shield action beside Copy/Regenerate in full and completed-stream paths;
+ephemeral per-reply panel with supported/contradicted/mixed/unverified, safe source
+links, Cancel/Close, retries/errors and stale chat/reply guards. Original answers,
+stored chats and saved personalities unchanged. New backend POST/api/fact-check
+uses only own Astra index, bounded eight prose candidates/twelve deduped excerpts,
+excludes fences/reasoning; missing evidence or failed/malformed assessment stays
+unverified, never false. Existing API-key middleware retained. AI excerpt-based
+assessment, not live-page/current truth proof; candidate extraction is heuristic.
+100 backend fixture regressions pass; frontend40 pass/4 skips before final added
+contract; six Chromium phone/desktop/theme fixtures pass safe text/links, rerender,
+cancel/error, completion action and no overflow; previous eight code-width cases
+pass. Screenshots are deliberate false-claim/HTML fixtures, not live model output.
+Assets fact-check-156. No drive/model/account access, service restart, copy sync
+or publication; backend activation still needs separate serving-only approval.
+
+Mote 0.1.2 publication (2026-12-07): user explicitly selects a new native
+release, including faster replies and current terminal improvements, while
+website install-panel/blink refinements remain unpublished. Established release
+destination is OkemoVail/web, not upstream Claw. Scoped source delta/release docs
+and four-platform workflow pushed without force at
+0f02b61d17b09f4641715ced2cefc2e7ab78eac3; remote main SHA verified.
+New prerelease mote-code-0.1.2 has source/checksum (SHA256
+e368939de1565c04f85743bca1f37bef260fe1956cf36efa39261a7449a06104).
+Snapshot retains prior166-file source scope plus auth regression/release notes;
+253 serialized CLI tests,18 isolated auth tests, Linux release build/package
+smoke and publication npm36 pass/4 skips. Native run47778485381 dispatched;
+all-platform package publication is still pending. Existing0.1.1 assets and
+installer pointers preserved until all new native builds succeed. No upstream
+push, backend restart, credential access/migration or local-install replacement.
+Real-account/live tool use, physical clipboard and active-work selection remain
+unverified; engine crate version0.1.16 differs from distribution0.1.2.
+
+Reply code width (2026-12-07): user identifies inline reply code block, not
+Canvas pane, and requests larger width toward user prompt with less padding.
+Code-containing assistant replies now use conversation width minus8px;
+ordinary prose keeps natural width. Code header sides/body padding16->12px,
+existing appearance/Copy/Open in editor retained. CSS cache reply-code-width-155.
+Eight isolated Chromium width/theme cases320/390/768/1440 pass rendered and
+streamed geometry, local long-line scrolling/no root overflow, exact source,
+editor handoff and plain reply width; npm40 pass/4 optional skips. Settled
+390/1440 both-theme screenshots reviewed after fixture onboarding/preloader
+teardown. No full-page audit or live-model claim; no backend changes/restart,
+frontend-copy sync, account access or publication. Local8771 only.
+
+Reply/search/language backend activation (2026-12-07): user approves restart;
+confirmed serve_qwen.py and training disabled before/after serving-only restart.
+Watchdog timer paused/restored; health ok and language field loaded. Live
+nonsearch JA math gives correct646 in Japanese. One smoke case, not universal
+human-style/language compliance or real retrieval proof. Local8771 frontend
+already sends language/search events; public website is NOT published by this
+restart, copied backend frontend not synced. Indexing/tunnel/weights untouched;
+no drive or real-account access.
+
+Conversational reply refinement (2026-12-07): user wants model replies to look
+better and feel like human chat. Backend-only Qwen3 runtime change prefers
+short paragraphs/plain sentences, natural contractions and useful-only markdown;
+specific contextual responses instead of generic reassurance/repetition or
+routine follow-up offers. No forced slang/emojis/familiarity; honesty retained.
+Saved personalities and settings language unchanged.91 backend fixture tests
+pass; live response quality unverified. No website runtime edits/publication,
+serving restart, weights/profile change or drive access; activation needs approval.
+
+Search activity/settings language (2026-12-07): chat sends validated en/zh/ja
+settings language every turn; backend gives it precedence over personality/input
+language without editing saved personalities. Existing pending area displays
+exact "searching the web..." from server SSE before manual/automatic Astra
+retrieval, then clears on completion/error/Stop. Thinking-word rotation cannot
+overwrite search status; actual reasoning disclosure retained. Four script cache
+tags bumped to search-language-154. npm40 pass/4 skips; served8771 check41 pass/
+3 live-model skips; disposable Chromium390/1440 held-stream tests pass status,
+JA transport and completion cleanup. Backend88 fixture tests pass. Earlier broad
+runs were stopped after discovering provider tests could invoke the real index;
+test_web_search now autouse-isolates that module. Actual drive reads in those
+stopped runs unverified; no identity confirmation/intentional drive access here.
+No serving restart, backend-frontend copy sync, publication or live language
+adherence claim. Activation/publication require separate approval.
+
+Mote blink correction (2026-12-07): user rejects float/wiggle and requests
+blinking eyes only. Removed those animations/hover handlers. Hero now inlines
+the same pixel geometry with grouped eyes; only eyes close briefly each5s.
+Body stays still; reduced-motion/webdriver static, hidden/offscreen/pagehide
+cancel with visible/preference/pageshow restoration. External SVG unchanged.
+Local only, no publication or terminal changes.
+
+Runtime style/date activation (2026-12-07): user approves backend serve-only
+restart. Confirmed launcher/training disabled, paused/restored availability timer;
+post-restart health ok. Actual backend .venv-linux pytest 25 pass. Five local
+live replies answer tasks, return 2026-12-07 and respond casually to greeting.
+Math still adds unrequested short steps; not perfect style adherence or proof
+intermittent name-only symptom is eliminated. Saved personalities/training/
+weights/Passport untouched; no website runtime changes or publication.
+
+Natural chat style (2026-12-07): user requests more human/less AI-like replies.
+Additive backend runtime change in ../okemollm/train.py reduces identity rehearsal
+and asks natural tone-matched, answer-first prose without canned openings or
+unnecessary explanation. Honesty and saved personalities retained. Eight isolated
+prompt checks pass; live style improvement not yet verified. No website runtime
+edit/push or service restart; activation needs serving-only restart approval.
+
+Name-only reply report (2026-12-07): user says system prompt sometimes causes
+name-only replies. Six credential-free loopback probes (ordinary math/science,
+blank/named-short personality, prior identity replies, thinking off/Low) all
+answered tasks; exact reported symptom not reproduced. Need actual triggering
+message/reply and selected personality. No speculative prompt changes, restart,
+saved-profile access or publication; date change still awaits activation.
+
+Mote mascot motion (2026-12-07): user requests animation on website Mote.
+Existing SVG unchanged; mascot does two gentle 8px float cycles on first visible
+entry and a small +/-3deg hover wiggle. Finite WAAPI transform-only motion uses
+site easing, cancels offscreen/pagehide/hidden and on live reduced-motion change;
+webdriver/reduced-motion remain static. No timers/per-frame JS/terminal changes.
+390/1440 live-motion browser checks pass float keyframes/rendered transform,
+hover, reduced-motion cancellation/reload and no overflow; eight install/theme
+checks still pass. Local only/unpublished.
+
+Mote simple install (2026-12-07): user supplied tabbed terminal reference and
+requests one command without Docs/Discord buttons. /devs installation now has
+Windows and macOS/Linux tabs, one horizontally scrollable command, right copy
+icon and aqua selected underline on a dark terminal surface. Removed duplicate
+install/launch blocks; requirements, installer inspection, unsigned-package and
+manual-download notices remain in a native disclosure. Windows one-line command
+downloads and invokes the existing script without execution-policy bypass;
+installers unchanged/not executed. Tabs support arrows/Home/End and accessible
+selection; copying uses the selected command and resets feedback on tab change.
+Eight Chromium width/theme cases pass both command copies, keyboard selection,
+single install pre, fixed-right copy and no root overflow. Local only, no push,
+release update, backend or credential changes.
+
+Mote Services integration (2026-12-07): /devs now leads with Okemo Services
+and coding with Lorne, uses established Satoshi350 heading/neutral surfaces/
+aqua pill actions and sun/moon control, and links sibling tools/account.
+Lorne footer includes Mote as fourth tool. Theme observes shared preference
+and OS changes. Download copy distinguishes public0.1.1 terminal auth/native
+selection from newer local browser-auth/app-selection preview; installers and
+auth handlers unchanged. Rust welcome adds Services above Mote, model/account
+and workspace, retaining mascot/greys and external-provider identity; help hint
+now Plan/Build instead of duplicate model.252 CLI unit tests, release build,
+36 website contracts (4 optional skips) and8 Chromium width/theme cases for
+branding/theme/copy/no-overflow/Lorne link pass. Screenshots reviewed.
+Inspector retains2 imagery/motion-floor failures and no-footage warning:
+existing screenshot-free download manual retained, no filler/all-green claim.
+Source/build only; installed launcher and public packages not updated, no push,
+backend restart, real account or credential mutation. Browser harness is
+/tmp/opencode/mote-services-check.cjs.
+
+Mote inline activity (2026-12-07): user wants thinking directly beneath
+submitted message. Activity now appended as ephemeral aqua transcript row,
+trailing blanks removed before it; no footer spinner. Composer stays bottom;
+activity scrolls with transcript and follows partial answers/tool output.
+New adjacency regression; dashboard tests/build started, install pending.
+
+Mote account metadata greys (2026-12-07): requested login/email hierarchy.
+Wide welcome uses separator RGB105,login150,email190; model/mascot unchanged.
+Clips text before ANSI generation. Five branding tests pass; release build
+started, installation pending its completion. Narrow plain layout retained.
+
+App-managed auto-copy (2026-12-07): user rejects shortcut/global Kitty setting.
+Dashboard now captures mouse drag/release, highlights frozen visible text,
+strips display ANSI, accounts for Unicode cell widths and sends selected text
+via OSC52 clipboard write on release. Wheel scroll handled in app; mouse
+capture disabled on normal exit. No clipboard reads/global config/new window.
+250 Rust tests and actual release PTY SGR mouse drag->OSC52 pass. Installed
+separate0.1.1-autocopy-preview; prior installs/credentials preserved. Physical
+Kitty clipboard acceptance and selection during active model/tool work remain
+unverified (idle composer event loop tested). Selection limited to visible rows.
+
+Same-window correction (2026-12-07): user rejects automatic new Kitty window.
+Removed automatic xterm-kitty routing in source/active installed launcher;
+plain mote now execs engine in existing terminal. Explicit mote --kitty remains
+opt-in. Native selection/inherited mouse-disable, F2 redraw pause and context
+fix retained; Ctrl+Shift+C uses Kitty native copy (auto-copy depends on existing
+Kitty config).17 auth tests pass including same-window/no-new-Kitty regression.
+
+Mote context/Kitty (2026-12-07): user reports agent-context400 and direct
+Kitty selection failure. Captured fixture actual CLI payload:57 tools,44k
+system chars,64k requested output; live capabilities context16384. Most eager
+context is35k Git diff. Okemo-only request transform omits eager diff with
+explicit inspect-tools notice; all project/safety instructions/tool schemas
+retained, max requested answer2048. Qwen tokenizer fixture context/catalog
+14841->6493 tokens. No claim every project/result fits or live real chat fixed.
+Direct no-arg xterm-kitty startup routes to scoped Mote Kitty window; recursion
+marker, clipboard-on-select, explicit left mouse maps; dashboard disables
+inherited mouse capture. F2 existing redraw pause. Kitty0.51.1 maps parse,17
+auth tests,249 Rust tests/build pass. Physical selection unverified. Installed
+separate0.1.1-context-kitty-preview; original versions/credentials preserved.
+No backend restart/change, real credential use or public package release.
+
+Mote logout/browser JSON fix (2026-12-07): /logout added to terminal commands,
+completion/help, reuses existing account revocation/local removal helper and
+stays open with model turns gated until /login. Failed revocation preserves
+saved credentials and reports retry. Environment keys cleared in this process
+only; parent-shell keys may reapply after restart. User reports expected value
+line1 col1: reproduced browser child stdout preceding private login JSON.
+Python redirect_stdout misses native child output; browser launch now redirects
+FD1 to devnull and restores it in finally. Red/green real child-process test,
+16 auth tests, optimized build and fixture logout/block/relogin PTY pass;
+248 Rust tests passed for logout before final friendly JSON-error wording.
+Installed separate 0.1.1-login-logout-preview and repointed local mote; older
+installations/real credentials unchanged. No real account logout/handoff or
+public package publication performed. Exact user trigger still unconfirmed.
+
+Mote in-screen login (2026-12-07): /login now invokes Python browser-auth
+helper through private captured stdout, opens existing Okemo Services/Mote
+approval page and returns to same terminal session. Interactive no-arg startup
+launches dashboard before probing saved/environment credentials; missing/failed
+account validation offers /login and blocks model turns. No password prompt,
+credential echo or saved-credential deletion. Explicit mote setup/provider and
+noninteractive behavior retained. 12 Python auth tests, 248 Rust unit tests,
+optimized build and fixture PTY startup/blocked-turn/login/status/exit pass.
+Installed separate ~/.local/share/mote-code/0.1.1-login-preview and repointed
+~/.local/bin/mote; browser-preview/original release preserved. No real account
+handoff tested, website/backend change or public release-package update.
+
+Runtime system date (2026-12-07): user asks today's date in the prompt.
+Backend ignores client system messages, so implementation is additive in
+../okemollm/train.py server_system_prompt, not saved website personality.
+Server-local ISO date is refreshed per request across all prompt paths.
+Four isolated actual-function rollover tests pass; full backend pytest missing.
+Website baseline npm 36 pass/4 skips; no website runtime edits/publication or
+service restart. Running backend still needs an approved serving-only restart.
+
+Mote five-minute expiry (2026-12-07): user clarifies sign-in attempt only,
+not idle/total authenticated-session logout. CLI already waited 300 seconds;
+deadline now starts before browser launch and each callback checks it strictly,
+rejecting callbacks at/after five minutes. Installed browser-preview launcher
+patched identically; successful sessions/credentials/backend unchanged.
+Nine stdlib auth tests pass including exact-deadline and browser-launch timing.
+Browser page can remain open after expiry but cannot complete the expired CLI
+attempt; restart with mote login. Public release packages not updated.
+Prior viewport-centering GitHub Pages deployment 47725580819 succeeded.
+
+Login viewport centering (2026-12-07): user still reports off-middle card.
+Live Lorne/Astra at 1440x1800 reproduce center y=1237 rather than 900: the
+in-flow language corner creates a second auto grid row. Mote direct approval
+already centers. Shared login body now flex-centers its shell; language corner
+is out of flow at top-right and footer sits below the card without shifting
+its midpoint. Symmetric padding preserves reachable short-window content.
+Google-style two-column layout and Services branding/auth handlers retained.
+/tmp/opencode/login-center.cjs fails before and passes 36 route/theme/viewport
+cases after; five Mote auth browser cases pass. Tall screenshot reviewed.
+Scoped main commit 1dddca4 pushed without force; deployment pending.
+
+Login alignment correction (2026-12-07): user rejects centered single-column
+desktop and clarifies previous Google-style layout with vertical centering.
+Restored 860px two-column desktop, left-aligned copy and separated actions;
+card align-items:center aligns both column midpoints. Phone remains stacked.
+Okemo Services branding retained on all three routes. 18 route/width/theme
+checks pass including equal desktop column centers/no overflow; desktop Mote
+and dark phone Lorne captures reviewed. Scoped 4c0096b pushed to main without
+force; deployment not yet verified. Authentication logic/credentials unchanged.
+
+Login centering (2026-12-07): user requests Okemo Services above the product
+on every login page and centered alignment. Astra/Lorne/Mote approval now use
+one 520px single-column card, centered intro/actions/footer, wrapping account
+status and spaced approval pane; form labels/inputs retain readable left alignment.
+Existing auth handlers and saved credentials unchanged. 24 width/theme/page
+geometry checks pass (320/390/768/1440, light/dark); five mocked Mote handoff
+cases pass; publication npm 36 pass/4 skips. Screenshots reviewed. Scoped
+publication e476dd2 pushed without force atop latest main 58da634; deployment
+verification pending. No newly reproduced functional browser-auth failure from
+the supplied layout screenshot; real account exchange remains user-verification.
+
+Memory inference follow-up (2026-12-07): exact send-path regression reproduced
+"integrate 3x^2" producing "okemovail likes math" despite quoted task evidence.
+Eligibility booleans plus substring evidence did not establish the fact itself.
+Client now requires normalized fact/evidence equality; model must copy the
+explicit personal disclosure verbatim, not infer or paraphrase it. Casual/multilingual
+disclosures remain eligible without Remember/Save trigger words; Save still needs
+approval. Existing saved data is not edited. Context selection reserves room for
+rules; utils cache tag memory-extractive-153. Math/ownership/occupation/inferred
+preference regressions added. User explicitly selects all accumulated website
+changes to live main; publication snapshot starts at fresh origin/main and merges
+local website changes, retaining newer Mote installers/workflows and adding browser
+auth pages. Local permissions, screenshots, scratch and caches excluded. Local
+8771 preview restored. Publication npm: 36 pass/4 optional skips; local served
+contract: 36 pass/3 skips before final added inference-case test. Publication
+Chromium phone/desktop SSE proves inferred math rejection and disclosure consent
+without saving. UUID, Memories dark, reply actions, Word ruler and Mote auth pass.
+Language harness expects retired Word picker; remaining nine routes pass with
+that obsolete case omitted. Changed JS syntax/whitespace pass; newer published
+Mote installer/workflow bytes unchanged. Push/deployment not yet verified.
+Publication result: non-force main push succeeded at
+58da634437ae90fabaf0a277bf76a409db004915; git ls-remote confirms it. Concurrent
+Mote auth commits 2740d80/34b568e were merged, retaining clean-URL backend guard
+and auth-2 cache tag. Final snapshot npm 36 pass/4 skips and phone/desktop memory
+browser checks pass again. Live utils request returned HTTP 403; deployment
+completion is not verified. Local working tree remains preserved on its branch.
+
+Mote browser authentication (2026-12-07): added devs/auth.html + auth.js using
+existing Satoshi/neutral/aqua login styling. Fixed Okemo API origin, validated
+loopback/state/PKCE input, explicit account approval and same-origin AI/login
+return. Only one-use PKCE code reaches callback; no session token in URLs.
+AI login uses fixed backend for Mote returns and no-referrer; cache tag bumped.
+Five isolated Chromium checks pass: 390/1440 both themes, no overflow, no silent
+approval, valid handoff, invalid redirect rejection and signed-out return.
+npm 34 pass/4 optional skips; CLI 7/backend isolated 17 pass. Screenshots use
+fixture accounts. Local only: no real account writes, backend restart/migration,
+website publication, new release or installed-launcher update. Published 0.1.1
+still uses terminal sign-in until coordinated activation/package update.
+
+Mote download (2026-12-06): user requests fourth Home tool, /devs and curl
+installation. Added Mote Code tool/footer links and EN/HK/JA Home copy, two-column
+desktop tool grid, standalone Satoshi/aqua /devs manual and copy command.
+Linux x86-64 0.1.0 preview requires glibc >=2.39/Python 3; installer verifies
+SHA-256/archive paths, needs no sudo, refuses existing installs and does not
+authenticate. Binary, modified source and upstream MIT notice accompany release.
+Credentials remain private plaintext; provider support is OpenAI-compatible,
+Plan disables tools. No Windows/macOS/ARM binaries or live model tool accuracy
+claim. Isolated installer/launcher tests, four auth tests, 248 serialized isolated
+CLI tests and publication-snapshot npm 24 pass/4 optional skips pass. Chromium
+320/390/768/1440 both themes verifies no root overflow, copy/theme/four tools;
+no-JS command remains. Shared theme-transition contrast race fixed with scoped
+immediate theme colors; final dark desktop/light phone captures reviewed.
+Design intentionally remains a simple download manual without stock photos or
+decorative motion; inspector imagery/motion floors are not claimed passing.
+Publication uses a clean origin/main worktree to exclude unrelated local edits.
+Push, release download and live domain verification must be recorded separately.
+
+Globe theme follow-up (2026-12-06): user requests fix and push. Actual
+non-webdriver Home reproduction catches a newer local charcoal/white override
+that freezes the globe face across themes. Header globe and engine return clone
+now use header theme fill/ink and explicit --liquid-design-color, preventing the
+engine foreground from retaining initialization color. Regression now checks SVG
+stroke with real animation enabled, rather than only button ancestor color.
+Publish only this scoped Home/Labs CSS and cache tags (globe-theme-146), preserving
+unrelated ongoing Word/chat/language edits; no backend/GPU/account mutations.
+Exact staged CSS (excluding the unrelated local overrides) passes Home/Labs at
+390/1440px for actual SVG stroke, face fill, dark reload and light reversal.
+Existing header fill/accessibility rules retained; fix explicitly supplies theme
+ink to the animation engine's foreground and return clone. Local harness ignored.
+
+Word reference ruler (2026-12-06): user rejects extra page-settings toolbar,
+supplies Google Docs ruler reference, requests heading document tags. Removed
+that row and its update handler; paper size label opens retained Page setup.
+Added centimetre ticks and blue left/right page-margin sliders: pointer capture
+previews validated 0.1cm edits, release saves, cancellation restores, keyboard
+arrows/Shift adjust 0.1/0.5cm with accessible values. These edit page margins,
+not paragraph/first-line indents. H1/H2/H3 tags derive safely from actual editor
+headings and navigate caret without modifying content; update on DOM edits.
+Ruler/tags excluded from print. tests/word-ruler.cjs passes 390/1440 both themes
+drag/keyboard/reload/heading navigation/B4 ISO/print isolation. Phone remains
+responsive, not physical print-scale rendering; actual touch/Safari unverified.
+Asset word-ruler-152; local only/unpublished. Prior flat rerun completed nine
+cases before user interrupted final 1440-dark case; not claimed ten passing
+for that interrupted run.
+
+Word page setup (2026-12-06): user requests editable margins/paper, closer
+to Google Docs. Document actions now opens native Page setup dialog for
+A4/Letter/Legal/A3/A5, portrait/landscape and four cm margins. Apply validates
+finite bounds and >=4cm writing space, saves per-document pageSetup without
+discarding existing record fields; Cancel/Escape isolates drafts. Legacy/new
+documents default A4/2cm. Desktop sheet follows physical proportions; phone
+insets are capped for readable editing, not a scaled print preview. Validated
+dimensions generate named @page size/margins for every printed page; app chrome
+stays hidden and paper padding is removed in print. Editable @page margins
+supersede zero-margin browser-header suppression below: users must disable
+browser Headers and footers; website cannot universally force this setting.
+tests/word-page-setup.cjs passes 390/1440 both themes for apply/reload/validation/
+Cancel/Escape/no overflow/clean print and PDF generation; ten Word flat cases
+still pass. Not full Google Docs pagination/rulers/font controls, physical
+printer/Safari or independently verified multipage layout. New dialog labels
+remain English under the existing partial-translation scope. Assets
+word-page-setup-150; local only, no real document/account mutation/publication.
+
+Word clean printing (2026-12-06): user requests no top/bottom remarks.
+Print hides app header/ribbon/statistics/assistant/menus/toast; named Word
+@page has zero margins to suppress browser margin headers where supported,
+with 20mm internal document inset. White paper/black ink in either theme,
+no placeholder or screen-height minimum; print transitions disabled to avoid
+capturing an intermediate dark fill. tests/word-print.cjs passes both themes
+computed print geometry/visibility/color and generates PDFs. Browser print
+dialog Headers and footers remains browser-controlled, not universally forced
+off by JS/CSS. Assets word-print-149; local only/unpublished, no real documents
+printed or modified; physical printer/Safari/multipage output unverified.
+
+Word inherits Home language (2026-12-06): user removes Word's translation
+button and requests Home's language instead. Shared page translator still
+captures Word labels/placeholder but skips creating its selector; existing
+vail_home_language startup and storage-event synchronization remain active.
+Other pages' selectors unchanged. Removed status-bar space reserved for globe.
+tests/word-home-language.cjs passes 390/1440 saved JA startup, Home-origin
+language-key changes through HK/EN/JA, reload, no picker and document/title
+isolation (isolated browser state; storage changes emulate Home preference).
+Word flat suite still passes five widths/both themes. Asset word-home-language-148;
+local only, no publication or real document/account changes. Supersedes Word
+globe retention in the preceding parity note.
+
+Word tool parity (2026-12-06): user requests Word match the other tools.
+Word now uses Astra's neutral Satoshi light/dark tokens, aqua selected/send
+controls, 44px native toolbar actions and a flat rounded desktop document.
+Removed Word's old glass adapter/runtime loads; shared SiteLanguage still loads
+the unchanged Options engine solely for its globe animation. Added sun/moon
+theme action using existing vail_theme; editor IDs, save/exports/AI logic remain.
+tests/word-flat.cjs passes five widths (320/390/768/900/1440) both themes for
+editing/Bold/save/reload, no overflow, native controls, theme reversal, menu
+Escape and mocked assistant-error recovery. Word-only shared animation cases
+pass 390/1440 actual non-webdriver opening/reverse/deferred locale/keyboard/
+reduced motion. npm 34 pass/4 optional skips; JS syntax passes. Desktop light
+and phone dark captures reviewed; fixture text only, no real document/account
+or model writes. Legacy Word glass/focus harness retains obsolete glass and
+server-root assumptions, not claimed passing. Assets word-flat-147, local only;
+no publication/backend edits, physical Safari/touch or full translation claim.
+
+Shared language animation (2026-12-06): user requests same animation as Home
+on all existing page globe selectors. SiteLanguage now loads/reuses unchanged
+portable Home Options engine, mounts matching 44px globe/216px blur-only sheet,
+and keeps no-stretch trigger. Native selects stay as handler/data and failure
+fallback; visible animated rows dispatch existing change only after reverse
+settles, avoiding translated neighbour anchor shifts. Escape restores focus
+after hidden trigger returns. Shared CSS overrides later-loaded engine demo
+geometry/ink and expands inward on Astra results. Home/Labs unchanged.
+tests/site-language-animation.cjs passes actual non-webdriver expand/collapse,
+deferred JA copy, menu bounds, keyboard Escape/focus and reduced-motion for ten
+routes at 390/1440. Globe locale/theme suite also passes; npm 34 pass/4 optional
+skips. Asset language-animation-all-146. Local only/unpublished; no account
+writes, engine source changes, new standalone-demo translations or chat Settings
+segment conversion. Physical Safari/touch animation remains unverified.
+
+Language globe all existing page selectors (2026-12-06): user corrects scope
+to all pages, not Home only. Labs animated trigger shares charcoal/white recipe;
+shared SiteLanguage wraps native selects with same 44px circle/22px globe,
+preserving native keyboard/touch language menus and existing change handlers.
+Late-created Word/legal/Goals/Research/Manage selectors mount explicitly.
+Browser checks pass Home/Labs 390/1440 both themes and account/search/two login/
+Word/Goals/Research/Manage/Privacy/Terms 390 both themes through EN/HK/JA/EN.
+Existing chat Settings language segments and untranslated standalone demos not
+converted into new translation interfaces. Assets language-globe-all-145;
+local only, no publication/account writes or claim of full-site translation.
+
+Home language globe parity (2026-12-06): user supplies charcoal circle/white
+globe reference and requests consistent Home language button across languages.
+Home closed material now #395354 with #f5f5f5 globe in both themes/all locales;
+existing 44px circle/22px globe, dropdown theme, translations and controller
+motion retained. Forced colors uses system button colors. Actual menu selection
+regression passes EN/HK/JA/EN on 390/1440 both themes for fill/ink/dimensions
+and selected locale. CSS asset home-language-globe-144. Home only, local only,
+no publication or account/profile changes.
+
+Sidebar dark colors (2026-12-06): user reports white Load More and unreadable
+username. Isolated light-OS/dark-site browser reproduces near-white fill and
+near-black username. Scoped history-load-more uses site surface/ink tokens
+including hover/focus; sidebar-user-name uses primary ink without depending
+on Tailwind OS variants. Layout/profile data/pagination handlers unchanged.
+tests/sidebar-dark-colors.cjs passes 390/1440 dark/light/dark reversal and actual
+Load More expansion to 25 fixture rows; npm 34 pass/4 optional skips. Assets
+sidebar-dark-colors-143; local only, no publication or real account writes.
+
+Deferred new-chat UUID (2026-12-06): user corrects initial URL behavior:
+untouched chats use chat=newchat, no UUID/document until first submitted prompt.
+State/reset/active-delete now use sentinel; save skips unsent sentinel (including
+unsent Canvas workspace). Real nonempty send allocates UUID and updates URL,
+then saves submitted history before model wait. Boot loads existing stored IDs
+but missing documents return to newchat, superseding empty UUID retention below.
+Browser regression passes no UUID on reset, actual send allocation, distinct IDs,
+saved reload/switch/legacy URLs and q one-time handoff; isolated model-failure
+fixture, no live account/model writes. npm 34 pass/4 skips. Assets
+newchat-deferred-142; local only, no publication/backend changes.
+
+Chat UUID refresh (2026-12-06): user requests unique chat UUIDs and refresh
+returning to the active conversation. Existing createId already generates
+UUIDs; missing URL sync was the gap. syncChatUrl replaces current URL's chat
+parameter on save/load/new/active-delete/switch while preserving other params,
+hash/history state. Boot restores existing documents by their unchanged IDs,
+including legacy IDs; valid v4 IDs without documents retain empty-chat identity,
+not fabricated saved messages. Landing q is removed once while retaining chat
+UUID. Isolated IndexedDB/mocked API browser test passes unique IDs, empty/saved
+reload, switching, legacy IDs, settings/hash and one-time q handoff. npm 34 pass/
+4 skips after exact asset assertions updated; assets chat-uuid-141. Local only,
+no publication/backend/real account changes or live cloud persistence proof.
+
+Reply actions tighter (2026-12-06): user requests further tightening. Assistant
+action targets now 36px rather than 44px with 16px glyphs, zero gaps and -10px
+ink-aligned offset; minimum row width 144px. Sources retains its wider target.
+CSS asset reply-actions-tight-140; local only, handlers/data unchanged.
+
+Reply action spacing (2026-12-06): user flags spacing after bottom-row change.
+Removed extra 6px top/4px inter-button gaps; -13px target offset aligns 18px
+Copy glyph with reply ink while retaining nonoverlapping 44px targets. Row
+minimum 176px prevents four actions wrapping merely because reply is short;
+viewport cap retained. Expanded bottom-actions browser test verifies glyph
+alignment, contiguous spacing and zero extra top gap at four widths/both
+themes in rendered/completed-stream paths (waits for existing lane teardown).
+Pass; CSS asset reply-actions-spacing-139. Local only, no publication/data edits.
+
+Reply commands below AI text (2026-12-06): user requests Copy/Regenerate/
+feedback move down like an AI chat, replacing assistant floating action menu.
+chat-glass refresh now leaves assistant buttons beneath prose in normal flow
+for both full render and streaming completion; user-message menus unchanged.
+Scoped CSS shows always-visible neutral 44px icon actions, left-aligned with
+wrapping, accessible labels and keyboard focus; redundant inline timestamp
+hidden while existing date separators remain. Existing action handlers retained.
+tests/reply-actions-bottom.cjs passes 320/390/900/1440 both themes for bottom
+geometry, targets and actual button dispatch in both render paths (mock handlers,
+isolated fixtures/API). npm 34 pass/4 skips; scoped whitespace clean. Assets
+reply-actions-bottom-138. Local only, no publication or real chat/account writes.
+
+Memories remaining light controls (2026-12-06): user screenshot identifies
+empty-state bookmark and Close in dark chat. Earlier list regression covered
+populated rows only; expanded test reproduces near-white empty/locked icon
+under light OS/dark site. Generated memory-state-icon and modal memories-close
+now have explicit scoped .dark fills/ink, including Close hover/focus; Close
+also has an accessible label. Existing layout, accent Add/input and memory
+handlers/data unchanged. tests/memories-dark.cjs passes 390/1440 dark/light/dark
+for populated/empty/locked lists in Settings/modal and Close rest/hover, isolated
+fixtures/mocked API only. npm: 34 pass/4 optional skips; scoped whitespace clean.
+CSS asset memories-controls-dark-137. Local only, no publication/backend or
+real account changes.
+
+Semantic memory decisions (2026-12-06): user explicitly rejects phrase-gated
+Remember/Save detection; supersedes memory-intent-135's explicit-request-only
+policy below. Model now judges personal/durable/future-useful versus temporary,
+trivia, inferred, quoted, sensitive and opted-out content in the normal reply.
+Suggestions use structured JSON in remember tags with exact current-message
+evidence and boolean eligibility fields. Client validates schema/evidence/bounds/
+duplicates, not language-specific trigger words; plain/malformed tags fail closed.
+Save remains explicit; existing stored data/personality/manual controls unchanged.
+Save-only recovery remains bounded to one retry and never substitutes a canned
+acknowledgment for a substantive task. Assets memory-semantic-136; mocked tests
+prove contract/transport, not semantic classifier accuracy or live-model adherence.
+No extra classifier call on normal sends, backend edits/restarts or publication.
+
+Memory intent guard (2026-12-06): user reports ordinary phone comparisons
+becoming memory suggestions and save-only replies replacing answers. Canonical
+web frontend now opts suggestions in only for direct current-turn Remember/Save
+requests; accepted facts match user wording, and common credential labels are
+rejected. Saved context still reaches signed-in turns; existing saved facts,
+manual memory controls and personalities remain untouched. Tag-only and plain
+saving-question replies retry once on the same turn with original request
+controls; repeated failure reports a missing answer without inventing content.
+Explicit valid memory-only requests show approval instructions plus the card,
+never a false saved claim. Assets memory-intent-135. Deterministic mocked SSE
+regressions cover comparison rejection, grounding, opt-out, retry bounds and
+explicit approval; no live-model adherence or persistence proof. Local only,
+no copied-backend changes, service restart, publication or account mutation.
+
 GitHub contract diagnosis (2026-12-06): run 47609802321 failed because two
 tests unconditionally read ../okemollm, absent on hosted runners (ENOENT).
 The canonical preset assertion also had an outdated Cadence expectation;

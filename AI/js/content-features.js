@@ -20,7 +20,9 @@ window.applyContentFeatures = (el) => {
         if (window.updateUI) window.updateUI();
     }
 
-    const canvasOn = !window.ChatCodeWorkspace && window.canvasEnabled !== false;
+    const canvasOn = window.ChatCodeWorkspace
+        ? !!window.canvasEnabled || !!window.ChatCodeWorkspace.context()
+        : window.canvasEnabled !== false;
     let firstCodeForCanvas = null;
 
     el.querySelectorAll('pre').forEach(pre => {
@@ -46,16 +48,17 @@ window.applyContentFeatures = (el) => {
                 : lang === 'code' ? 'Code Artifact'
                 : (lang.charAt(0).toUpperCase() + lang.slice(1)) + ' Snippet';
 
-            const iconSvg = isDoc && feather.icons['file-text']
+            const iconSvg = window.canvasGlyph || (isDoc && feather.icons['file-text']
                 ? feather.icons['file-text'].toSvg({ class: 'w-5 h-5' })
                 : (feather.icons.code)
                 ? feather.icons.code.toSvg({ class: 'w-5 h-5' })
-                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+                : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>');
 
             const pill = document.createElement('button');
             pill.type = 'button';
             pill.className = 'canvas-pill' + (isGenerating ? ' generating' : '');
             pill.dataset.lang = lang;
+            pill.setAttribute('aria-label', 'Open ' + title + ' in Canvas');
             
             const formattedTime = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 
@@ -67,11 +70,16 @@ window.applyContentFeatures = (el) => {
                         <span class="canvas-pill-sub">${isGenerating ? 'Generating…' : formattedTime}</span>
                     </span>
                 </div>
-                ${isGenerating ? '' : '<span class="canvas-pill-open-btn">Open</span>'}
+                <span class="canvas-pill-open-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             `;
-            const captured = trimmed;
+            const captured = codeText;
             pill.addEventListener('click', () => {
                 if (window.openCanvas) window.openCanvas(captured, lang);
+                if (!pill.classList.contains('generating')) {
+                    window.ActionWave?.play(pill, pill.querySelector('.canvas-pill-open-btn'), {
+                        content: pill.querySelector('.canvas-pill-left-content')
+                    });
+                }
             });
             pre.replaceWith(pill);
             return;
@@ -108,7 +116,7 @@ window.applyContentFeatures = (el) => {
         const openBtn = document.createElement('button');
         openBtn.type = 'button';
         openBtn.className = 'code-copy-btn code-open-canvas-btn';
-        openBtn.textContent = 'Open in editor';
+        openBtn.innerHTML = (window.canvasGlyph || '') + '<span>Open in Canvas</span>';
         openBtn.setAttribute('aria-controls', 'canvas-container');
         openBtn.onclick = () => window.openCanvas(codeText, lang);
         header.querySelector('.code-header-right').appendChild(openBtn);

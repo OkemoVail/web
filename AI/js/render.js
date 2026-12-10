@@ -9,6 +9,7 @@ window.render = () => {
         const greeting = window.__currentRandomGreeting || "How can I help you today?";
         if (window.els.greeting) window.els.greeting.innerText = greeting;
         window.els.chatMsgs.innerHTML = "";
+        window.refreshFactChecks?.();
         window.updateChatTitleDisplay(null);
         return;
     }
@@ -96,8 +97,9 @@ window.render = () => {
             // "Lorne is thinking". Shown before any tokens arrive (replaces
             // the old "Thinking…" placeholder + duplicate generating header).
             if (responseText === null && isLast && window.isGenerating) {
-                const label = window.thinkingLabel ? window.thinkingLabel() : 'Lorne is thinking';
-                contentHtml = `<div class="thinking-container"><span class="thinking-text-gradient">${label}</span></div>`;
+                const label = window.searchActivityActive ? 'searching the web...' :
+                    (window.thinkingLabel ? window.thinkingLabel() : 'Lorne is thinking');
+                contentHtml = `<div class="thinking-container" role="status"><span class="thinking-text-gradient">${label}</span></div>`;
             } else if (responseText) {
                 const { thought, content } = window.parseThought(responseText);
                 if (thought) {
@@ -108,22 +110,24 @@ window.render = () => {
                                 <i data-feather="chevron-down" class="w-3 h-3 transition-transform duration-200 chevron-icon" style="transform: rotate(0deg)"></i>
                             </button>
                             <div class="thought-content" inert>
-                                <div class="thought-body whitespace-pre-wrap">${thought.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                                <div class="thought-body">${window.renderThought(thought)}</div>
                             </div>
                         </div>`;
                 }
                 contentHtml += `<div class="main-response-content">${marked.parse(window.sanitizeText(content.replace(/<\/(?:think|thought)>/gi, '')))}</div>`;
             }
 
+            contentHtml += window.canvasReplyButton?.(pairIdx) || '';
             aiRow.innerHTML = `
-                <div class="ai-bubble-container group">
+                <div class="ai-bubble-container group" data-fact-check-pair="${pairIdx}">
                     <div class="prose-target">${contentHtml}</div>
                     ${(responseText && (!isLast || !window.isGenerating)) ? `
                     <div class="ai-msg-actions">
                         <div class="ai-actions-left">
                             <button onclick="window.copyMsg(${pairIdx}, this)" class="ai-action-btn" title="Copy"><i data-feather="copy" class="w-4 h-4"></i></button>
                             <button onclick="window.regenMsg(${pairIdx})" class="ai-action-btn" title="Regenerate"><i data-feather="rotate-cw" class="w-4 h-4"></i></button>
-                            ${(sources && sources.length) ? `<button onclick="window.showSources(${pairIdx})" class="ai-action-btn sources-btn" title="View ${sources.length} sources"><i data-feather="link" class="w-4 h-4"></i><span class="sources-count">${sources.length}</span></button>` : ''}
+                            ${window.factCheckButton?.(pairIdx) || ''}
+                            ${window.sourcesButton(pairIdx)}
                         </div>
                         <div class="ai-actions-right">
                             <button onclick="window.sendFeedback(${pairIdx}, 'good', this)" class="ai-action-btn feedback-btn" style="${feedback === 'good' ? 'color:#22c55e' : ''}" title="Good response"><i data-feather="thumbs-up" class="w-4 h-4"></i></button>
@@ -135,10 +139,17 @@ window.render = () => {
                 </div>
             `;
             window.els.chatMsgs.appendChild(aiRow);
+            if (isLast && window.isGenerating && responseText) {
+                const disclosure = aiRow.querySelector('.thought-container');
+                if (disclosure) window.syncThoughtStatus(disclosure, window.isInsideThought(responseText), window.parseThought(responseText).thought || '');
+            }
             window.applyContentFeatures(aiRow);
+            window.linkReplySources(aiRow, pairIdx);
         }
     });
 
+    window.refreshFactChecks?.();
+    window.refreshToolActivity?.();
     feather.replace({ 'stroke-width': 2, 'width': 16, 'height': 16 });
     window.refreshChatActionGlass?.(window.els.chatMsgs);
     if (!window.isGenerating) {

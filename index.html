@@ -27,10 +27,10 @@
       document.documentElement.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
       // Fresh visits stay English; restore an explicit HK choice before CSS paints.
       let language;
-      try { language = localStorage.getItem('vail_home_language'); } catch (_) {}
-       document.documentElement.dataset.homeLanguage = ['zh-Hant', 'ja'].includes(language) ? language : 'en';
+      try { language = localStorage.getItem('vail_chat_language_mode') === 'zh-classical' ? 'zh-classical' : localStorage.getItem('vail_home_language'); } catch (_) {}
+       document.documentElement.dataset.homeLanguage = language === 'zh-classical' ? 'zh-Hant' : ['zh-Hant', 'ja'].includes(language) ? language : 'en';
        if (language === 'ja') document.documentElement.lang = 'ja';
-      if (language === 'zh-Hant') {
+      if (['zh-Hant', 'zh-classical'].includes(language)) {
         document.documentElement.lang = 'zh-Hant-HK';
         const font = document.createElement('link');
         font.rel = 'preload';
@@ -43,11 +43,11 @@
     })();
   </script>
    <link rel="stylesheet" href="liquid-design/liquid-design.css?v=20261204-home-japanese-1">
-    <link rel="stylesheet" href="src/site.css?v=20261206-globe-theme-146">
+    <link rel="stylesheet" href="src/site.css?v=20261206-mote-devs-1">
    <script src="src/home-labs-transition.js?v=20261204-labs-languages-10"></script>
   <script defer src="src/home-noise.js?v=20261205-home-full-field-92"></script>
    <script defer src="liquid-design/liquid-design.js?v=20261204-home-japanese-1"></script>
-   <script defer src="src/home-language.js?v=20261205-home-clear-108"></script>
+   <script defer src="src/home-language.js?v=20261208-site-classical-182"></script>
    <script defer src="src/home-account.js?v=20261205-account-return-120"></script>
   <script defer src="src/home-flat.js?v=20261205-home-clear-108"></script>
 </head>
@@ -169,6 +169,11 @@
               <p data-home-copy="wordStory">Start writing on a page, format your document and bring Lorne in when you want help with a passage. The document stays at the centre.</p>
               <a href="/word/index.html"><span data-home-copy="wordAction">Write in Word</span> <span aria-hidden="true">↗</span></a>
             </article>
+            <article>
+              <h3 translate="no">Mote Code</h3>
+              <p data-home-copy="moteStory">Bring your project to the terminal. Plan a change with Mote, then build with the Claw coding engine and your chosen model.</p>
+              <a href="/devs/"><span data-home-copy="moteAction">Get Mote Code</span> <span aria-hidden="true">↗</span></a>
+            </article>
           </div>
         </section>
       </div>
@@ -180,6 +185,7 @@
           <a href="/AI/" translate="no">Lorne</a>
           <a href="/search/" translate="no">Astra</a>
           <a href="/word/index.html" translate="no">Word</a>
+          <a href="/devs/" translate="no">Mote Code</a>
         </div>
         <div class="hp-footer-group">
           <h2 data-home-copy="lab">From the lab</h2>

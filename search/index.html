@@ -17,7 +17,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23143b38' stroke-width='1.6'/%3E%3Cpath d='m16 8-2.5 5.5L8 16l2.5-5.5Z' fill='none' stroke='%23143b38' stroke-width='1.6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../src/site.css?v=20261206-astra-mobile-space-125">
+<link rel="stylesheet" href="../src/site.css?v=20261210-astra-cli-189">
 
 </head>
 <body data-page="search">
@@ -62,6 +62,22 @@
     </div>
   </section>
   <button class="skuo skuo-neutral tour-replay" id="tour-replay" type="button" aria-label="Replay Astra tour" hidden>Replay tour</button>
+  <details class="astra-cli" id="astra-cli">
+    <summary>Astra CLI — search to a text file</summary>
+    <h2>Astra CLI</h2>
+    <p>Astra search from your terminal. Save titles, source links and excerpts as UTF-8 text using curl. No installation or API key required.</p>
+    <h3>macOS / Linux</h3>
+    <pre><code>curl --fail --show-error --get 'https://api.okemovail.com/search' \
+  --data-urlencode 'q=Python documentation' \
+  --output astra-results.txt</code></pre>
+    <h3>Windows PowerShell</h3>
+    <pre><code>curl.exe --fail --show-error --get "https://api.okemovail.com/search" --data-urlencode "q=Python documentation" --output astra-results.txt</code></pre>
+    <p>Replace the query with your question. The file is saved in your current folder; choose a new filename to avoid replacing an existing file. Omit <code>--output astra-results.txt</code> to print results in your terminal.</p>
+    <h3>More results</h3>
+    <p>Add <code>--data-urlencode 's=15'</code> for the next offset. Offsets from 0 to 180 and queries up to 1,024 characters are supported. Each request exports one results page, not the full index.</p>
+    <p><a href="https://api.okemovail.com/search?q=Python%20documentation">Download an example text search</a>. For scripts that need structured data, use <code>/api/search?q=...</code> for JSON.</p>
+    <p>This searches Astra, not files on your computer. Queries are sent to the API; the export does not create a server-side file. Empty searches say “No results.” HTTP failures produce a nonzero curl exit code. Excerpts are retrieved evidence, not a generated AI answer or a guarantee of current facts.</p>
+  </details>
   <footer class="foot">Astra by <a href="../index.html">Okemo</a></footer>
 </main>
 
@@ -144,9 +160,10 @@
 <script src="../src/motion.js"></script>
 <script src="astra-helpers.js?v=20261204-astra-google-auth-4"></script>
 <script src="../AI/js/cloud-storage.js?v=20261204-astra-profile-sync-8"></script>
-<script src="../src/site-language.js?v=20261205-site-languages-122"></script>
+<script src="../src/site-language.js?v=20261208-site-classical-182"></script>
 <script src="../src/site-language-copy.js?v=20261205-site-languages-121"></script>
 <script src="../src/site-language-app-copy.js?v=20261205-site-languages-121"></script>
-<script src="astra.js?v=20261205-site-languages-122"></script>
+<script src="live-data.js?v=20261208-weather-icons-174"></script>
+<script src="astra.js?v=20261208-site-classical-182"></script>
 </body>
 </html>

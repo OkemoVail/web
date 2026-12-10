@@ -29,11 +29,62 @@
     <!-- Monaco Editor -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
 
-    <link rel="stylesheet" href="../src/site.css?v=20261206-memories-dark-132">
+    <link rel="stylesheet" href="../src/site.css?v=20261209-action-light-186">
     <script src="../src/glass-navigation.js?v=20261012-native-chat"></script>
-    <script defer src="js/plain-controls.js?v=20261204-menu-reverse-43"></script>
+    <script defer src="js/plain-controls.js?v=20261207-settings-align-166"></script>
     
 
+    <style id="canvas-pill-styles">
+        /* Capsule pills with a round action button (Canvas demo style). */
+        [data-page="chat"] .canvas-reply-pill,
+        [data-page="chat"] .canvas-pill,
+        [data-page="chat"] .canvas-activity-pill,
+        [data-page="chat"] .mem-consent-card {
+            border-radius: 999px;
+        }
+        [data-page="chat"] .canvas-reply-pill,
+        [data-page="chat"] .canvas-activity-pill {
+            display: flex; align-items: center; gap: 12px;
+            width: 100%; max-width: 520px; min-height: 56px; box-sizing: border-box;
+            margin: 0.8rem 0; padding: 0 8px 0 20px;
+            border: 1px solid rgba(0, 0, 0, .08); background: rgba(0, 0, 0, .03);
+            color: var(--text-primary); font: inherit; text-align: left;
+        }
+        .dark [data-page="chat"] .canvas-reply-pill,
+        .dark [data-page="chat"] .canvas-activity-pill { border-color: rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .04); }
+        [data-page="chat"] .canvas-reply-pill { cursor: pointer; transition: background .2s ease; }
+        [data-page="chat"] .canvas-reply-pill:hover { background: rgba(0, 0, 0, .05); }
+        .dark [data-page="chat"] .canvas-reply-pill:hover { background: rgba(255, 255, 255, .06); }
+        [data-page="chat"] .canvas-reply-pill-content { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+        [data-page="chat"] :is(.canvas-reply-pill-label, .canvas-activity-label) { color: var(--accent-color); font-weight: 600; font-size: 13px; flex-shrink: 0; }
+        html:not(.dark) [data-page="chat"] :is(.canvas-reply-pill-label, .canvas-activity-label) { color: color-mix(in srgb, var(--accent-color) 55%, #000); }
+        [data-page="chat"] .canvas-reply-pill-text { color: var(--text-secondary); font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+        [data-page="chat"] :is(.canvas-reply-pill-go, .canvas-pill .canvas-pill-open-btn) {
+            display: grid; place-items: center; flex-shrink: 0;
+            width: 40px; height: 40px; padding: 0; border-radius: 50%;
+            background: var(--accent-color); color: var(--accent-contrast, #fff);
+            transition: transform .32s cubic-bezier(.3, 1.6, .5, 1), filter .2s;
+        }
+        [data-page="chat"] .canvas-pill { padding: 8px 8px 8px 12px; }
+        [data-page="chat"] .canvas-reply-pill:active .canvas-reply-pill-go { transform: scale(.92); filter: brightness(.9); transition-duration: .07s; }
+        /* Shown while the model writes into Canvas. */
+        [data-page="chat"] .canvas-activity-pill { gap: 12px; }
+        [data-page="chat"] .canvas-activity-text {
+            font-size: 14px; font-weight: 500;
+            background: linear-gradient(90deg, var(--text-secondary, #888) 20%, var(--accent-color) 50%, var(--text-secondary, #888) 80%);
+            background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: canvas-activity-shimmer 1.6s linear infinite;
+        }
+        [data-page="chat"] .canvas-activity-pill .canvas-activity-icon { display: grid; place-items: center; margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--accent-color) 18%, transparent); color: var(--accent-color); }
+        [data-page="chat"] .canvas-activity-pill .canvas-activity-icon svg { width: 18px; height: 18px; }
+        @keyframes canvas-activity-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+        /* Memory card: capsule with pill buttons. */
+        [data-page="chat"] .mem-consent-card { padding: 6px 6px 6px 18px; }
+        [data-page="chat"] .mem-consent-card .mem-consent-btns button { border-radius: 999px; }
+        @media (prefers-reduced-motion: reduce) {
+            [data-page="chat"] .canvas-activity-text { animation: none; color: var(--text-secondary); background: none; }
+        }
+    </style>
     <style id="dynamic-accent-styles">
         :root {
             /* Dynamic accent — JS in settings.js updates --accent-color for user customization */
@@ -447,12 +498,12 @@
                         <div id="settings-submenu-wrap" data-liquid-design-component="options"
                             data-liquid-design-menu-direction="up">
                             <button type="button" data-liquid-design data-liquid-design-toggle="settings-submenu"
-                                title="Settings" aria-label="Settings" aria-controls="settings-submenu"
+                                title="Settings" aria-label="Settings" aria-haspopup="menu" aria-controls="settings-submenu"
                                 aria-expanded="false" class="sb-icon-btn">
                                 <i data-feather="settings" class="w-[1.3rem] h-[1.3rem]"></i>
                             </button>
-                            <div id="settings-submenu" role="menu" aria-label="Settings shortcuts" hidden inert>
-                                <button type="button" role="menuitem" data-liquid-design onclick="window.openSettingsTo('general')"><i data-feather="sliders"></i><span data-t="tab_general">General</span></button>
+                            <div id="settings-submenu" class="chat-shortcut-menu" role="menu" aria-label="Settings shortcuts" hidden inert>
+                                <button type="button" role="menuitem" data-liquid-design onclick="window.openSettingsTo('general')"><i data-feather="sliders"></i><span>General</span></button>
                                 <button type="button" role="menuitem" data-liquid-design onclick="window.openSettingsTo('profile')"><i data-feather="user"></i><span data-t="btn_profile">Profile</span></button>
                                 <button type="button" role="menuitem" data-liquid-design onclick="window.openPersonality()"><i data-feather="smile"></i><span>Personality</span></button>
                                 <button type="button" role="menuitem" data-liquid-design onclick="window.openSettingsTo('memories'); window.renderMemoriesTab();"><i data-feather="bookmark"></i><span>Memories</span></button>
@@ -699,7 +750,7 @@
                                     role="img" aria-label="Canvas enabled" title="Canvas enabled"
                                     class="w-6 h-6 flex items-center justify-center rounded-sm"
                                     style="display:none; color: var(--accent-color); background: var(--accent-tint)">
-                                    <i data-feather="layout" class="w-3.5 h-3.5"></i>
+                                    <span data-canvas-icon aria-hidden="true"></span>
                                 </span>
                             </span>
                         </button>
@@ -713,7 +764,7 @@
                                 <span data-t="btn_search">Search</span>
                             </button>
                             <button id="canvas-toggle-btn" type="button" role="menuitemcheckbox" onclick="window.toggleCanvasSetting()" aria-checked="false" title="Enable Canvas mode for model replies without opening the editor">
-                                <i data-feather="layout" aria-hidden="true"></i>
+                                <span data-canvas-icon aria-hidden="true"></span>
                                 <span data-t="btn_canvas">Canvas</span>
                             </button>
                         </div>
@@ -721,7 +772,7 @@
 
                     <div id="composer-active-tools" aria-label="Enabled tools" hidden>
                         <button id="composer-canvas-chip" type="button" aria-label="Disable Canvas" onclick="if (window.canvasEnabled) window.toggleCanvasSetting()" hidden>
-                            <span class="composer-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 9v12" /></svg></span>
+                            <span class="composer-tool-icon" data-canvas-icon aria-hidden="true"></span>
                             <span data-t="btn_canvas">Canvas</span>
                             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
                         </button>
@@ -801,19 +852,23 @@
     </aside>
 
     <!-- MODULAR JAVASCRIPT SYSTEM -->
-    <script src="js/state.js?v=20261204-chat-reasoning-28"></script>
-    <script src="js/utils.js?v=20261205-memory-efficiency-124"></script>
+    <script src="js/state.js?v=20261206-newchat-deferred-142"></script>
+    <script src="js/utils.js?v=20261210-memory-ack-190"></script>
+    <script src="js/memory-review.js?v=20261210-memory-find-193"></script>
     <script src="js/storage.js"></script>
     <script src="js/cloud-storage.js?v=20261009-startup"></script>
     <script src="js/modals.js?v=20261204-delete-motion-64"></script>
-    <script src="js/i18n.js?v=20261205-site-languages-121"></script>
-    <script src="../src/site-language.js?v=20261205-site-languages-122"></script>
+    <script src="js/i18n.js?v=20261208-classical-language-181"></script>
+    <script src="../src/site-language.js?v=20261208-site-classical-182"></script>
     <script src="../src/site-language-copy.js?v=20261205-site-languages-121"></script>
     <script src="../src/site-language-app-copy.js?v=20261205-site-languages-122"></script>
-    <script src="js/site-language-bridge.js?v=20261205-site-languages-122"></script>
+    <script src="js/site-language-bridge.js?v=20261208-site-classical-182"></script>
     <script src="js/theme.js?v=20261204-settings-segments-38"></script>
-    <script src="js/thought.js?v=20261204-thought-status-36"></script>
-    <script src="js/content-features.js?v=20261206-canvas-quiet-127"></script>
+    <script src="js/thought.js?v=20261208-site-classical-182"></script>
+    <script src="js/action-light.js?v=20261209-action-light-186"></script>
+    <script src="js/action-wave.js?v=20261210-action-wave-1"></script>
+    <script src="js/canvas-tools.js?v=20261210-canvas-pill-local-3"></script>
+    <script src="js/content-features.js?v=20261210-canvas-pill-local-3"></script>
     <script src="js/api.js"></script>
 
     <script src="js/profile.js?v=20261204-chat-photo-editor-27"></script>
@@ -821,27 +876,29 @@
     <script src="js/sidebar.js?v=20261205-sidebar-tablet-desktop-79"></script>
     <script src="js/folders.js?v=20261204-mobile-sidebar-scroll-73"></script>
     <script src="js/settings.js?v=20261205-sidebar-tablet-desktop-79"></script>
-    <script src="js/streaming.js?v=20261205-memory-efficiency-124"></script>
-    <script src="js/thinking-words.js?v=20261204-lorne-prompts"></script>
-    <script src="js/chat-management.js?v=20261205-canvas-controls-82"></script>
+    <script src="js/streaming.js?v=20261209-chat-tools-187"></script>
+    <script src="js/thinking-words.js?v=20261208-classical-language-181"></script>
+    <script src="js/throwback.js?v=20261208-olm-anniversary-184"></script>
+    <script src="js/chat-management.js?v=20261208-olm-throwback-183"></script>
     <script src="js/kv-context.js"></script>
     <script src="js/canvas.js?v=20261206-canvas-quiet-127"></script>
     <script src="js/file_upload.js?v=20261204-canvas-files-46"></script>
     <script src="../src/motion.js"></script>
     <script src="js/send-morph.js?v=20261204-chat-centered-send-12"></script>
-    <script src="js/chat-actions.js?v=20261205-memory-efficiency-124"></script>
-    <script src="js/voice.js"></script>
+    <script src="js/chat-actions.js?v=20261210-memory-find-191"></script>
+    <script src="js/fact-check.js?v=20261208-site-classical-182"></script>
+    <script src="js/voice.js?v=20261209-action-light-186"></script>
     <script src="js/feedback.js"></script>
-    <script src="js/history.js?v=20261204-folder-motion-drag-59"></script>
-    <script src="js/menus.js?v=20261205-sidebar-tablet-desktop-79"></script>
+    <script src="js/history.js?v=20261206-sidebar-dark-colors-143"></script>
+    <script src="js/menus.js?v=20261207-history-outward-160"></script>
     <script src="js/send-icon.js?v=20261013-stable-composer-icon"></script>
-    <script src="js/research.js"></script>
-    <script src="js/render.js?v=lorne-cadence-20261202-canvas-files-46"></script>
+    <script src="js/research.js?v=20261208-sources-170"></script>
+    <script src="js/render.js?v=20261209-chat-tools-187"></script>
     <script src="js/ui.js?v=20261206-tool-chips-128"></script>
     <script src="js/mini-logo.js"></script>
     <script src="js/loader.js?v=20261009-startup"></script>
     <script src="js/account-modal.js?v=personality-20261202-chat-memories-81-account-hub-110"></script>
-    <script src="js/main.js?v=personality-20261202-attachment-compact-69-canvas-indicator-83-account-hub-110"></script>
+    <script src="js/main.js?v=personality-20261202-newchat-deferred-142"></script>
 
     <div id="settings-overlay" onclick="window.toggleSettingsPanel()"></div>
 
@@ -910,11 +967,13 @@
                         </div>
                         <div class="Cadance-row">
                             <span class="Cadance-row-label" data-t="language">Language</span>
-                            <div class="settings-segmented" role="group" aria-label="Language">
+                            <div class="settings-segmented settings-language" role="group" aria-label="Language">
                                 <button id="btn-lang-en" onclick="window.setLang('en')"
                                     type="button" class="settings-segment" aria-pressed="true">English</button>
                                 <button id="btn-lang-zh" onclick="window.setLang('zh')"
                                     type="button" class="settings-segment" aria-pressed="false">繁體中文</button>
+                                <button id="btn-lang-classical" onclick="window.setLang('zh-classical')"
+                                    type="button" class="settings-segment" aria-pressed="false" lang="zh-Hant">中文 文言文</button>
                                 <button id="btn-lang-ja" onclick="window.setLang('ja')"
                                     type="button" class="settings-segment" aria-pressed="false">日本語</button>
                             </div>
@@ -972,9 +1031,9 @@
                     <p class="Cadance-section-label">Model Parameters</p>
                     <div class="Cadance-card px-4 py-2">
                         <div class="flex items-center justify-between py-2">
-                            <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Max tokens <span id="settings-max-tokens-val" class="text-xs text-zinc-400 font-mono ml-1">256</span></span>
+                            <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Max tokens <span id="settings-max-tokens-val" class="text-xs text-zinc-400 font-mono ml-1">4096</span></span>
                             <input type="range" id="settings-param-max-tokens"
-                                   min="64" max="4096" step="64" value="256"
+                                   min="256" max="8192" step="256" value="4096"
                                    oninput="window.updateMaxTokensFromPanel(this.value)"
                                    class="w-32" style="accent-color: var(--accent-color);" />
                         </div>
@@ -1342,7 +1401,8 @@
                         </div>
                     </div>
                     <button onclick="window.closeMemoriesPanel()"
-                        class="w-10 h-10 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 transition-colors">
+                        aria-label="Close Memories"
+                        class="memories-close w-10 h-10 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 transition-colors">
                         <i data-feather="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -1579,7 +1639,8 @@
             window.showMemoryConsent(rawText);
         };
 
-        window.showMemoryConsent = function (text) {
+        window.showMemoryConsent = function (text, permit) {
+            if (!window.consumeMemoryReview?.(permit) || permit.fact !== text) return;
             if (!localStorage.getItem('vail_auth_token')) return;
             const stack = document.getElementById('memory-consent-stack');
             if (!stack) return;
@@ -1614,8 +1675,23 @@
             const autoTimer = setTimeout(dismiss, 10000);
 
             card.querySelector('.mem-consent-save').addEventListener('click', () => {
-                if (card.classList.contains('dismissing')) return;
-                if (!window.addMemory(display, 'model')) { dismiss(); return; }
+                if (card.classList.contains('dismissing') || card.dataset.saved) return;
+                if (!window.addMemory(display, 'model')) return;
+                clearTimeout(autoTimer);
+                card.dataset.saved = '';
+                card.setAttribute('role', 'status');
+                card.querySelectorAll('button').forEach(button => { button.disabled = true; });
+                // A light wave leaves the Save button; the label reads "Saved"
+                // only where the light has passed.
+                const waved = window.ActionWave ? window.ActionWave.play(card, card.querySelector('.mem-consent-save'), {
+                    content: card.querySelector('.mem-consent-label'),
+                    swap: label => {
+                        label.textContent = 'Saved to memory: ';
+                        const strong = document.createElement('strong');
+                        strong.textContent = display;
+                        label.append(strong);
+                    }
+                }) : Promise.resolve(false);
                 const phrases = [
                     'Noted. 🧠',
                     'Got it!',
@@ -1634,7 +1710,7 @@
                     lastResponse.appendChild(ack);
                     requestAnimationFrame(() => { ack.style.opacity = '1'; });
                 }
-                dismiss();
+                waved.then(played => setTimeout(dismiss, played ? 900 : 1400));
             });
             card.querySelector('.mem-consent-dismiss').addEventListener('click', dismiss);
 
@@ -1644,7 +1720,7 @@
         window.renderMemoriesTab = function () {
             if (!localStorage.getItem('vail_auth_token')) {
                 const lockedHTML = `<div class="text-center py-10 px-4">
-                    <div class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mx-auto mb-3">
+                    <div class="memory-state-icon w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mx-auto mb-3">
                         <i data-feather="lock" class="w-5 h-5 opacity-40"></i>
                     </div>
                     <p class="font-semibold text-zinc-700 dark:text-zinc-200 text-sm mb-1">Account required</p>
@@ -1662,7 +1738,7 @@
             }
             const memories = window.settings.memories || [];
             const emptyHTML = `<div data-mpc-empty class="text-center py-8 text-zinc-400 text-sm px-4">
-                    <div class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mx-auto mb-3">
+                    <div class="memory-state-icon w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mx-auto mb-3">
                         <i data-feather="bookmark" class="w-5 h-5 opacity-40"></i>
                     </div>
                     <p class="font-medium">No memories yet</p>
@@ -1705,13 +1781,23 @@
             }
             if (!Array.isArray(window.settings.memories)) window.settings.memories = [];
             if (window.settings.memories.some(m => window.memoryKey(m.text) === window.memoryKey(text))) return false;
+            const previousMemories = window.settings.memories.slice();
             window.settings.memories.push({
                 id: Date.now().toString(36) + Math.random().toString(36).slice(2),
                 text: text.trim(),
                 source: source || 'user',
                 createdAt: new Date().toISOString()
             });
-            window.saveSettings();
+            try {
+                window.saveSettings();
+                // saveSettings may omit memories under quota pressure.
+                const persisted = JSON.parse(localStorage.getItem('vail_settings_v4') || '{}');
+                if (!persisted.memories?.some(m => window.memoryKey(m.text) === window.memoryKey(text))) throw new Error('Memory not persisted');
+            } catch (_) {
+                window.settings.memories = previousMemories;
+                window.showToast?.('Memory could not be saved. Free some browser storage and retry.');
+                return false;
+            }
             window.renderMemoriesTab();
             window.syncProfileToCloud?.();
             return true;
@@ -1988,8 +2074,8 @@
   <!-- Chat does not use the shared floating nav; its own #top-right-actions cluster
        (save · memories · personality · language + theme toggle) serves as the top-right
        controls, using the shared floating-capsule look with an expand/collapse chevron. -->
-  <script src="js/chat-glass.js?v=20261205-model-picker-name-86"></script>
-  <script src="js/workspace.js?v=20261205-canvas-controls-82"></script>
+  <script src="js/chat-glass.js?v=20261207-settings-align-166"></script>
+  <script src="js/workspace.js?v=20261209-action-light-186"></script>
   <script src="js/empty-chat.js?v=20261204-chat-ultra-gradient-23"></script>
   <script src="../src/home-noise.js?v=20261204-chat-gradient-speed-71"></script>
   <script>

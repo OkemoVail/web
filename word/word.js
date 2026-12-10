@@ -1,7 +1,176 @@
 // ─── Constants & state ─────────────────────────────────────────
+        function toggleWordTheme() {
+            const dark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('vail_theme', dark ? 'dark' : 'light'); } catch (_) {}
+        }
+
         const BACKEND_URL = 'https://api.okemovail.com';
         const DOC_KEY = 'okemo_word_docs_v1';
         const LAST_KEY = 'okemo_word_last';
+        const PAPER_SIZES = { a4: [210, 297], letter: [215.9, 279.4], legal: [215.9, 355.6], a3: [297, 420], a5: [148, 210], b4: [250, 353], b5: [176, 250] };
+        const defaultPageSetup = () => ({ size: 'a4', orientation: 'portrait', top: 2, bottom: 2, left: 2, right: 2 });
+        let pageSetup = defaultPageSetup();
+        let pageSetupTrigger = null;
+
+        function validPageSetup(value) {
+            if (!value || !Object.hasOwn(PAPER_SIZES, value.size) || !['portrait', 'landscape'].includes(value.orientation)) return false;
+            if (!['top', 'bottom', 'left', 'right'].every(side => Number.isFinite(value[side]) && value[side] >= 0 && value[side] <= 10)) return false;
+            const [w, h] = pageDimensions(value);
+            return (value.left + value.right) * 10 <= w - 40 && (value.top + value.bottom) * 10 <= h - 40;
+        }
+
+        function pageDimensions(value) {
+            const dimensions = PAPER_SIZES[value.size];
+            return value.orientation === 'landscape' ? [...dimensions].reverse() : dimensions;
+        }
+
+        function renderPageSetup() {
+            const [width, height] = pageDimensions(pageSetup);
+            const name = ['letter', 'legal'].includes(pageSetup.size) ? pageSetup.size[0].toUpperCase() + pageSetup.size.slice(1) : pageSetup.size.toUpperCase();
+            document.getElementById('paper-size-mark').textContent = `${name}${pageSetup.size.startsWith('b') ? ' (ISO)' : ''} · ${width} × ${height} mm`;
+            const paper = document.getElementById('editor-paper');
+            paper.style.setProperty('--paper-width', `${width}mm`);
+            document.querySelector('.document-stage').style.setProperty('--paper-width', `${width}mm`);
+            renderRuler();
+            paper.style.setProperty('--paper-height', `${height}mm`);
+            for (const side of ['top', 'bottom', 'left', 'right']) paper.style.setProperty(`--paper-${side}`, `${pageSetup[side]}cm`);
+            // Only validated numeric dimensions enter this print rule. @page margins
+            // repeat on every printed page, unlike padding on one long editor.
+            let style = document.getElementById('word-print-geometry');
+            if (!style) { style = document.createElement('style'); style.id = 'word-print-geometry'; document.head.append(style); }
+            style.textContent = `@media print { @page word-document { size: ${width}mm ${height}mm; margin: ${pageSetup.top}cm ${pageSetup.right}cm ${pageSetup.bottom}cm ${pageSetup.left}cm; } }`;
+        }
+
+        function renderRuler() {
+            const ruler = document.getElementById('document-ruler');
+            const width = pageDimensions(pageSetup)[0] / 10;
+            const pixels = ruler.clientWidth;
+            if (!pixels) return;
+            const svg = document.getElementById('ruler-ticks');
+            svg.setAttribute('viewBox', `0 0 ${pixels} 40`);
+            svg.replaceChildren();
+            for (let tick = 0; tick <= Math.floor(width * 10); tick++) {
+                const x = tick / 10 / width * pixels;
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', x); line.setAttribute('x2', x);
+                line.setAttribute('y1', tick % 10 === 0 ? 27 : tick % 5 === 0 ? 31 : 35); line.setAttribute('y2', 40);
+                svg.append(line);
+                if (tick % 10 === 0 && x > 8 && x < pixels - 8) {
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', x); text.setAttribute('y', 20); text.textContent = tick / 10;
+                    svg.append(text);
+                }
+            }
+            for (const side of ['left', 'right']) {
+                const marker = document.getElementById(`ruler-${side}`);
+                marker.style.left = `${(side === 'left' ? pageSetup.left : width - pageSetup.right) / width * 100}%`;
+                marker.setAttribute('aria-valuenow', pageSetup[side]);
+                marker.setAttribute('aria-valuemax', Math.min(10, width - pageSetup[side === 'left' ? 'right' : 'left'] - 4));
+                marker.setAttribute('aria-valuetext', `${pageSetup[side]} centimetres`);
+                marker.title = `${side === 'left' ? 'Left' : 'Right'} margin: ${pageSetup[side]} cm`;
+            }
+        }
+
+        function initRuler() {
+            const ruler = document.getElementById('document-ruler');
+            new ResizeObserver(renderRuler).observe(ruler);
+            const commit = previous => {
+                try { saveDoc(true); document.getElementById('page-layout-status').textContent = ''; }
+                catch (_) { pageSetup = previous; renderPageSetup(); document.getElementById('page-layout-status').textContent = 'Could not save margins. Please try again.'; }
+            };
+            for (const side of ['left', 'right']) {
+                const marker = document.getElementById(`ruler-${side}`);
+                let drag = null;
+                marker.addEventListener('pointerdown', event => {
+                    if (event.button !== 0) return;
+                    event.preventDefault(); captureRange();
+                    drag = { previous: { ...pageSetup }, pointer: event.pointerId };
+                    marker.setPointerCapture(event.pointerId);
+                });
+                marker.addEventListener('pointermove', event => {
+                    if (!drag || event.pointerId !== drag.pointer) return;
+                    const rect = ruler.getBoundingClientRect();
+                    const width = pageDimensions(pageSetup)[0] / 10;
+                    const position = (event.clientX - rect.left) / rect.width * width;
+                    const max = Math.min(10, width - pageSetup[side === 'left' ? 'right' : 'left'] - 4);
+                    pageSetup[side] = Math.round(Math.max(0, Math.min(max, side === 'left' ? position : width - position)) * 10) / 10;
+                    renderPageSetup();
+                });
+                marker.addEventListener('pointerup', () => { if (drag) { const previous = drag.previous; drag = null; commit(previous); } });
+                const cancel = () => { if (drag) { pageSetup = drag.previous; drag = null; renderPageSetup(); } };
+                marker.addEventListener('pointercancel', cancel);
+                marker.addEventListener('lostpointercapture', cancel);
+                marker.addEventListener('keydown', event => {
+                    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                    event.preventDefault();
+                    const previous = { ...pageSetup };
+                    const direction = (event.key === 'ArrowRight' ? 1 : -1) * (side === 'left' ? 1 : -1);
+                    const next = { ...pageSetup, [side]: Math.round((pageSetup[side] + direction * (event.shiftKey ? 0.5 : 0.1)) * 10) / 10 };
+                    if (validPageSetup(next)) { pageSetup = next; renderPageSetup(); commit(previous); }
+                });
+            }
+        }
+
+        function updateHeadingTags() {
+            const tags = document.getElementById('document-heading-tags');
+            tags.replaceChildren();
+            editor.querySelectorAll('h1, h2, h3').forEach(heading => {
+                if (!heading.textContent.trim()) return;
+                const tag = document.createElement('button');
+                tag.type = 'button'; tag.className = 'heading-tag';
+                tag.textContent = `${heading.tagName.toUpperCase()} · ${heading.textContent.trim()}`;
+                tag.title = heading.textContent.trim();
+                tag.addEventListener('click', () => {
+                    heading.scrollIntoView({ block: 'center' });
+                    const range = document.createRange(); range.selectNodeContents(heading); range.collapse(true);
+                    editor.focus({ preventScroll: true });
+                    const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range); captureRange();
+                });
+                tags.append(tag);
+            });
+        }
+
+        function openPageSetup() {
+            pageSetupTrigger = document.activeElement;
+            closeDocumentMenu();
+            captureRange();
+            document.getElementById('page-size').value = pageSetup.size;
+            document.getElementById('page-orientation').value = pageSetup.orientation;
+            for (const side of ['top', 'bottom', 'left', 'right']) document.getElementById(`margin-${side}`).value = pageSetup[side];
+            document.getElementById('page-setup-error').hidden = true;
+            document.getElementById('page-setup').showModal();
+            document.getElementById('page-size').focus();
+        }
+
+        function closePageSetup() {
+            document.getElementById('page-setup').close();
+            renderPageSetup();
+            const trigger = pageSetupTrigger;
+            (trigger && trigger.isConnected && !trigger.closest('#document-menu') ? trigger : document.getElementById('document-menu-btn')).focus();
+        }
+
+        function applyPageSetup(event) {
+            event.preventDefault();
+            const next = { size: document.getElementById('page-size').value, orientation: document.getElementById('page-orientation').value };
+            for (const side of ['top', 'bottom', 'left', 'right']) next[side] = Number(document.getElementById(`margin-${side}`).value);
+            if (!validPageSetup(next)) {
+                const error = document.getElementById('page-setup-error');
+                error.textContent = 'Margins must leave at least 4 cm of writing space in each direction.';
+                error.hidden = false;
+                return;
+            }
+            const previous = pageSetup;
+            pageSetup = next;
+            try { saveDoc(true); } catch (_) {
+                pageSetup = previous;
+                const error = document.getElementById('page-setup-error');
+                error.textContent = 'Could not save page settings. Please try again.';
+                error.hidden = false;
+                return;
+            }
+            renderPageSetup();
+            closePageSetup();
+        }
         const wordText = (source, params) => window.SiteLanguage?.text(source, params) || source;
         const wordSay = (node, source, params) => {
             if (window.SiteLanguage) window.SiteLanguage.bind(node, source, params);
@@ -33,6 +202,10 @@
                 loadDoc();
             }
 
+            renderPageSetup();
+            initRuler();
+            new MutationObserver(updateHeadingTags).observe(editor, { childList: true, subtree: true, characterData: true });
+            updateHeadingTags();
             updateStats();
             setAIPanel(false);
 
@@ -51,7 +224,7 @@
                 const mod = e.ctrlKey || e.metaKey;
                 if (mod && e.key === 's') { e.preventDefault(); saveDoc(); }
                 if (mod && e.key === 'p') { e.preventDefault(); printDoc(); }
-                if (e.key === 'Escape') {
+                if (e.key === 'Escape' && !document.getElementById('page-setup').open) {
                     const menu = document.getElementById('document-menu');
                     if (menu.getAttribute('aria-hidden') === 'false') {
                         closeDocumentMenu();
@@ -286,7 +459,7 @@
             const content = editor.innerHTML;
             let store = {};
             try { store = JSON.parse(localStorage.getItem(DOC_KEY) || '{}'); } catch (_) {}
-            store[title] = { title, content, savedAt: Date.now() };
+            store[title] = { ...store[title], title, content, pageSetup: { ...pageSetup }, savedAt: Date.now() };
             localStorage.setItem(DOC_KEY, JSON.stringify(store));
             localStorage.setItem(LAST_KEY, title);
             markSaved();
@@ -302,6 +475,7 @@
             if (doc) {
                 document.getElementById('doc-title').value = doc.title;
                 editor.innerHTML = doc.content;
+                pageSetup = validPageSetup(doc.pageSetup) ? { ...doc.pageSetup } : defaultPageSetup();
                 updateStats();
                 markSaved();
             }
@@ -310,6 +484,8 @@
         function newDoc() {
             if (editor.innerHTML.trim() && !confirm(wordText('Start a new document? Unsaved changes will be lost.'))) return;
             editor.innerHTML = '';
+            pageSetup = defaultPageSetup();
+            renderPageSetup();
             document.getElementById('doc-title').value = 'Untitled Document';
             localStorage.removeItem(LAST_KEY);
             updateStats();
@@ -494,6 +670,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         model: currentModel,
+                        language: window.SiteLanguage?.responseLanguage || 'en',
                         messages,
                         stream: true,
                         max_tokens: 1024,

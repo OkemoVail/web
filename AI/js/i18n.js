@@ -48,7 +48,7 @@ window.setLang = (lang) => {
 };
 
 window.updateLangButtons = (lang) => {
-    [['btn-lang-en', 'en'], ['btn-lang-zh', 'zh'], ['btn-lang-ja', 'ja']].forEach(([id, code]) => {
+    [['btn-lang-en', 'en'], ['btn-lang-zh', 'zh'], ['btn-lang-classical', 'zh-classical'], ['btn-lang-ja', 'ja']].forEach(([id, code]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
         btn.setAttribute('aria-pressed', String(lang === code));

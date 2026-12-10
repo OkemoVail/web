@@ -179,7 +179,7 @@ window.renderHistory = (query = "") => {
     }
 
     if (hasMore) {
-        recentsHtml += `<div class="p-4 text-center"><button onclick="window.__historyRenderLimit += 20; window.renderHistory(window.__lastHistoryQuery)" class="text-xs font-medium text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 px-4 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 transition-colors">Load More</button></div>`;
+        recentsHtml += `<div class="p-4 text-center"><button onclick="window.__historyRenderLimit += 20; window.renderHistory(window.__lastHistoryQuery)" class="history-load-more text-xs font-medium px-4 py-2 rounded-lg transition-colors">Load More</button></div>`;
     }
 
     // --- 3. Update DOM ---
