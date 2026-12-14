@@ -73,7 +73,7 @@ window.render = () => {
             <div class="user-bubble-container">
                 <div class="user-msg-bubble">
                     ${attachmentHtml}
-                    <div class="prose-target">${marked.parse(userMsg)}</div>
+                    <div class="prose-target">${window.safeMarkdown(userMsg)}</div>
                 </div>
                 <div class="user-msg-actions">
                     <span class="msg-timestamp">${window.formatDate(timestamp)}</span>
@@ -114,7 +114,7 @@ window.render = () => {
                             </div>
                         </div>`;
                 }
-                contentHtml += `<div class="main-response-content">${marked.parse(window.sanitizeText(content.replace(/<\/(?:think|thought)>/gi, '')))}</div>`;
+                contentHtml += `<div class="main-response-content">${window.safeMarkdown(window.sanitizeText(content.replace(/<\/(?:think|thought)>/gi, '')))}</div>`;
             }
 
             contentHtml += window.canvasReplyButton?.(pairIdx) || '';

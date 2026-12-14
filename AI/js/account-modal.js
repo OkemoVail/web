@@ -1,10 +1,8 @@
 // ─── AccountModal ────────────────────────────────────────────────────────────
 
 window.AccountModal = (() => {
-    const base = () => {
-        const url = localStorage.getItem('vail_custom_backend_url');
-        return (url ? url : 'https://api.okemovail.com').replace(/\/$/, '');
-    };
+    const base = () => 'https://api.okemovail.com';
+    const fetch = (url, options = {}) => window.fetch(url, { ...options, redirect: 'error' });
 
     let _mode = 'login';
     let _pendingEmail = null;
@@ -585,18 +583,15 @@ window.clearAllCloudData = async () => {
     if (!token) return;
     if (!confirm('Delete ALL cloud data? This includes all synced chats and your cloud profile. This cannot be undone.')) return;
 
-    const _base = () => {
-        const url = localStorage.getItem('vail_custom_backend_url');
-        return (url ? url : 'https://api.okemovail.com').replace(/\/$/, '');
-    };
+    const _base = () => 'https://api.okemovail.com';
     const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
 
     try {
-        const listResp = await fetch(`${_base()}/api/accounts/chats`, { headers });
+        const listResp = await fetch(`${_base()}/api/accounts/chats`, { headers, redirect: 'error' });
         if (!listResp.ok) throw new Error('Failed to list chats');
         const list = await listResp.json();
         await Promise.all(list.map(item =>
-            fetch(`${_base()}/api/accounts/chats/${item.id}`, { method: 'DELETE', headers })
+            fetch(`${_base()}/api/accounts/chats/${item.id}`, { method: 'DELETE', headers, redirect: 'error' })
         ));
         if (typeof window.showToast === 'function') window.showToast('Cloud data cleared');
         if (typeof window.AccountModal !== 'undefined') window.AccountModal.updateSidebar();

@@ -2,6 +2,9 @@
 
 window.applyContentFeatures = (el) => {
     if (!el) return;
+    // Plain fallback must stay text, not be reinterpreted as math/code/HTML by
+    // downstream enhancements. Reasoning's separate safe renderer is unchanged.
+    if (el.matches('.safe-markdown-plain') || el.querySelector('.safe-markdown-plain')) return;
     el.innerHTML = el.innerHTML.replace(/\$\$([\s\S]+?)\$\$/g, (_, f) => `<div class="katex-display">${katex.renderToString(f, { displayMode: true, throwOnError: false })}</div>`);
 
     // Pre-scan: if any code block looks like HTML (or any code while generating),

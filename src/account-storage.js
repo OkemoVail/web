@@ -17,7 +17,7 @@
   }
   let identity, items = [], selected = new Set(), generation = 0, busy = false;
   const stored = key => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
-  const fresh = owner => owner && owner === identity && owner.auth === stored('vail_auth_token') && owner.backend === (stored('vail_custom_backend_url') || 'https://api.okemovail.com').replace(/\/$/, '');
+  const fresh = owner => owner && owner === identity && owner.auth === stored('vail_auth_token') && owner.backend === 'https://api.okemovail.com';
   function usage(account) {
     lastUsage = account;
     const used = account?.storage_used_bytes, limit = account?.storage_limit_bytes;
@@ -34,7 +34,7 @@
     if (!fresh(owner)) throw new Error('Your session changed. Refresh before managing storage.');
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(owner.backend + '/api/accounts/' + path, {method, cache:'no-store', headers:{Authorization:'Bearer ' + owner.auth}, signal:controller.signal});
+      const response = await fetch('https://api.okemovail.com/api/accounts/' + path, {method, redirect:'error', cache:'no-store', headers:{Authorization:'Bearer ' + owner.auth}, signal:controller.signal});
       if (!response.ok) throw new Error(response.status === 401 ? 'Your session expired. Sign in again.' : 'The storage server could not complete this request. Please retry.');
       const result = await response.json();
       if (!fresh(owner)) throw new Error('Your session changed. Refresh to check the result.');

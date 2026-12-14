@@ -176,7 +176,7 @@ function updateCanvasPreview() {
     };
 
     if (!isHTML) {
-        const htmlContent = isMarkdown && window.marked ? window.marked.parse(code) : `<pre class="plain-text">${escape(code)}</pre>`;
+        const htmlContent = isMarkdown ? window.safeMarkdown(code) : `<pre class="plain-text">${escape(code)}</pre>`;
         const styledDoc = `<!DOCTYPE html>
 <html>
 <head>
@@ -212,7 +212,7 @@ function updateCanvasPreview() {
 
 window.exportToWord = function() {
     const code = window.currentCanvasCode || '';
-    const htmlContent = window.marked ? window.marked.parse(code) : code;
+    const htmlContent = window.safeMarkdown(code);
     
     // Save to temp local datastorage for transfer
     sessionStorage.setItem('okemo_word_temp_transfer', htmlContent);

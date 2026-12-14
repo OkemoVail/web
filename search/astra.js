@@ -434,7 +434,8 @@
     try { token = localStorage.getItem('vail_auth_token') || ''; } catch (_) {}
     if (!token) { paintSignedOutControl(); return; }
     try {
-      const res = await fetch(backendBase() + '/api/accounts/me', {
+      const res = await fetch('https://api.okemovail.com/api/accounts/me', {
+        redirect: 'error',
         headers: { Authorization: 'Bearer ' + token },
       });
       if (version !== accountSyncVersion) return;

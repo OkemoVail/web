@@ -83,8 +83,10 @@ window.updateAssistantDisplay = (text, isFinal = false) => {
         .trim();
     if (visibleContent) {
         const displayContent = !isFinal ? window.ensureClosedCodeBlocks(window.sanitizeText(visibleContent)) : window.sanitizeText(visibleContent);
-        mainContentDiv.innerHTML = marked.parse(displayContent);
+        mainContentDiv.innerHTML = window.safeMarkdown(displayContent);
         window.applyContentFeatures(mainContentDiv);
+    } else {
+        mainContentDiv.replaceChildren();
     }
     if (isFinal) {
         const artifact = window.canvasReplyButton?.(window.chatHistory.length - 1);

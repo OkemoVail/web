@@ -13,6 +13,55 @@
         <div class="photo-editor-actions"><button type="button" id="photo-choose">Choose photo</button><button type="button" id="photo-reset" disabled>Reset</button></div>
         <p id="photo-error" role="status"></p></div>`;
     document.body.append(dialog);
+    if (document.body.dataset.page === 'account') {
+        // Account source selection lives only in the avatar menu.
+        dialog.querySelector('#photo-choose').hidden = true;
+        const form = document.createElement('form');
+        form.id = 'photo-link-form'; form.hidden = true;
+        form.innerHTML = `<label for="photo-link-url">Image URL</label><div class="photo-link-row"><input id="photo-link-url" type="url" required placeholder="https://example.com/photo.jpg" aria-describedby="photo-link-help"><button type="submit">Load image</button></div><p id="photo-link-help">Use a direct HTTPS image link. The host must allow loading images from other sites. Nothing is saved until you choose Save.</p>`;
+        dialog.querySelector('#photo-error').before(form);
+        form.onsubmit = async event => {
+            event.preventDefault();
+            let url;
+            try {
+                url = new URL(form.querySelector('input').value.trim());
+                if (url.protocol !== 'https:' || url.username || url.password) throw new Error();
+            } catch { showError('Enter a direct HTTPS image URL without a username or password.'); return; }
+            cancelLink();
+            const token = ++generation;
+            const controller = new AbortController(); linkRequest = controller;
+            const timeout = setTimeout(() => controller.abort(), 15000);
+            const submit = form.querySelector('button'); submit.disabled = true;
+            save.disabled = slider.disabled = reset.disabled = true;
+            showError('Loading image…');
+            try {
+                const response = await fetch(url.href, {signal:controller.signal, credentials:'omit', referrerPolicy:'no-referrer'});
+                if (!response.ok || !response.headers.get('content-type')?.toLowerCase().startsWith('image/')) throw new Error();
+                const limit = 10 * 1024 * 1024;
+                if (Number(response.headers.get('content-length')) > limit || !response.body) throw new Error();
+                const reader = response.body.getReader(), chunks = []; let size = 0;
+                while (true) {
+                    const {done, value} = await reader.read(); if (done) break;
+                    size += value.byteLength;
+                    if (size > limit) { await reader.cancel(); throw new Error(); }
+                    chunks.push(value);
+                }
+                const data = await new Promise((resolve, reject) => {
+                    const file = new FileReader(); file.onload = () => resolve(file.result); file.onerror = reject;
+                    file.readAsDataURL(new Blob(chunks, {type:response.headers.get('content-type')}));
+                });
+                if (token === generation && dialog.open) await load(data);
+            } catch {
+                if (token === generation && dialog.open) {
+                    showError('This link could not be loaded. Use a direct image under 10 MB from a host that allows cross-site access, or upload the file instead.');
+                    save.disabled = slider.disabled = reset.disabled = !draft;
+                }
+            } finally {
+                clearTimeout(timeout);
+                if (linkRequest === controller) { linkRequest = null; submit.disabled = false; }
+            }
+        };
+    }
     // This root-level modal is outside Settings; its clicks aren't outside
     // dismissals of the underlying Settings panel.
     dialog.addEventListener('click', e => e.stopPropagation());
@@ -25,6 +74,12 @@
     };
     window.SiteLanguage?.capture(dialog);
     let draft, source, generation = 0, returnFocus, lastEdit, editOptions;
+    let linkRequest;
+    function cancelLink() {
+        linkRequest?.abort(); linkRequest = null;
+        const submit = dialog.querySelector('#photo-link-form button');
+        if (submit) submit.disabled = false;
+    }
     const pointers = new Map();
     let gesture;
     function dimensions() {
@@ -43,6 +98,7 @@
         dialog.querySelector('output').textContent = `${draft.zoom.toFixed(1)}×`;
     }
     async function load(src, savedCrop, legacyCrop) {
+        cancelLink();
         const token = ++generation;
         save.disabled = slider.disabled = reset.disabled = true;
         pointers.clear(); gesture = null; draft = null; showError('');
@@ -70,6 +126,9 @@
     }
     function open(options) {
         if (dialog.open) return;
+        cancelLink();
+        const linkForm = dialog.querySelector('#photo-link-form');
+        if (linkForm) { linkForm.reset(); linkForm.hidden = options?.source !== 'link'; }
         editOptions = options || null;
         returnFocus = document.activeElement;
         dialog.showModal();
@@ -78,12 +137,17 @@
         if (s.userPic) load(hasOriginal ? lastEdit.original : s.userPic, hasOriginal ? lastEdit.crop : null,
             hasOriginal ? null : {size:s.pfpPreviewSize || 280,scale:s.pfpScale || 1,x:s.pfpX || 0,y:s.pfpY || 0});
         else { image.removeAttribute('src'); draft = null; save.disabled = slider.disabled = reset.disabled = true; }
-        dialog.querySelector('#photo-choose').focus();
+        if (linkForm && !linkForm.hidden) linkForm.querySelector('input').focus();
+        else if (document.body.dataset.page === 'account') dialog.querySelector('#photo-cancel').focus();
+        else dialog.querySelector('#photo-choose').focus();
     }
     function close() { dialog.close(); }
     dialog.addEventListener('close', () => {
         if (dialog.open) return;
         generation++; pointers.clear(); gesture = null; draft = null; source = null;
+        cancelLink();
+        const linkForm = dialog.querySelector('#photo-link-form');
+        if (linkForm) { linkForm.reset(); linkForm.hidden = true; }
         image.removeAttribute('src'); showError('');
         if (returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
     });
@@ -183,6 +247,7 @@
     window.PhotoEditor = {open, chooseFile(e) {
         const file=e.target.files?.[0]; e.target.value='';
         if (!file) return;
+        cancelLink();
         if (!dialog.open) open();
         if (!file.type.startsWith('image/') || file.size>10*1024*1024) {
             showError('Choose an image smaller than 10 MB.'); return;

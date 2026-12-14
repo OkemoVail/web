@@ -6,11 +6,9 @@
   window.SiteLanguage?.capture(document.body);
 
   function backendBase() {
-    if (/^\/devs\/auth(?:\.html)?\?/.test(returnHref)) return 'https://api.okemovail.com';
-    let custom = '';
-    try { custom = localStorage.getItem('vail_custom_backend_url') || ''; } catch (_) {}
-    return (custom || 'https://api.okemovail.com').replace(/\/$/, '');
+    return 'https://api.okemovail.com';
   }
+  const fetch = (url, options = {}) => window.fetch(url, { ...options, redirect: 'error' });
 
   function safeReturnUrl() {
     const fallback = document.body.dataset.loginReturn || './';

@@ -1,5 +1,16 @@
 // ─── Profile & Onboarding ──────────────────────────────────────
 
+// Assign image URLs as DOM properties, never interpolate saved profile data as HTML.
+window.profileImageUrl = (value) => {
+    if (typeof value !== 'string') return '';
+    try {
+        const url = new URL(value);
+        if ((url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password) return url.href;
+        if (url.protocol === 'data:' && /^data:image\/(?:png|jpeg|gif|webp|avif);base64,/i.test(value)) return value;
+    } catch (_) {}
+    return '';
+};
+
 window.handleProfilePicUpload = (e) => window.PhotoEditor.chooseFile(e);
 
 window.handleOnboardingPfp = (e) => {
@@ -7,7 +18,12 @@ window.handleOnboardingPfp = (e) => {
     const reader = new FileReader();
     reader.onload = (ev) => {
         window.settings.userPic = ev.target.result;
-        document.getElementById('onboarding-pfp-preview').innerHTML = `<img src="${window.settings.userPic}" class="w-full h-full object-cover">`;
+        const image = document.createElement('img');
+        image.className = 'w-full h-full object-cover';
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        image.src = window.profileImageUrl(window.settings.userPic);
+        document.getElementById('onboarding-pfp-preview').replaceChildren(image);
         window.updateProfileUI();
     };
     reader.readAsDataURL(file);
@@ -61,7 +77,8 @@ window.updateProfileUI = () => {
 
     const renderAvatar = (targetEl, size, isHighRes) => {
         if (!targetEl) return;
-        if (window.settings.userPic) {
+        const photo = window.profileImageUrl(window.settings.userPic);
+        if (photo) {
             // The crop mask is responsive, while its source image is 280px
             // high. Scale the whole preview coordinate system into the avatar.
             const previewSize = window.settings.pfpPreviewSize || 280;
@@ -71,7 +88,19 @@ window.updateProfileUI = () => {
             targetEl.style.width = size + 'px';
             targetEl.style.height = size + 'px';
             targetEl.style.padding = '0';
-            targetEl.innerHTML = `<div class="relative overflow-hidden rounded-full bg-black" style="width:100%;height:100%;"><img src="${window.settings.userPic}" class="absolute left-1/2 top-1/2" style="max-width:none; height:${280 * ratio}px; transform: translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${scale});"></div>`;
+            const mask = document.createElement('div');
+            mask.className = 'relative overflow-hidden rounded-full bg-black';
+            mask.style.width = mask.style.height = '100%';
+            const image = document.createElement('img');
+            image.className = 'absolute left-1/2 top-1/2';
+            image.alt = '';
+            image.referrerPolicy = 'no-referrer';
+            image.src = photo;
+            image.style.maxWidth = 'none';
+            image.style.height = 280 * ratio + 'px';
+            image.style.transform = `translate(-50%, -50%) translate(${tx}px, ${ty}px) scale(${scale})`;
+            mask.appendChild(image);
+            targetEl.replaceChildren(mask);
         } else {
             targetEl.className = `w-full h-full rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center relative overflow-hidden`;
             if (!isHighRes) {
@@ -79,9 +108,8 @@ window.updateProfileUI = () => {
                 targetEl.style.height = size + 'px';
             }
             targetEl.style.padding = '5px';
-            targetEl.innerHTML = typeof UNIQUE_SVG_SAGA !== 'undefined'
-                ? UNIQUE_SVG_SAGA
-                : currentName[0].toUpperCase();
+            if (typeof UNIQUE_SVG_SAGA !== 'undefined') targetEl.innerHTML = UNIQUE_SVG_SAGA;
+            else targetEl.textContent = currentName[0].toUpperCase();
         }
     };
 

@@ -16,7 +16,8 @@
   const returnTo = returnRoute(new URLSearchParams(location.search).get('next')) || returnRoute(document.referrer) || '/';
   $('ac-back').href = returnTo;
   const stored = key => { try { return localStorage.getItem(key) || ''; } catch (_) { return ''; } };
-  const base = () => (stored('vail_custom_backend_url') || 'https://api.okemovail.com').replace(/\/$/, '');
+  const base = () => 'https://api.okemovail.com';
+  const fetch = (url, options = {}) => window.fetch(url, { ...options, redirect: 'error' });
   let version = 0;
   let activeRequest;
   let signingOut = false;
@@ -65,7 +66,7 @@
     host.replaceChildren(image);
   }
   async function load() {
-    if (signingOut || editing || storageBusy || $('ac-storage-delete-dialog').open || $('photo-editor')?.open || !$('ac-profile-form').hidden || $('ac-all-dialog').open) return;
+    if (signingOut || editing || storageBusy || $('ac-storage-delete-dialog').open || $('photo-editor')?.open || $('ac-photo-chooser')?.open || !$('ac-profile-form').hidden || $('ac-all-dialog').open) return;
     verifiedToken = '';
     verifiedBackend = '';
     enableEditing(false);
@@ -129,6 +130,10 @@
         say('ac-edit-status', '');
         enableEditing(true);
         avatar(profileName, photo);
+        if (requestedPhotoChooser) {
+          requestedPhotoChooser = false;
+          $('ac-edit-photo').click();
+        }
       } catch (_) {
         if (fresh()) say('ac-edit-status', 'Your account details are available, but the saved profile could not be loaded for editing.');
       }
@@ -224,10 +229,75 @@
     if (event.key === 'Escape') { event.preventDefault(); $('ac-display-name').blur(); }
   });
   let photoOpenVersion = 0;
+  let requestedPhotoChooser = new URLSearchParams(location.search).get('photo') === 'choose';
+  const photoChooser = document.createElement('dialog');
+  photoChooser.id = 'ac-photo-chooser';
+  photoChooser.setAttribute('aria-labelledby', 'ac-photo-chooser-title');
+  photoChooser.innerHTML = `<h2 id="ac-photo-chooser-title">Profile photo</h2><button type="button" data-photo-choice="upload">Upload photo</button><button type="button" data-photo-choice="link">Use image link</button><button type="button" data-photo-choice="edit">Edit current photo</button><button type="button" data-photo-choice="cancel">Cancel</button>`;
+  document.body.append(photoChooser);
+  window.SiteLanguage?.capture(photoChooser);
+  $('ac-edit-photo').setAttribute('aria-haspopup', 'dialog');
+  $('ac-edit-photo').setAttribute('aria-controls', photoChooser.id);
+  $('ac-edit-photo').setAttribute('aria-expanded', 'false');
+  const photoGlyphs = {
+    upload: '<path d="M12 15V3m-4 4 4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>',
+    edit: '<path d="m16 3 5 5L8 21H3v-5Z"/><path d="m13 6 5 5M3 16l5 5"/>',
+    cancel: '<path d="m7 7 10 10M17 7 7 17"/>',
+  };
+  for (const button of photoChooser.querySelectorAll('[data-photo-choice]')) {
+    button.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${photoGlyphs[button.dataset.photoChoice]}</svg>`);
+  }
+  function positionPhotoChooser() {
+    if (!photoChooser.open) return;
+    const anchor = $('ac-edit-photo').getBoundingClientRect();
+    const width = photoChooser.offsetWidth, height = photoChooser.offsetHeight;
+    // Open directly below the photo; flip above it only when necessary.
+    const left = Math.max(8, Math.min(anchor.left, innerWidth - width - 8));
+    const top = anchor.bottom + 8 + height <= innerHeight - 8
+      ? anchor.bottom + 8 : Math.max(8, anchor.top - height - 8);
+    photoChooser.style.left = left + 'px';
+    photoChooser.style.top = top + 'px';
+  }
   $('ac-edit-photo').addEventListener('click', () => {
+    photoChooser.querySelector('[data-photo-choice="edit"]').disabled = !currentProfile.userPic;
+    if (!photoChooser.open) {
+      photoChooser.showModal();
+      $('ac-edit-photo').setAttribute('aria-expanded', 'true');
+      positionPhotoChooser();
+      window.addEventListener('resize', positionPhotoChooser);
+      window.addEventListener('scroll', positionPhotoChooser, true);
+    }
+  });
+  photoChooser.addEventListener('close', () => {
+    $('ac-edit-photo').setAttribute('aria-expanded', 'false');
+    window.removeEventListener('resize', positionPhotoChooser);
+    window.removeEventListener('scroll', positionPhotoChooser, true);
+    if (!$('photo-editor').open) $('ac-edit-photo').focus({preventScroll:true});
+  });
+  photoChooser.addEventListener('pointerdown', event => {
+    const box = photoChooser.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) photoChooser.close();
+  });
+  photoChooser.addEventListener('keydown', event => {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const buttons = [...photoChooser.querySelectorAll('button:not(:disabled)')];
+    const index = buttons.indexOf(document.activeElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+  });
+  photoChooser.addEventListener('click', event => {
+    const choice = event.target.closest('[data-photo-choice]');
+    if (!choice || choice.disabled) return;
+    photoChooser.close();
+    $('ac-edit-photo').focus({preventScroll:true});
+    if (choice.dataset.photoChoice === 'cancel') return;
     ++photoOpenVersion;
     removePhoto.disabled = !currentProfile.userPic;
-    window.PhotoEditor.open({profile:currentProfile, onSave:saveProfile});
+    window.PhotoEditor.open({profile:currentProfile, onSave:saveProfile, source:choice.dataset.photoChoice});
+    if (choice.dataset.photoChoice === 'upload') $('pfp-upload-settings').click();
   });
   $('pfp-upload-settings').addEventListener('change', event => window.PhotoEditor.chooseFile(event));
   const removePhoto = document.createElement('button');

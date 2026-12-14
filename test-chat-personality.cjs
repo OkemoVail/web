@@ -182,10 +182,18 @@ test('Send spinner keeps its continuous animation separate from icon entrances',
     assert.match(css, /\.send-spinner\s*\{[^}]*animation: chat-send-spin 700ms linear infinite;/);
 });
 
+test('sidebar collapse and reopen share the logo control instead of a moving toolbar button', () => {
+    const html = fs.readFileSync(path.join(__dirname, 'AI/chat.html'), 'utf8');
+    assert.equal((html.match(/data-sidebar-collapse/g) || []).length, 1);
+    assert.ok(html.includes('onclick="window.toggleSidebar()" data-sidebar-collapse aria-controls="sidebar-full-content"'));
+    assert.ok(html.includes('sidebar-logo-toggle-icon'));
+    assert.ok(html.includes('sidebar.js?v=20261214-sidebar-logo-toggle-189'));
+});
+
 test('OLM anniversary assets load the full-screen celebration controller and stylesheet', () => {
     const html = fs.readFileSync(path.join(__dirname, 'AI/chat.html'), 'utf8');
     assert.ok(html.includes('js/throwback.js?v=20261208-olm-anniversary-184'));
-    assert.ok(html.includes('site.css?v=20261209-action-light-186'));
+    assert.ok(html.includes('site.css?v=20261214-sidebar-logo-toggle-189'));
 });
 
 test('OLM throwback accepts typo-tolerant half phrases, persists across turns and keeps personality', async () => {
@@ -929,12 +937,13 @@ test('refreshing backend presets cannot silently replace a saved website persona
 
 test('HTML cache-busts the fixed website entry scripts', () => {
     const html = read('chat.html');
-    assert.ok(html.includes('js/fact-check.js?v=20261208-site-classical-182'));
+    assert.ok(html.includes('js/fact-check.js?v=20261208-site-classical-182-markdown-security-197'));
+    assert.ok(html.includes('js/safe-markdown.js?v=20261214-markdown-security-197'));
     assert.ok(html.includes('../src/site-language.js?v=20261208-site-classical-182'));
     assert.ok(html.includes('js/menus.js?v=20261207-history-outward-160'));
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
     for (const file of ['chat-actions', 'streaming', 'render', 'thinking-words']) {
-        const version = file === 'chat-actions' ? '20261210-memory-find-191' : file !== 'thinking-words' ? '20261209-chat-tools-187' :
+        const version = file === 'chat-actions' ? '20261210-memory-find-191' : file !== 'thinking-words' ? '20261209-chat-tools-187-markdown-security-197' :
             '20261208-classical-language-181';
         assert.ok(html.includes(`js/${file}.js?v=${version}`));
     }
@@ -967,7 +976,7 @@ test('the /AI landing composer hands off to the fixed chat entry', () => {
 test('Settings shortcuts have a root sheet, literal General and versioned pointer-safe controls', () => {
     const html = read('chat.html');
     assert.ok(html.includes('js/plain-controls.js?v=20261207-settings-align-166'));
-    assert.ok(html.includes('site.css?v=20261209-action-light-186'));
+    assert.ok(html.includes('site.css?v=20261214-sidebar-logo-toggle-189'));
     assert.ok(!html.includes('data-t="tab_general"'));
     const controls = read('js/plain-controls.js');
     assert.ok(controls.includes('document.body.appendChild(panel)'));

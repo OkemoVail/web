@@ -37,7 +37,7 @@
         const normalize = text => text.replace(/\s+/g, ' ').trim();
         const claims = (result.claims || []).slice(0, 8).map(claim => {
             const template = document.createElement('template');
-            template.innerHTML = marked.parse(window.sanitizeText(String(claim.claim || '')));
+            template.innerHTML = window.safeMarkdown(window.sanitizeText(String(claim.claim || '')));
             const supported = claim.verdict === 'supported';
             const contradicted = claim.verdict === 'contradicted';
             const cited = (claim.citations || []).some(idx => result.sources?.some(source =>

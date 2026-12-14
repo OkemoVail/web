@@ -6291,7 +6291,7 @@ html:has(body[data-page="labs21"])::-webkit-scrollbar,
              }
 
             /* Library content: leaves quickly, returns once the width settles. */
-            [data-page="chat"].sidebar-collapsed #sidebar :is(.chat-library-header > button, .shrink-0:has(> .sb-new-chat-btn), #sidebar-history-area) {
+            [data-page="chat"].sidebar-collapsed #sidebar :is(.chat-library-header > button:not(.sidebar-logo-toggle), .shrink-0:has(> .sb-new-chat-btn), #sidebar-history-area) {
                 opacity: 0; visibility: hidden; pointer-events: none;
             }
         }
@@ -6304,12 +6304,44 @@ html:has(body[data-page="labs21"])::-webkit-scrollbar,
                     width var(--dur-3) var(--ease-smooth), height var(--dur-3) var(--ease-smooth),
                     rotate var(--dur-3) var(--ease-smooth);
             }
-            [data-page="chat"] #sidebar :is(.chat-library-header > button, .shrink-0:has(> .sb-new-chat-btn), #sidebar-history-area) {
+            [data-page="chat"] #sidebar :is(.chat-library-header > button:not(.sidebar-logo-toggle), .shrink-0:has(> .sb-new-chat-btn), #sidebar-history-area) {
                 transition: opacity var(--dur-2) var(--ease-smooth) var(--dur-2), visibility 0s;
             }
-            [data-page="chat"].sidebar-collapsed #sidebar :is(.chat-library-header > button, .shrink-0:has(> .sb-new-chat-btn), #sidebar-history-area) {
+            [data-page="chat"].sidebar-collapsed #sidebar :is(.chat-library-header > button:not(.sidebar-logo-toggle), .shrink-0:has(> .sb-new-chat-btn), #sidebar-history-area) {
                 transition: opacity var(--dur-1) var(--ease-smooth), visibility 0s var(--dur-1);
             }
+        }
+
+        /* Keep collapse/reopen at the logo's fixed left anchor. Search alone
+           moves into the second rail slot; the toggle never leaves the pointer. */
+        [data-page="chat"] #sidebar .chat-library-header > .sidebar-logo-toggle,
+        [data-page="chat"].sidebar-collapsed #sidebar .chat-library-header > .sidebar-logo-toggle {
+            position: absolute; left: 6px; top: 5px; z-index: 3;
+            opacity: 1; visibility: visible; pointer-events: auto;
+            transform: none; transition: background-color var(--dur-1) var(--ease-smooth);
+        }
+        [data-page="chat"] #sidebar .sidebar-logo-toggle .sb-nav-icon { position: relative; }
+        [data-page="chat"] #sidebar .sidebar-logo-toggle-icon { position: absolute; inset: 0; opacity: 0; }
+        [data-page="chat"] #sidebar .sidebar-logo-toggle:is(:hover, :focus-visible) .mini-logo-svg,
+        [data-page="chat"].sidebar-collapsed #sidebar .sidebar-logo-toggle .mini-logo-svg { opacity: 0; }
+        [data-page="chat"] #sidebar .sidebar-logo-toggle:is(:hover, :focus-visible) .sidebar-logo-toggle-icon,
+        [data-page="chat"].sidebar-collapsed #sidebar .sidebar-logo-toggle-icon { opacity: 1; }
+        [data-page="chat"] #sidebar .chat-library-header > .sb-tools-dock,
+        [data-page="chat"] #sidebar .chat-library-header > .sb-tools-dock > .chat-sidebar-actions {
+            width: 48px; height: 48px;
+        }
+        [data-page="chat"] #sidebar .chat-sidebar-actions #sidebar-search-toggle {
+            width: 48px; height: 48px; top: 0; left: 0; margin: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        @media (max-width: 767px) {
+            [data-page="chat"] #sidebar .chat-library-header > .sb-tools-dock > .chat-sidebar-actions { padding: 0; }
+        }
+        @media (min-width: 768px) {
+            [data-page="chat"].sidebar-collapsed #sidebar .sb-tools-dock {
+                right: 6px; top: 63px; rotate: none;
+            }
+            [data-page="chat"].sidebar-collapsed #sidebar .chat-sidebar-actions .sb-icon-btn svg { rotate: none; }
         }
 
          [data-page="chat"] #research-page-overlay {
@@ -11173,6 +11205,25 @@ html:has([data-page="liquid-docs"]) { scroll-padding-top: calc(var(--ld-top) + 1
 [data-page="account"] .photo-zoom-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
 [data-page="account"] #photo-zoom { display: block; width: 100%; height: 44px; padding: 0; margin: 0; accent-color: #85ced1; border: 0; background: transparent; }
 [data-page="account"] .photo-editor-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+[data-page="account"] #photo-link-form { margin-top: 16px; }
+[data-page="account"] #photo-link-form[hidden] { display: none; }
+[data-page="account"] #photo-editor #photo-choose[hidden] { display: none; }
+[data-page="account"] #photo-link-form label { display: block; margin-bottom: 8px; font-weight: 500; }
+[data-page="account"] .photo-link-row { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-page="account"] #photo-link-url { flex: 1 1 180px; min-width: 0; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: var(--bg-white); color: var(--text-primary); }
+[data-page="account"] #photo-link-help { font-size: 13px; color: var(--text-secondary); }
+[data-page="account"] #ac-photo-chooser { position: fixed; inset: auto; box-sizing: border-box; width: min(252px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 6px; margin: 0; overflow-y: auto; border: 1px solid var(--border-strong); border-radius: 18px; background: color-mix(in srgb, var(--bg-white) 88%, transparent); color: var(--text-primary); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow-float); }
+[data-page="account"] #ac-photo-chooser::backdrop { background: transparent; }
+[data-page="account"] #ac-photo-chooser h2 { margin: 6px 12px; color: var(--text-secondary); font: 500 13px/1.4 'Satoshi', sans-serif; }
+[data-page="account"] #ac-photo-chooser button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; text-align: left; font: 500 15px/1.4 'Satoshi', sans-serif; cursor: pointer; }
+[data-page="account"] #ac-photo-chooser button svg { display: block; width: 20px; height: 20px; flex: 0 0 20px; pointer-events: none; }
+[data-page="account"] #ac-photo-chooser [data-photo-choice="cancel"] { margin-top: 5px; border-top: 1px solid var(--border-strong); border-radius: 0 0 12px 12px; }
+[data-page="account"] #ac-photo-chooser button:hover:not(:disabled) { background: var(--bg-elevated); }
+[data-page="account"] #ac-photo-chooser button:disabled { opacity: .5; cursor: default; }
+[data-page="account"] #ac-photo-chooser button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@supports not (backdrop-filter: blur(1px)) { [data-page="account"] #ac-photo-chooser { background: var(--bg-white); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { [data-page="account"] #ac-photo-chooser { background: var(--bg-white); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (forced-colors: active) { [data-page="account"] #ac-photo-chooser { background: Canvas; color: CanvasText; border-color: CanvasText; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; } }
 [data-page="account"] #photo-error { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; }
 [data-page="account"] #photo-error:empty { display: none; }
 [data-page="account"] #photo-editor :is(button, input, #photo-crop):focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
@@ -11633,6 +11684,15 @@ html[data-home-root] .hp-search-home .hp-header .hp-account {
     display: inline-flex; justify-content: flex-start; gap: 4px; max-width: 280px;
     font-size: 14px; white-space: nowrap;
 }
+[data-page="home-flat"] #hp-account-menu { position: fixed; inset: auto; box-sizing: border-box; width: min(252px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; margin: 0; padding: 6px; border: 1px solid var(--border-strong); border-radius: 18px; background: var(--bg-white); color: var(--text-primary); box-shadow: var(--shadow-float); }
+[data-page="home-flat"] #hp-account-menu::backdrop { background: transparent; }
+.dark [data-page="home-flat"] #hp-account-menu { color: #ededed; }
+[data-page="home-flat"] #hp-account-menu :is(a, button) { display: flex; align-items: center; width: 100%; min-height: 44px; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; text-decoration: none; text-align: left; font: 500 15px/1.4 'Satoshi', sans-serif; cursor: pointer; }
+[data-page="home-flat"] #hp-account-menu :is(a, button):hover { background: var(--bg-elevated); }
+[data-page="home-flat"] #hp-account-menu :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+[data-page="home-flat"] #hp-account-menu button { margin-top: 5px; border-top: 1px solid var(--border-strong); border-radius: 0 0 12px 12px; }
+[data-page="home-flat"] #hp-account-menu p { margin: 6px 12px; font-size: 13px; }
+[data-page="home-flat"] #hp-account-menu p:empty { display: none; }
 html[data-home-root] .hp-search-home .hp-account-name { overflow: hidden; text-overflow: ellipsis; }
 html[data-home-root] .hp-search-home .hp-account-prefix { flex: none; }
 html[data-home-root] .hp-search-home .hp-header .hp-account.is-signed-in {

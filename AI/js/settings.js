@@ -244,10 +244,10 @@ window.renderStorageTab = async () => {
     summary.innerHTML = '';
 
     try {
-        const base = (localStorage.getItem('vail_custom_backend_url') || 'https://api.okemovail.com').replace(/\/$/, '');
+        const base = 'https://api.okemovail.com';
         const headers = { 'Authorization': `Bearer ${token}` };
 
-        const me = await fetch(`${base}/api/accounts/me`, { headers }).then(r => r.json());
+        const me = await fetch(`${base}/api/accounts/me`, { headers, redirect: 'error' }).then(r => r.json());
         const totalBytes = me.storage_limit_bytes || 1073741824;
         const usedBytes  = me.storage_used_bytes  || 0;
         const freeBytes  = Math.max(0, totalBytes - usedBytes);

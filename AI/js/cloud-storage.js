@@ -6,10 +6,9 @@
 window.CloudStorageController = (() => {
     const PROFILE_DOC_ID = '__vail_profile__';
 
-    const base = () => {
-        const url = localStorage.getItem('vail_custom_backend_url');
-        return (url ? url : 'https://api.okemovail.com').replace(/\/$/, '');
-    };
+    // Inference overrides must never receive account credentials or documents.
+    const base = () => 'https://api.okemovail.com';
+    const fetch = (url, options = {}) => window.fetch(url, { ...options, redirect: 'error' });
 
     const authHeaders = () => ({
         'Content-Type': 'application/json',
