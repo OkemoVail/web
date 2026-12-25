@@ -4,6 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require(process.env.CHESS_NODE_MODULES ? path.join(process.env.CHESS_NODE_MODULES, 'jsdom') : 'jsdom');
 const root = path.resolve(__dirname, '..');
+test('homepage exposes Chess in tools and footer with honest launch status', () => {
+  const home = new JSDOM(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+  assert.equal(home.window.document.querySelector('.hp-tools-story-list a[href="/chess/"]')?.textContent.trim(), 'Open Chess ↗');
+  assert.equal(home.window.document.querySelector('.hp-footer-links a[href="/chess/"]')?.textContent, 'Chess');
+  assert.match(fs.readFileSync(path.join(root, 'chess/index.html'), 'utf8'), /Friend matches aren’t publicly available yet/);
+  home.window.close();
+});
 const secret = 'A'.repeat(43);
 const id = '12345678-1234-4234-8234-123456789abc';
 const fen = '8/P7/8/8/8/8/4P3/4K2k w - - 0 1';
