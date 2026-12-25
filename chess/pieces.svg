@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="576" viewBox="0 0 48 576">
+  <!-- Original geometric chess silhouettes. Each fragment selects one piece. -->
+  <defs>
+    <g id="pawn"><circle cx="24" cy="12" r="6"/><path d="M20 19h8l-1 10 5 7H16l5-7Z"/><path d="M13 36h22v5H13Z"/></g>
+    <g id="rook"><path d="M12 7h6v6h3V7h6v6h3V7h6v13l-5 4v11H17V24l-5-4Z"/><path d="M12 35h24v6H12Z"/></g>
+    <g id="knight"><path d="m13 30 5-8-7 2-2-6 12-10 1-4 7 5c9 5 11 16 7 26H15Z"/><path d="M12 35h26v6H12Z"/><path d="m22 15 3-1" fill="none"/></g>
+    <g id="bishop"><path d="M24 4c-8 7-12 11-9 17l6 5-5 10h16l-5-10 6-5c3-6-1-10-9-17Z"/><path d="M12 36h24v5H12Z"/><path d="m26 10-7 9" fill="none"/></g>
+    <g id="queen"><path d="m10 13 6 19h16l6-19-10 8-4-12-4 12Z"/><circle cx="10" cy="10" r="3"/><circle cx="24" cy="6" r="3"/><circle cx="38" cy="10" r="3"/><path d="M15 32h18v4H15Zm-3 4h24v5H12Z"/></g>
+    <g id="king"><path d="M22 3h4v5h5v4h-5v6h-4v-6h-5V8h5Z"/><path d="M13 20c0-5 7-5 11-1 4-4 11-4 11 1l-5 14H18Z"/><path d="M12 35h24v6H12Z"/></g>
+  </defs>
+  <view id="wp" viewBox="0 0 48 48"/><view id="wr" viewBox="0 48 48 48"/><view id="wn" viewBox="0 96 48 48"/><view id="wb" viewBox="0 144 48 48"/><view id="wq" viewBox="0 192 48 48"/><view id="wk" viewBox="0 240 48 48"/>
+  <view id="bp" viewBox="0 288 48 48"/><view id="br" viewBox="0 336 48 48"/><view id="bn" viewBox="0 384 48 48"/><view id="bb" viewBox="0 432 48 48"/><view id="bq" viewBox="0 480 48 48"/><view id="bk" viewBox="0 528 48 48"/>
+  <g fill="#fff" stroke="#252525" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><use href="#pawn"/><use href="#rook" y="48"/><use href="#knight" y="96"/><use href="#bishop" y="144"/><use href="#queen" y="192"/><use href="#king" y="240"/></g>
+  <g fill="#252525" stroke="#eee" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><use href="#pawn" y="288"/><use href="#rook" y="336"/><use href="#knight" y="384"/><use href="#bishop" y="432"/><use href="#queen" y="480"/><use href="#king" y="528"/></g>
+</svg>

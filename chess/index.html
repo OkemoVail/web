@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <script src="bootstrap.js?v=20261225-chess-1"></script>
+  <title>Chess · Okemo Services</title>
+  <meta name="description" content="A private chess board for you and a friend. No sign-in needed.">
+  <link rel="stylesheet" href="../src/site.css?v=20261225-chess-1">
+  <script defer src="api.js?v=20261225-chess-1"></script>
+  <script defer src="board.js?v=20261225-chess-1"></script>
+  <script defer src="app.js?v=20261225-chess-1"></script>
+</head>
+<body data-page="chess">
+  <header class="chess-header">
+    <a href="/" class="chess-brand">Okemo <span>Services</span></a>
+    <button id="chess-theme" type="button" aria-label="Switch to dark mode" hidden>
+      <svg class="chess-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>
+      <svg class="chess-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    </button>
+  </header>
+  <main class="chess-main">
+    <div class="chess-heading"><h1>Chess.</h1><p>A board for you and a friend.</p></div>
+    <section id="chess-lobby" aria-label="Start a game">
+      <div class="chess-lobby-actions">
+        <button id="chess-create" class="chess-primary" type="button">Create a private challenge</button>
+        <button id="chess-join" type="button" hidden>Join this challenge</button>
+        <button type="button" disabled aria-describedby="chess-bot-note">Play our bot</button>
+      </div>
+      <p id="chess-bot-note" class="chess-note">Our self-play bot isn’t available yet. Friend games are untimed.</p>
+      <details><summary>Joining &amp; keeping your game</summary><p>Open your friend’s private invitation on this browser. Guest access is saved here; clearing browser storage loses your seat. Invitations expire after 24 hours. Untimed games expire after 30 days without a move; completed guest games are retained for 30 days. No sign-in is needed.</p></details>
+    </section>
+    <div class="chess-feedback"><p id="chess-message" role="status" aria-live="polite">Create a challenge, or open an invitation from a friend.</p><button id="chess-retry" type="button" hidden>Retry</button></div>
+    <section id="chess-game" class="chess-layout" aria-label="Your chess game" hidden>
+      <div class="chess-play">
+        <div class="chess-seat-row"><span id="chess-opponent">Opponent</span><span>Untimed</span></div>
+        <div id="chess-board" aria-label="Chess board"></div>
+        <div class="chess-seat-row"><strong id="chess-seat">Your seat</strong><button id="chess-flip" type="button">Flip board</button></div>
+        <p class="chess-note">Select a piece, then its destination. Keyboard: arrow keys, Enter to select, Escape to cancel.</p>
+      </div>
+      <aside class="chess-side" aria-label="Game details">
+        <h2 id="chess-status">Waiting for players</h2>
+        <p id="chess-ready-state"></p>
+        <div id="chess-invite" hidden><p>Send a private invitation to your friend.</p><button id="chess-share" type="button" class="chess-primary">Copy invitation</button><p class="chess-note">Anyone with the invitation can claim the other seat. Keep it private.</p></div>
+        <div class="chess-game-actions">
+          <button id="chess-ready" class="chess-primary" type="button">I’m ready</button>
+          <button data-action="offer_draw" type="button">Offer draw</button>
+          <button data-action="accept_draw" type="button" hidden>Accept draw</button>
+          <button data-action="decline_draw" type="button" hidden>Decline draw</button>
+          <button id="chess-claim" type="button">Claim draw</button>
+          <button id="chess-resign" type="button">Resign</button>
+          <button id="chess-new" type="button" hidden>New private challenge</button>
+        </div>
+        <h3>Moves</h3><ol id="chess-moves" class="chess-moves" aria-label="Move history"></ol><p id="chess-no-moves" class="chess-note">No moves yet.</p>
+        <p class="chess-note">Server-verified moves. No public spectators. Account history and automatic rematches aren’t available on this page yet.</p>
+      </aside>
+    </section>
+  </main>
+  <dialog id="chess-promotion" aria-labelledby="chess-promotion-title"><h2 id="chess-promotion-title">Promote your pawn</h2><div class="chess-dialog-actions"><button data-promote="q" type="button">Queen</button><button data-promote="r" type="button">Rook</button><button data-promote="b" type="button">Bishop</button><button data-promote="n" type="button">Knight</button></div><button id="chess-promotion-cancel" type="button">Cancel</button></dialog>
+  <dialog id="chess-confirm" aria-labelledby="chess-confirm-title"><h2 id="chess-confirm-title">Resign this game?</h2><p>Your opponent will win. This can’t be undone.</p><form method="dialog" class="chess-dialog-actions"><button value="cancel">Keep playing</button><button value="resign" class="chess-primary">Resign</button></form></dialog>
+  <dialog id="chess-draw" aria-labelledby="chess-draw-title"><h2 id="chess-draw-title">Claim a draw</h2><p>The server checks threefold repetition or the fifty-move rule. If needed, enter your intended next move in UCI notation (for example, e2e4).</p><form method="dialog"><label for="chess-intended">Intended move (optional)</label><input id="chess-intended" maxlength="5" pattern="[a-h][1-8][a-h][1-8][qrbn]?" autocomplete="off"><div class="chess-dialog-actions"><button value="cancel">Cancel</button><button value="claim" class="chess-primary">Check &amp; claim</button></div></form></dialog>
+  <noscript><p class="chess-main">Chess needs JavaScript to securely claim a seat and receive server-verified moves. Nothing has been joined.</p></noscript>
+</body>
+</html>
